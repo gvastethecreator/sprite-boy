@@ -6,6 +6,7 @@ import {
   type GridCropStageResult,
 } from "../../core/processing/gridProcessingCrop";
 import type { GridSplitRecipeV1 } from "../../core/project";
+import { COVERAGE_RUN } from "../coverageRun";
 
 const TRANSPARENT = [9, 8, 7, 0] as const;
 
@@ -323,6 +324,6 @@ describe("grid alpha crop stage", () => {
     );
     const elapsedMs = performance.now() - startedAt;
     expect(result?.pixels).toHaveLength(width * height * 4);
-    expect(elapsedMs).toBeLessThan(2_500);
+    if (!COVERAGE_RUN) expect(elapsedMs).toBeLessThan(2_500);
   }, 10_000);
 });

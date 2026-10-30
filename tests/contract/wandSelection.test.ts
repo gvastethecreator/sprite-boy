@@ -20,6 +20,7 @@ import {
   selectWandComponent,
 } from "../../features/slice/irregular";
 import { studioProjectV1Fixture } from "./fixtures/studioProjectV1";
+import { COVERAGE_RUN } from "../coverageRun";
 
 function rgba(width: number, height: number): Uint8ClampedArray {
   return new Uint8ClampedArray(width * height * 4);
@@ -394,7 +395,7 @@ describe("S1-02 wand selection model", () => {
     const elapsedMs = performance.now() - startedAt;
     expect(result.hit?.pixelCount).toBe(width * height);
     expect(result.selection.mask?.runs).toHaveLength(height);
-    expect(elapsedMs).toBeLessThan(2_500);
+    if (!COVERAGE_RUN) expect(elapsedMs).toBeLessThan(2_500);
   });
 });
 

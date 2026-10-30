@@ -120,7 +120,12 @@ describe("canonical coverage policy", () => {
     expect(spawn).toHaveBeenCalledWith(
       "bun",
       coverageCommandArgs(),
-      expect.objectContaining({ shell: false, stdio: "pipe", timeout: 300_000 }),
+      expect.objectContaining({
+        shell: false,
+        stdio: "pipe",
+        timeout: 300_000,
+        env: expect.objectContaining({ SPRITE_BOY_COVERAGE_RUN: "1" }),
+      }),
     );
 
     expect(runCoverageCheck("ratchet", {

@@ -8,6 +8,7 @@ import {
   detectIrregularRegions,
   type IrregularRegionDetectionOptions,
 } from "../../core/processing/irregularRegionDetection";
+import { COVERAGE_RUN } from "../coverageRun";
 
 function rgba(width: number, height: number): Uint8ClampedArray {
   return new Uint8ClampedArray(width * height * 4);
@@ -284,6 +285,6 @@ describe("irregular region detection", () => {
     expect(result).toEqual([
       { index: 0, pixelCount: width * height, bounds: { x: 0, y: 0, width, height } },
     ]);
-    expect(elapsedMs).toBeLessThan(2_500);
+    if (!COVERAGE_RUN) expect(elapsedMs).toBeLessThan(2_500);
   });
 });

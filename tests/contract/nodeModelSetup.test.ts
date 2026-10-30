@@ -15,6 +15,7 @@ import {
   MODEL_ERROR_MARKER,
   MODEL_INSTALL_MANIFEST,
 } from "../../core/models/nodeModelInventory";
+import { COVERAGE_RUN } from "../coverageRun";
 
 const temporaryDirectories: string[] = [];
 const bytes = new TextEncoder().encode("abc");
@@ -383,7 +384,8 @@ describe("node model setup adapter (M1-02)", () => {
       signal: controller.signal,
       onProgress: () => undefined,
     });
-    await vi.waitFor(() => expect(smokeRunner.run).toHaveBeenCalledOnce());
+    // The default 1 s wait does not hold under coverage instrumentation.
+    await vi.waitFor(() => expect(smokeRunner.run).toHaveBeenCalledOnce(), COVERAGE_RUN ? { timeout: 30_000 } : undefined);
     controller.abort(new DOMException("Cancelled", "AbortError"));
     resolveSmoke(smokeEvidence());
 

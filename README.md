@@ -100,7 +100,13 @@ bun scripts/studio-gates.mjs --gate e2e
 ```
 
 The tracked `bun.lock` is authoritative. CI rejects manifest/lock drift, high or
-critical dependency advisories, and any failing Studio gate.
+critical dependency advisories, and any failing Studio gate. The gates pin Bun 1.3.14;
+change dependencies with that version so the lockfile format stays the same.
+
+Coverage instrumentation slows code several times over, so the coverage gate sets
+`SPRITE_BOY_COVERAGE_RUN=1` and tests skip only their wall-clock checks there
+(`tests/coverageRun.ts`). The plain test run and the unit and contract gates still
+enforce those limits.
 
 ### Logging
 

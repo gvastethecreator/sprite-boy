@@ -130,7 +130,8 @@ export function runCoverageCheck(profile = "ratchet", options = {}) {
     remove(summaryPath, { force: true });
     processResult = spawn("bun", [...coverageCommandArgs()], {
       cwd,
-      env: process.env,
+      // Instrumentation distorts wall-clock timings; tests read this flag to skip only their timing checks.
+      env: { ...process.env, SPRITE_BOY_COVERAGE_RUN: "1" },
       shell: false,
       stdio: options.stdio ?? "inherit",
       timeout: 300_000,
