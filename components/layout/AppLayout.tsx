@@ -58,7 +58,6 @@ import type {
 } from "../../features/slice/source/sourceSession";
 import {
   DEFAULT_SPRITE_DETECT,
-  detectSprites,
   type SpriteDetectOptions,
   type StrayFragment,
 } from "sprite-detect";
@@ -559,43 +558,21 @@ const AppLayout: React.FC = () => {
     if (!sourceAssetId || !dimensions || !slicerImage) return;
     setIrregularBusy(true);
     try {
-      const { width, height } = dimensions;
-      const image = new Image();
-      image.src = slicerImage.src;
-      await image.decode();
-      const context = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });
-      if (!context) throw new Error("The source pixels could not be read.");
-      context.drawImage(image, 0, 0, width, height);
-      // ponytail: runs on the main thread like the wand; move to a worker if large sheets stall the UI.
-      const { cells, flags, strays } = detectSprites(context.getImageData(0, 0, width, height), spriteCount, spriteOptions);
-      const timestamp = new Date().toISOString();
-      const project = canonical.store.getSnapshot().project;
-      const previous = project.rootOrder.regionIds.filter((regionId) => {
-        const region = project.regions[regionId];
-        return region?.assetId === sourceAssetId && region.provenance?.source === "sprite-detect";
+      const { buildSpriteRegionBatch } = await import("../../features/slice/irregular/spriteDetection");
+      const { batch, spriteCount: created, strays } = await buildSpriteRegionBatch({
+        imageSrc: slicerImage.src,
+        width: dimensions.width,
+        height: dimensions.height,
+        sourceAssetId,
+        count: spriteCount,
+        options: spriteOptions,
+        getProject: () => canonical.store.getSnapshot().project,
+        newRegionId: () => newIrregularEntityId("region-sprite"),
       });
-      const commands: ProjectCommand[] = [
-        ...previous.map((regionId): ProjectCommand => ({ type: "region.remove", regionId, policy: "reject" })),
-        ...cells.map((cell, index): ProjectCommand => {
-          const note = flags[index]?.join(", ");
-          return {
-            type: "region.create",
-            region: {
-              id: newIrregularEntityId("region-sprite"),
-              assetId: sourceAssetId,
-              name: `Sprite ${index + 1}`,
-              bounds: { x: cell.x, y: cell.y, width: cell.w, height: cell.h },
-              createdAt: timestamp,
-              updatedAt: timestamp,
-              provenance: { source: "sprite-detect", importedAt: timestamp, ...(note ? { note } : {}) },
-            },
-          };
-        }),
-      ];
-      if (dispatchIrregularCommand({ type: "command.batch", commands }, `sprite-detect:${sourceAssetId}`)) {
+      if (dispatchIrregularCommand(batch, `sprite-detect:${sourceAssetId}`)) {
         setSpriteStrays(strays);
         setIrregularRegionId(null);
-        showToast(`${cells.length} sprite Regions created.`, "success");
+        showToast(`${created} sprite Regions created.`, "success");
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : "The sprites could not be detected.";
