@@ -35,13 +35,16 @@ const EXPECTED_INSTALL_ARGV = [
 const EXPECTED_TIMEOUT_MS = 120_000;
 const PINNED_BUN_RUNTIME = { runtimeVersion: "1.3.14", execPath: "C:/bun.exe" };
 const EXPECTED_OVERRIDES = {
-  "brace-expansion": "5.0.9",
-  "fast-uri": "3.1.5",
+  "body-parser": "2.4.0",
+  "brace-expansion": "5.0.12",
+  "fast-uri": "3.1.9",
   nanoid: "3.3.18",
   postcss: "8.5.26",
   protobufjs: "8.7.2",
-  undici: "8.10.0",
-  vite: "8.2.2",
+  "proxy-addr": "2.0.8",
+  "source-map-js": "1.2.2",
+  undici: "8.12.3",
+  vite: "8.3.5",
   ws: "8.21.3",
 };
 const roots: string[] = [];
