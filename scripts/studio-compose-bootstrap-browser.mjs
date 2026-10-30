@@ -3,6 +3,8 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { getRouteForMount, routeHref } from "../core/studio/laneRegistry.ts";
+import { STUDIO_MIN_WIDTH } from "../components/studio/useStudioViewport.ts";
 import { spawn } from "node:child_process";
 
 import {
@@ -16,6 +18,10 @@ import {
   waitForPreview,
 } from "./studio-browser-smoke.mjs";
 
+/** Compose is mounted by the Items lane sheet step; the default route no longer opens it. */
+const COMPOSE_HREF = routeHref(getRouteForMount("compose"));
+/** The narrow check uses the narrowest width the lane shell supports; below it the Studio shows a width notice. */
+const NARROW_VIEWPORT = Object.freeze({ width: STUDIO_MIN_WIDTH, height: 768 });
 const DESKTOP_SCREENSHOT = "artifacts/quality/EDITOR/2026-07-30/b1-00-canvas-grid.png";
 const NARROW_SCREENSHOT = "artifacts/quality/EDITOR/2026-07-30/b1-00-canvas-grid-narrow.png";
 const SETTINGS_SCREENSHOT = "artifacts/quality/EDITOR/2026-07-30/b1-00-canvas-settings-narrow.png";
@@ -109,7 +115,7 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
     ]);
 
     stage = "blank-canvas";
-    await client.send("Page.navigate", { url: `${baseUrl}/` });
+    await client.send("Page.navigate", { url: `${baseUrl}/${COMPOSE_HREF}` });
     await client.waitFor(`Boolean(document.querySelector('[data-compose-canvas-stage]'))`, 60_000);
     stage = "blank-settings";
     await client.waitFor(`Boolean(document.querySelector('form[aria-label="Canvas settings"]'))`, 60_000);
@@ -307,17 +313,18 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
     await client.waitFor(`Boolean(document.querySelector('button[aria-label^="Lock "]')) && Boolean(document.querySelector('button[aria-label^="Hide "]'))`);
 
     stage = "narrow";
-    await client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: false });
-    await client.waitFor(`innerWidth === 390 && document.querySelectorAll('[data-compose-grid-cell]').length === 4`);
+    await client.send("Emulation.setDeviceMetricsOverride", { ...NARROW_VIEWPORT, deviceScaleFactor: 2, mobile: false });
+    await client.waitFor(`innerWidth === ${NARROW_VIEWPORT.width} && document.querySelectorAll('[data-compose-grid-cell]').length === 4`);
     const narrowState = await client.evaluate(`(() => ({
       canvas: Boolean(document.querySelector('[data-compose-canvas-stage]')),
-      canvasSettingsButton: Boolean([...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Canvas settings')),
+      inspectorToggle: Boolean([...document.querySelectorAll('button[aria-pressed]')].find((button) => button.textContent?.trim() === 'Inspector')),
       horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       verticalOverflow: document.documentElement.scrollHeight > document.documentElement.clientHeight,
     }))()`);
     const narrow = await capture(client, narrowPath);
-    await client.evaluate(`([...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Canvas settings'))?.click()`);
-    await client.waitFor(`Boolean(document.querySelector('[role="dialog"] form[aria-label="Canvas settings"]'))`, 30_000);
+    // Below the wide breakpoint the lane inspector, which holds the canvas settings, opens over the canvas.
+    await client.evaluate(`([...document.querySelectorAll('button[aria-pressed]')].find((button) => button.textContent?.trim() === 'Inspector'))?.click()`);
+    await client.waitFor(`Boolean(document.querySelector('[data-inspector-overlay] form[aria-label="Canvas settings"]'))`, 30_000);
     const settings = await capture(client, settingsPath);
 
     const runtime = {
@@ -328,7 +335,7 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
       httpErrorCount: client.httpErrorCount,
     };
     if (
-      empty.route !== "#/studio/compose" || empty.heading !== "Untitled composition" || empty.mode !== "free" ||
+      empty.route !== COMPOSE_HREF || empty.heading !== "Untitled composition" || empty.mode !== "free" ||
       empty.size !== "512 × 512" || empty.layerCount !== 0 || !empty.dropSurface || !empty.lightweightCanvas || !empty.settings ||
       empty.horizontalOverflow || empty.verticalOverflow ||
       !recovery.focused || !recovery.canvasPreserved || !recovery.chooseAnother ||
@@ -340,7 +347,7 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
       composed.occupiedCells !== 2 || composed.selectedLayerY !== "72" || composed.fileInputCount !== 1 ||
       composed.durableUrlText || composed.horizontalOverflow || composed.verticalOverflow ||
       accessibility.unlabeledInteractiveCount !== 0 || accessibility.mainLandmarkCount !== 1 ||
-      reloaded.route !== "#/studio/compose" || !reloaded.projectName?.includes("Canvas Studio") ||
+      reloaded.route !== COMPOSE_HREF || !reloaded.projectName?.includes("Canvas Studio") ||
       reloaded.mode !== "grid" || reloaded.size !== "512 × 288" || reloaded.layerCount !== 2 ||
       reloaded.occupiedCells !== 2 || reloaded.selectedLayerY !== "72" ||
       layerEdits.x !== "380" || layerEdits.opacity !== "55" || !layerEdits.hidden || !layerEdits.locked || !layerEdits.detached ||
@@ -349,7 +356,7 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
         { name: "hero-a.png", width: 96, height: 48 },
         { name: "hero-b.png", width: 96, height: 48 },
       ]) ||
-      !narrowState.canvas || !narrowState.canvasSettingsButton || narrowState.horizontalOverflow || narrowState.verticalOverflow ||
+      !narrowState.canvas || !narrowState.inspectorToggle || narrowState.horizontalOverflow || narrowState.verticalOverflow ||
       Object.values(runtime).some((count) => count !== 0)
     ) {
       throw new Error(`Canvas-first browser evidence failed closed: ${JSON.stringify({
@@ -360,8 +367,8 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
     stage = "accepted";
     return Object.freeze({
       status: "pass",
-      url: `${baseUrl}/#/studio/compose`,
-      viewports: ["1440x900", "390x844"],
+      url: `${baseUrl}/${COMPOSE_HREF}`,
+      viewports: ["1440x900", `${NARROW_VIEWPORT.width}x${NARROW_VIEWPORT.height}`],
       empty,
       recovery,
       keyboardNavigation,

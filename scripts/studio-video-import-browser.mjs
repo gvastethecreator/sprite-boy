@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { getRouteForMount, routeHref } from "../core/studio/laneRegistry.ts";
 
 import { cfrMp4Blob } from "../tests/contract/fixtures/videoFixtures.ts";
 import {
@@ -12,6 +13,7 @@ import {
   connectToPage,
   resolveChromeExecutable,
   runWithBrowserRuntimeDeadline,
+  SMOKE_HREF,
   spawnViteServer,
   waitForDevToolsPort,
   waitForPreview,
@@ -20,6 +22,7 @@ import {
 
 const HOST = "127.0.0.1";
 const RUNTIME_DEADLINE_MS = 120_000;
+const ANIMATE_HREF = routeHref(getRouteForMount("animate"));
 
 async function captureOptional(client, outputPath) {
   if (typeof outputPath !== "string" || outputPath.trim().length === 0) return;
@@ -117,7 +120,7 @@ export function evaluateVideoImportEvidence(value) {
     evidence[key],
   ]));
   const passed = BOOLEAN_KEYS.every((key) => evidence[key] === true)
-    && evidence.route === "#/studio/slice"
+    && evidence.route === SMOKE_HREF
     && evidence.frameCount === 4
     && evidence.dimensions === "16x16"
     && Object.values(errors).every((count) => count === 0);
@@ -278,7 +281,7 @@ export async function runStudioVideoImportBrowser(options = {}) {
     await client.send("Page.addScriptToEvaluateOnNewDocument", { source: browserInitScript() });
 
     journeyStep = "initial Slice state";
-    await client.send("Page.navigate", { url: `${baseUrl}/#/studio/slice` });
+    await client.send("Page.navigate", { url: `${baseUrl}/${SMOKE_HREF}` });
     await waitForSliceSourceDropzone(client, 15_000, 3);
     if (serverMode === "preview") await client.waitForNetworkIdle();
     const initialObjectUrlStats = await client.evaluate("({ ...globalThis.__spriteBoyVideoUrlStats })");
@@ -368,7 +371,7 @@ export async function runStudioVideoImportBrowser(options = {}) {
     await client.waitFor(`!document.querySelector('[role="dialog"][aria-label="Job Center"]')`);
 
     journeyStep = "frame alignment";
-    await client.send("Page.navigate", { url: `${baseUrl}/#/studio/animate` });
+    await client.send("Page.navigate", { url: `${baseUrl}/${ANIMATE_HREF}` });
     await client.waitFor(`document.querySelector('section[aria-label="Frame alignment"] h1')?.textContent?.includes("Frame alignment")`, 15_000);
     const alignment = await client.evaluate(`(() => {
       const workspace = document.querySelector('section[aria-label="Frame alignment"]');
@@ -441,7 +444,7 @@ export async function runStudioVideoImportBrowser(options = {}) {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await client.send("Page.navigate", { url: `${baseUrl}/#/studio/slice` });
+    await client.send("Page.navigate", { url: `${baseUrl}/${SMOKE_HREF}` });
     await client.waitFor(`document.querySelector("[data-slice-source-metadata]")?.textContent?.includes("browser-video.mp4-0001.png")`, 30_000);
     await new Promise((resolvePromise) => setTimeout(resolvePromise, 750));
     const urlsBeforeReload = await client.evaluate("({ ...globalThis.__spriteBoyVideoUrlStats })");

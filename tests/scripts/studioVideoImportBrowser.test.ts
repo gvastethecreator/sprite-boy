@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { SMOKE_HREF } from "../../scripts/studio-browser-smoke.mjs";
 import {
   evaluateVideoImportEvidence,
   runStudioVideoImportBrowserCli,
@@ -32,7 +33,7 @@ function passingEvidence() {
     durableReloadRestored: true,
     mobilePageFits: true,
     finalObjectUrlsBounded: true,
-    route: "#/studio/slice",
+    route: SMOKE_HREF,
     frameCount: 4,
     dimensions: "16x16",
     initialObjectUrlStats: { created: 7, revoked: 0, live: 7 },
@@ -68,7 +69,7 @@ describe("V1-05 video import browser evidence", () => {
       schemaVersion: 1,
       check: "video-import-browser",
       status: "pass",
-      metrics: { route: "#/studio/slice", frameCount: 4, dimensions: "16x16" },
+      metrics: { route: SMOKE_HREF, frameCount: 4, dimensions: "16x16" },
     });
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.isFrozen(result.metrics)).toBe(true);
@@ -79,7 +80,7 @@ describe("V1-05 video import browser evidence", () => {
     for (const mutate of [
       (value: ReturnType<typeof passingEvidence>) => { value.closeNoJob = false; },
       (value: ReturnType<typeof passingEvidence>) => { value.frameReloadRestored = false; },
-      (value: ReturnType<typeof passingEvidence>) => { value.route = "#/studio/compose"; },
+      (value: ReturnType<typeof passingEvidence>) => { value.route = "#/studio/items/sheet"; },
       (value: ReturnType<typeof passingEvidence>) => { value.frameCount = 3; },
       (value: ReturnType<typeof passingEvidence>) => { value.dimensions = "32x32"; },
       (value: ReturnType<typeof passingEvidence>) => { value.consoleErrorCount = 1; },

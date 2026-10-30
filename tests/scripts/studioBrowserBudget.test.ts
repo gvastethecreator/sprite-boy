@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { summarizeAccessibilityTree } from "../../scripts/studio-browser-smoke.mjs";
+import { BUDGET_TAB_TRANSITIONS, SMOKE_HREF, summarizeAccessibilityTree } from "../../scripts/studio-browser-smoke.mjs";
 import {
   BROWSER_BUDGET_THRESHOLDS,
   evaluateBrowserBudgets,
@@ -8,17 +8,16 @@ import {
 } from "../../scripts/studio-browser-budget.mjs";
 
 function passingSmoke() {
-  const workspaceIds = ["compose", "animate", "collision", "export", "slice"];
   return {
     status: "pass",
     budgets: {
       idleWindowMs: 5_000,
       idleRafRequests: 0,
       interactionSamplesMs: Array.from({ length: 40 }, (_, index) => 10 + (index % 20)),
-      interactionTransitions: Array.from({ length: 8 }, (_, run) => workspaceIds.map((workspaceId) => ({
+      interactionTransitions: Array.from({ length: 8 }, (_, run) => BUDGET_TAB_TRANSITIONS.map(({ tab, href }) => ({
         run,
-        workspaceId,
-        finalHash: `#/studio/${workspaceId}`,
+        tab,
+        finalHash: href,
         active: true,
         contentActive: true,
       }))).flat(),
@@ -27,7 +26,7 @@ function passingSmoke() {
       longTaskMaxMs: 55,
       longTaskTotalMs: 55,
       longTaskObserverAvailable: true,
-      finalRoute: "#/studio/slice",
+      finalRoute: SMOKE_HREF,
       performanceMetrics: { JSHeapUsedSize: 12_345 },
       accessibility: {
         exposedNodeCount: 50,

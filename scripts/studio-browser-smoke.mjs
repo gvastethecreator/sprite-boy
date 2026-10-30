@@ -7,10 +7,19 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, resolve, win32 } from "node:path";
 import { pathToFileURL } from "node:url";
+import { getDefaultRoute, getRouteForMount, routeHref, STUDIO_TAB_IDS } from "../core/studio/laneRegistry.ts";
 
 const HOST = "127.0.0.1";
 const BROWSER_SMOKE_RUNTIME_DEADLINE_MS = 40_000;
 const BROWSER_BUDGET_RUNTIME_DEADLINE_MS = 70_000;
+/** The smoke lands on the Slice editor, which the Grid lane mounts. */
+const SMOKE_ROUTE = getRouteForMount("slice");
+export const SMOKE_HREF = routeHref(SMOKE_ROUTE);
+/** Budget transitions click every header tab and end on the smoke tab, so the final route is the smoke route. */
+export const BUDGET_TAB_TRANSITIONS = Object.freeze(
+  [...STUDIO_TAB_IDS.filter((tab) => tab !== SMOKE_ROUTE.tab), SMOKE_ROUTE.tab]
+    .map((tab) => Object.freeze({ tab, href: routeHref(getDefaultRoute(tab)) })),
+);
 
 function delay(milliseconds) {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, milliseconds));
@@ -618,11 +627,11 @@ async function collectBrowserBudgetEvidence(client, idleWindowMs, settleMs) {
   const interactionEvidence = await client.evaluate(`(async () => {
     const samples = [];
     const transitions = [];
-    const workspaceIds = ["compose", "animate", "collision", "export", "slice"];
+    const tabs = ${JSON.stringify(BUDGET_TAB_TRANSITIONS)};
     for (let run = 0; run < 8; run += 1) {
-      for (const workspaceId of workspaceIds) {
-        const target = document.querySelector('[data-workspace-id="' + workspaceId + '"]');
-        if (!(target instanceof HTMLElement)) throw new Error("Workspace target is unavailable.");
+      for (const { tab, href } of tabs) {
+        const target = document.querySelector('[data-tab-id="' + tab + '"]');
+        if (!(target instanceof HTMLElement)) throw new Error("Lane tab is unavailable.");
         const startedAt = performance.now();
         target.click();
         const transition = await new Promise((resolveTransition, rejectTransition) => {
@@ -631,15 +640,13 @@ async function collectBrowserBudgetEvidence(client, idleWindowMs, settleMs) {
           const observeTransition = () => {
             paintedFrames += 1;
             const activeTarget = document.querySelector(
-              '[data-workspace-id="' + workspaceId + '"][aria-current="page"]',
+              '[data-tab-id="' + tab + '"][aria-current="page"]',
             );
-            const content = document.querySelector(
-              '[data-studio-workspace-content="' + workspaceId + '"]',
-            );
+            const content = document.querySelector("[data-studio-workspace-content]");
             const contentIsVisible = content instanceof HTMLElement && Array.from(content.getClientRects())
               .some((rect) => rect.width > 0 && rect.height > 0);
             if (
-              location.hash === "#/studio/" + workspaceId &&
+              location.hash === href &&
               activeTarget === target &&
               contentIsVisible &&
               paintedFrames >= 2
@@ -653,7 +660,7 @@ async function collectBrowserBudgetEvidence(client, idleWindowMs, settleMs) {
               return;
             }
             if (performance.now() >= deadline) {
-              rejectTransition(new Error("Workspace transition did not become active."));
+              rejectTransition(new Error("Lane transition did not become active."));
               return;
             }
             requestAnimationFrame(observeTransition);
@@ -663,7 +670,7 @@ async function collectBrowserBudgetEvidence(client, idleWindowMs, settleMs) {
         samples.push(transition.paintedAt - startedAt);
         transitions.push({
           run,
-          workspaceId,
+          tab,
           finalHash: transition.finalHash,
           active: transition.active,
           contentActive: transition.contentActive,
@@ -785,12 +792,12 @@ export async function runBrowserSmoke(options = {}) {
         source: BUDGET_INSTRUMENTATION_SOURCE,
       });
     }
-    await client.send("Page.navigate", { url: `${baseUrl}/#/studio/slice` });
+    await client.send("Page.navigate", { url: `${baseUrl}/${SMOKE_HREF}` });
     try {
       await client.waitFor(`(() => {
         const shell = document.querySelector('[data-studio-workspace="slice"]');
         const content = document.querySelector('[data-studio-workspace-content="slice"]');
-        const active = document.querySelector('[data-workspace-id="slice"][aria-current="page"]');
+        const active = document.querySelector('[data-tab-id="${SMOKE_ROUTE.tab}"][aria-current="page"]');
         return document.readyState === 'complete' && Boolean(shell && content && active);
       })()`);
     } catch {
@@ -801,7 +808,7 @@ export async function runBrowserSmoke(options = {}) {
           hash: location.hash,
           workspace: document.querySelector('[data-studio-workspace]')?.dataset.studioWorkspace ?? null,
           hasContent: Boolean(document.querySelector('[data-studio-workspace-content]')),
-          hasActiveRoute: Boolean(document.querySelector('[data-workspace-id][aria-current="page"]')),
+          hasActiveRoute: Boolean(document.querySelector('[data-tab-id][aria-current="page"]')),
         })`);
       } catch {
         // Keep the diagnostic structural when the page has no live context.
@@ -823,11 +830,11 @@ export async function runBrowserSmoke(options = {}) {
         hash: location.hash,
         workspace: document.querySelector('[data-studio-workspace]')?.dataset.studioWorkspace,
         contentVisible: Boolean(rect && rect.width > 0 && rect.height > 0),
-        activeRoute: Boolean(document.querySelector('[data-workspace-id="slice"][aria-current="page"]')),
+        activeRoute: Boolean(document.querySelector('[data-tab-id="${SMOKE_ROUTE.tab}"][aria-current="page"]')),
         pageFits: document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight,
       };
     })()`);
-    const passed = page.hash === "#/studio/slice" &&
+    const passed = page.hash === SMOKE_HREF &&
       page.workspace === "slice" &&
       page.contentVisible &&
       page.activeRoute &&

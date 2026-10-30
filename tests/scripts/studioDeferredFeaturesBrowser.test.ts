@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateDeferredFeatureEvidence } from "../../scripts/studio-deferred-features-browser.mjs";
+import { evaluateDeferredFeatureEvidence, EXPORT_HREF } from "../../scripts/studio-deferred-features-browser.mjs";
 
 const chunks = {
   gif: "/assets/gifshot-B.js",
@@ -18,7 +18,7 @@ function evidence() {
     gifSucceeded: true,
     pageFits: true,
     dialogVisible: true,
-    finalRoute: "#/studio/export",
+    finalRoute: EXPORT_HREF,
     consoleErrorCount: 0,
     exceptionCount: 0,
     logErrorCount: 0,

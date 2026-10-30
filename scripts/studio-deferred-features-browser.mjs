@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { getRouteForMount, routeHref } from "../core/studio/laneRegistry.ts";
 import {
   cleanupBrowserRuntime,
   connectToPage,
@@ -25,6 +26,9 @@ import {
   extractInitialJsPaths,
   validateDeferredFeatureChunks,
 } from "./studio-quality-policy.mjs";
+
+/** The Export editor is mounted by the Grid lane deliver step. */
+export const EXPORT_HREF = routeHref(getRouteForMount("export"));
 
 const HOST = "127.0.0.1";
 const RUNTIME_DEADLINE_MS = 70_000;
@@ -105,7 +109,7 @@ export function evaluateDeferredFeatureEvidence(evidence, chunkPaths) {
     Object.values(errors).every((count) => count === 0) &&
     evidence.zipSucceeded === true && evidence.gifSucceeded === true &&
     evidence.pageFits && evidence.dialogVisible &&
-    evidence.finalRoute === "#/studio/export";
+    evidence.finalRoute === EXPORT_HREF;
   return Object.freeze({
     schemaVersion: 1,
     check: "deferred-feature-browser",
@@ -258,7 +262,7 @@ export async function runDeferredFeatureBrowser(options = {}) {
         mobile: false,
       }),
     ]);
-    await client.send("Page.navigate", { url: `${baseUrl}/#/studio/export` });
+    await client.send("Page.navigate", { url: `${baseUrl}/${EXPORT_HREF}` });
     await client.waitFor(`document.readyState === "complete" && Boolean(
       document.querySelector('[data-studio-workspace-content="export"]'),
     )`);

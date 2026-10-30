@@ -1,7 +1,7 @@
 /** Production Chrome performance/accessibility budget gate. */
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { runBrowserSmoke } from "./studio-browser-smoke.mjs";
+import { BUDGET_TAB_TRANSITIONS, runBrowserSmoke, SMOKE_HREF } from "./studio-browser-smoke.mjs";
 
 export const BROWSER_BUDGET_SCHEMA_VERSION = 1;
 
@@ -42,8 +42,8 @@ function percentile95(samples) {
 }
 
 const EXPECTED_WORKSPACE_TRANSITIONS = Object.freeze(
-  Array.from({ length: 8 }, (_, run) => ["compose", "animate", "collision", "export", "slice"]
-    .map((workspaceId) => Object.freeze({ run, workspaceId })))
+  Array.from({ length: 8 }, (_, run) => BUDGET_TAB_TRANSITIONS
+    .map(({ tab, href }) => Object.freeze({ run, tab, href })))
     .flat(),
 );
 
@@ -51,8 +51,8 @@ function hasExpectedWorkspaceTransitions(transitions) {
   return Array.isArray(transitions) && transitions.length === EXPECTED_WORKSPACE_TRANSITIONS.length &&
     transitions.every((transition, index) => {
       const expected = EXPECTED_WORKSPACE_TRANSITIONS[index];
-      return transition?.run === expected.run && transition.workspaceId === expected.workspaceId &&
-        transition.finalHash === `#/studio/${expected.workspaceId}` && transition.active === true &&
+      return transition?.run === expected.run && transition.tab === expected.tab &&
+        transition.finalHash === expected.href && transition.active === true &&
         transition.contentActive === true;
     });
 }
@@ -95,7 +95,7 @@ export function evaluateBrowserBudgets(smokeResult, profile = "ratchet") {
     accessibility.unlabeledInteractiveCount > accessibility.interactiveNodeCount ||
     accessibility.mainLandmarkCount > accessibility.exposedNodeCount ||
     unlabeledRoleTotal !== accessibility.unlabeledInteractiveCount ||
-    evidence.finalRoute !== "#/studio/slice"
+    evidence.finalRoute !== SMOKE_HREF
   ) {
     throw new TypeError("Browser budget evidence is invalid.");
   }
