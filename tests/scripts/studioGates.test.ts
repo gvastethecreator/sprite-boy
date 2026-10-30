@@ -293,7 +293,7 @@ describe("studio gate execution", () => {
     for (const [gateId, stepIds] of Object.entries(expectedSteps)) {
       stepIds.forEach((stepId, index) => {
         let callCount = 0;
-        const spawn = vi.fn((_: string, __: string[], _options: { cwd: string }) => {
+        const spawn = vi.fn<(command: string, args: string[], options: { cwd: string }) => { status: number }>(() => {
           callCount += 1;
           return { status: callCount === index + 1 ? 9 : 0 };
         });

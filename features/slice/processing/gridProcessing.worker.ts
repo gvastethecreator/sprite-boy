@@ -481,5 +481,3 @@ workerScope.addEventListener("message", (event: MessageEvent<unknown>) => {
   active = process;
   void runProcess(request, process);
 });
-
-export {};
