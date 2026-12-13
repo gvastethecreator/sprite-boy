@@ -32,10 +32,10 @@ const BROWSER_PATHS = new Set([
 ]);
 const HOST_FILE_PATH = "/v1/files/read";
 const DEFAULT_ORIGINS = Object.freeze([
-  "http://127.0.0.1:5173",
-  "http://localhost:5173",
-  "http://127.0.0.1:4173",
-  "http://localhost:4173",
+  "http://127.0.0.1:20068",
+  "http://localhost:20068",
+  "http://127.0.0.1:20069",
+  "http://localhost:20069",
 ]);
 
 const encoder = new TextEncoder();

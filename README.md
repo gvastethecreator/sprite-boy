@@ -64,7 +64,7 @@ bun install --frozen-lockfile --ignore-scripts
 ### Development
 
 ```bash
-bun run dev        # Start dev server at http://localhost:3000
+bun run dev        # Start dev server at http://localhost:20068
 ```
 
 ### Build

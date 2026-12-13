@@ -8,8 +8,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     server: {
-      port: 3000,
+      port: 20068,
+      strictPort: true,
       host: "0.0.0.0",
+    },
+    preview: {
+      port: 20069,
+      strictPort: true,
     },
     plugins: [react(), tailwindcss()],
     resolve: {
