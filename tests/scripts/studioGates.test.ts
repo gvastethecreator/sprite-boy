@@ -24,7 +24,7 @@ import {
   waitForExit,
 } from "../../scripts/studio-browser-smoke.mjs";
 
-const PINNED_BUN_RUNTIME = { runtimeVersion: "1.3.14", execPath: "C:/bun.exe" };
+const PINNED_BUN_RUNTIME = { runtimeVersion: "1.4.5", execPath: "C:/bun.exe" };
 
 function outputBuffer() {
   const stdout: string[] = [];
@@ -207,10 +207,10 @@ describe("studio gate manifest", () => {
 });
 
 describe("studio gate execution", () => {
-  it("pins child execution to Bun 1.3.14 and rejects runtime or executable drift", () => {
+  it("pins child execution to Bun 1.4.5 and rejects runtime or executable drift", () => {
     expect(resolveBunExecutable(PINNED_BUN_RUNTIME)).toBe("C:/bun.exe");
-    expect(() => resolveBunExecutable({ runtimeVersion: "1.3.9", execPath: "C:/bun.exe" })).toThrow(/1\.3\.14/);
-    expect(() => resolveBunExecutable({ runtimeVersion: "1.3.14", execPath: "C:/node.exe" })).toThrow(/executable/);
+    expect(() => resolveBunExecutable({ runtimeVersion: "1.3.9", execPath: "C:/bun.exe" })).toThrow(/1\.4\.5/);
+    expect(() => resolveBunExecutable({ runtimeVersion: "1.4.5", execPath: "C:/node.exe" })).toThrow(/executable/);
     const spawn = vi.fn();
     expect(runGatePlan(resolveGatePlan("typecheck"), {
       spawnSync: spawn,

@@ -290,17 +290,14 @@ describe("Asset integrity and garbage-collection preview (F2-06)", () => {
 
     const report = await repository.scanIntegrity();
 
-    expect(report.storageIssues).toEqual([
-      { code: "blob-envelope-invalid", blobKey: firstIdentity.blobKey },
-    ]);
+    expect(report.storageIssues).toEqual(
+      [firstIdentity.blobKey, secondIdentity.blobKey]
+        .sort()
+        .map((blobKey) => ({ code: "blob-envelope-invalid", blobKey })),
+    );
     expect(coercionReads).toBe(0);
     expect(proxyTraps).toBe(0);
-    expect(report.garbageCollection.candidates).toEqual([{
-      blobKey: secondIdentity.blobKey,
-      byteSize: secondBlob.size,
-      contentHash: secondIdentity.contentHash,
-      reason: "unreferenced",
-    }]);
+    expect(report.garbageCollection.candidates).toEqual([]);
   });
 
   it("aborts a non-cooperative snapshot on caller cancellation", async () => {

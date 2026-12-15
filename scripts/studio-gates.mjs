@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const GATE_SCHEMA_VERSION = 1;
-export const REQUIRED_BUN_VERSION = "1.3.14";
+export const REQUIRED_BUN_VERSION = "1.4.5";
 
 function executableName(value) {
   return typeof value === "string" ? value.split(/[\\/]/u).pop() ?? "" : "";
@@ -24,7 +24,7 @@ export function resolveBunExecutable(options = {}) {
     : globalThis.Bun?.version;
   const execPath = Object.hasOwn(options, "execPath") ? options.execPath : process.execPath;
   if (runtimeVersion !== REQUIRED_BUN_VERSION) {
-    throw new TypeError("Bun 1.3.14 is required to run studio gates.");
+    throw new TypeError(`Bun ${REQUIRED_BUN_VERSION} is required to run studio gates.`);
   }
   if (typeof execPath !== "string" || !/^bun(?:\.exe)?$/iu.test(executableName(execPath))) {
     throw new TypeError("The active executable is not the pinned Bun runtime.");

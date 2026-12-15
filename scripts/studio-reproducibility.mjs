@@ -19,25 +19,14 @@ import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { resolveBunExecutable } from "./studio-gates.mjs";
+import { REQUIRED_BUN_VERSION, resolveBunExecutable } from "./studio-gates.mjs";
 
 export const REPRO_SCHEMA_VERSION = 1;
-export const REPRO_BUN_VERSION = "1.3.14";
-export const REPRO_NODE_MAJOR = 24;
+export const REPRO_BUN_VERSION = REQUIRED_BUN_VERSION;
+export const REPRO_NODE_VERSION = "26.15.0";
 export const REPRO_TIMEOUT_MS = 120_000;
-export const EXPECTED_OVERRIDES = Object.freeze({
-  "body-parser": "2.4.0",
-  "brace-expansion": "5.0.12",
-  "fast-uri": "3.1.9",
-  nanoid: "3.3.18",
-  postcss: "8.5.26",
-  protobufjs: "8.7.2",
-  "proxy-addr": "2.0.8",
-  "source-map-js": "1.2.2",
-  undici: "8.12.3",
-  vite: "8.3.5",
-  ws: "8.21.3",
-});
+/** Reviewed security pins for transitive packages. Empty while the latest releases resolve clean. */
+export const EXPECTED_OVERRIDES = Object.freeze({});
 export const REPRO_INSTALL_ARGV = Object.freeze([
   "install",
   "--frozen-lockfile",
@@ -59,8 +48,8 @@ export const WORKFLOW_ACTIONS = Object.freeze([
   }),
   Object.freeze({
     name: "actions/setup-node",
-    ref: "820762786026740c76f36085b0efc47a31fe5020",
-    version: "v7.0.0",
+    ref: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+    version: "v7.2.0",
   }),
 ]);
 
@@ -93,7 +82,7 @@ function parseJsonDocument(value) {
 }
 
 function supportsPinnedNode(value) {
-  return value === ">=24.0.0";
+  return value === `>=${REPRO_NODE_VERSION.split(".")[0]}.0.0`;
 }
 
 function isPlainStringMap(value) {
@@ -279,7 +268,7 @@ export function evaluatePackageContract(packageDocument) {
     if (!engines || !supportsPinnedNode(engines.node)) {
       errors.push("node-engine-mismatch");
     }
-    if (!mapsEqual(packageJson.overrides, EXPECTED_OVERRIDES)) {
+    if (!mapsEqual(packageJson.overrides ?? {}, EXPECTED_OVERRIDES)) {
       errors.push("overrides-mismatch");
     }
   }
@@ -289,7 +278,7 @@ export function evaluatePackageContract(packageDocument) {
     valid: errors.length === 0,
     packageManager: packageJson?.packageManager ?? null,
     nodeEngine: asObject(packageJson?.engines)?.node ?? null,
-    overrides: sortedMap(packageJson?.overrides),
+    overrides: sortedMap(packageJson?.overrides ?? {}),
     errors,
   });
 }
@@ -318,10 +307,10 @@ export function evaluateLockContract(packageDocument, lockSource) {
   const errors = [];
   const packageDependencies = asObject(packageJson?.dependencies);
   const packageDevDependencies = asObject(packageJson?.devDependencies);
-  const packageOverrides = asObject(packageJson?.overrides);
+  const packageOverrides = asObject(packageJson?.overrides ?? {});
   const lockDependencies = asObject(workspace?.dependencies);
   const lockDevDependencies = asObject(workspace?.devDependencies);
-  const lockOverrides = asObject(lock?.overrides);
+  const lockOverrides = asObject(lock?.overrides ?? {});
 
   if (parsedPackage.error || !packageJson) errors.push("package-invalid");
   if (parsedLock.error) errors.push(parsedLock.error);
@@ -446,12 +435,12 @@ export function evaluateWorkflowContract(workflowSource, options = {}) {
       && bunStep.uses === EXPECTED_ACTION_USES[1]
       && hasExactKeys(bunStep, ["name", "uses", "with"])
       && hasExactKeys(bunStep.with, ["bun-version"])
-      && bunStep.with["bun-version"] === "1.3.14"
+      && bunStep.with["bun-version"] === REPRO_BUN_VERSION
       && nodeStep?.name === "Set up Node.js"
       && nodeStep.uses === EXPECTED_ACTION_USES[2]
       && hasExactKeys(nodeStep, ["name", "uses", "with"])
       && hasExactKeys(nodeStep.with, ["node-version"])
-      && nodeStep.with["node-version"] === "24.18.0"
+      && nodeStep.with["node-version"] === REPRO_NODE_VERSION
       && chromeStep?.name === "Verify Chrome executable"
       && hasExactKeys(chromeStep, ["name", "shell", "run"])
       && chromeStep.shell === "bash"
@@ -483,8 +472,8 @@ export function evaluateWorkflowContract(workflowSource, options = {}) {
     if (index === 0 && step?.with?.["persist-credentials"] !== false) errors.push("persist-credentials-mismatch");
   }
 
-  if (bunStep?.with?.["bun-version"] !== "1.3.14") errors.push("bun-version-mismatch");
-  if (nodeStep?.with?.["node-version"] !== "24.18.0") errors.push("node-version-mismatch");
+  if (bunStep?.with?.["bun-version"] !== REPRO_BUN_VERSION) errors.push("bun-version-mismatch");
+  if (nodeStep?.with?.["node-version"] !== REPRO_NODE_VERSION) errors.push("node-version-mismatch");
 
   if (!chromeStep || typeof chromeStep.run !== "string" || !chromeStep.run.includes("STUDIO_CHROME_PATH")) {
     errors.push("chrome-check-missing");

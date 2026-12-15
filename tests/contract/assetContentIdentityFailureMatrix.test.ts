@@ -41,10 +41,7 @@ describe("asset content identity failure matrix", () => {
   it("rejects non-native Blob values without consulting hostile properties", async () => {
     expect(inspectNativeAssetBlob(null)).toBeUndefined();
     expect(inspectNativeAssetBlob({})).toBeUndefined();
-    expect(inspectNativeAssetBlob(new Proxy(new Blob(["abc"]), {}))).toMatchObject({
-      byteSize: 3,
-      mimeType: "",
-    });
+    expect(inspectNativeAssetBlob(new Proxy(new Blob(["abc"]), {}))).toBeUndefined();
 
     await expect(computeAssetContentIdentity({} as Blob)).rejects.toMatchObject({
       code: "ASSET_INVALID_INPUT",

@@ -24,7 +24,7 @@ import {
 const ACTIONS = [
   "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
   "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
-  "actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+  "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
 ];
 const EXPECTED_INSTALL_ARGV = [
   "install",
@@ -33,20 +33,8 @@ const EXPECTED_INSTALL_ARGV = [
   "--ignore-scripts",
 ];
 const EXPECTED_TIMEOUT_MS = 120_000;
-const PINNED_BUN_RUNTIME = { runtimeVersion: "1.3.14", execPath: "C:/bun.exe" };
-const EXPECTED_OVERRIDES = {
-  "body-parser": "2.4.0",
-  "brace-expansion": "5.0.12",
-  "fast-uri": "3.1.9",
-  nanoid: "3.3.18",
-  postcss: "8.5.26",
-  protobufjs: "8.7.2",
-  "proxy-addr": "2.0.8",
-  "source-map-js": "1.2.2",
-  undici: "8.12.3",
-  vite: "8.3.5",
-  ws: "8.21.3",
-};
+const PINNED_BUN_RUNTIME = { runtimeVersion: "1.4.5", execPath: "C:/bun.exe" };
+const EXPECTED_OVERRIDES: Record<string, string> = {};
 const roots: string[] = [];
 const managedReproRoots: string[] = [];
 
@@ -83,8 +71,8 @@ function makeRoot() {
   roots.push(root);
   writeFileSync(join(root, "package.json"), JSON.stringify({
     name: "fixture",
-    packageManager: "bun@1.3.14",
-    engines: { node: ">=24.0.0" },
+    packageManager: "bun@1.4.5",
+    engines: { node: ">=26.0.0" },
     dependencies: { react: "^19.2.7" },
     devDependencies: {},
     overrides: EXPECTED_OVERRIDES,
@@ -117,8 +105,8 @@ function workflowDocument(): WorkflowFixture {
         "timeout-minutes": 30,
         steps: [
           { name: "Check out source", uses: ACTIONS[0], with: { "persist-credentials": false } },
-          { name: "Set up Bun", uses: ACTIONS[1], with: { "bun-version": "1.3.14" } },
-          { name: "Set up Node.js", uses: ACTIONS[2], with: { "node-version": "24.18.0" } },
+          { name: "Set up Bun", uses: ACTIONS[1], with: { "bun-version": "1.4.5" } },
+          { name: "Set up Node.js", uses: ACTIONS[2], with: { "node-version": "26.15.0" } },
           { name: "Verify Chrome executable", shell: "bash", run: "command -v google-chrome\nSTUDIO_CHROME_PATH" },
           { name: "Install frozen dependencies", run: "bun install --frozen-lockfile --ignore-scripts" },
           { name: "Audit high-severity vulnerabilities", run: "bun audit --audit-level=high" },
@@ -140,19 +128,19 @@ afterEach(() => {
 });
 
 describe("reproducibility contract evaluators", () => {
-  it("accepts the pinned package manager and a Node 24-compatible engine", () => {
+  it("accepts the pinned package manager and a Node 26-compatible engine", () => {
     expect(evaluatePackageContract({
-      packageManager: "bun@1.3.14",
-      engines: { node: ">=24.0.0" },
+      packageManager: "bun@1.4.5",
+      engines: { node: ">=26.0.0" },
       overrides: EXPECTED_OVERRIDES,
     })).toMatchObject({ valid: true, errors: [] });
-    expect(evaluatePackageContract({ packageManager: "npm@11", engines: { node: "^20" } })).toMatchObject({
+    expect(evaluatePackageContract({ packageManager: "npm@11", engines: { node: "^20" }, overrides: { ws: "8.21.3" } })).toMatchObject({
       valid: false,
       errors: expect.arrayContaining(["package-manager-mismatch", "node-engine-mismatch", "overrides-mismatch"]),
     });
     expect(evaluatePackageContract({
-      packageManager: "bun@1.3.14",
-      engines: { node: ">=24.999" },
+      packageManager: "bun@1.4.5",
+      engines: { node: ">=26.999" },
       overrides: EXPECTED_OVERRIDES,
     })).toMatchObject({ valid: false, errors: expect.arrayContaining(["node-engine-mismatch"]) });
     expect(evaluatePackageContract("{" )).toMatchObject({ valid: false, errors: ["invalid-json", "package-not-object"] });
@@ -174,8 +162,8 @@ describe("reproducibility contract evaluators", () => {
 
   it("compares lock root metadata exactly, including old-compatible, missing and extra entries", () => {
     const packageDocument = {
-      packageManager: "bun@1.3.14",
-      engines: { node: ">=24.0.0" },
+      packageManager: "bun@1.4.5",
+      engines: { node: ">=26.0.0" },
       dependencies: { react: "^19.2.7" },
       devDependencies: { vitest: "^4.1.10" },
       overrides: EXPECTED_OVERRIDES,
