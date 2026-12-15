@@ -16,11 +16,9 @@ import {
 import { useCanvasMouse } from "../../hooks/canvas/useCanvasMouse";
 import { resolveCanvasContentDimensions } from "../../hooks/canvas/canvasOwnership";
 import { useCanvasKeyboard, useInitCanvasForm } from "../../hooks/canvas/useCanvasTools";
-import {
-  SliceGridOverlay,
-  type EffectiveGridLayout,
-  type GridLayoutSourceDimensions,
-} from "../../features/slice/grid";
+// Import from the modules, not the barrel: the barrel pulls the lazy inspector into the initial bundle.
+import { SliceGridOverlay } from "../../features/slice/grid/SliceGridOverlay";
+import type { EffectiveGridLayout, GridLayoutSourceDimensions } from "../../features/slice/grid";
 import {
   ManualRegionOverlay,
   type ManualRegionOverlayRegion,

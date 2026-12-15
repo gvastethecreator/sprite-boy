@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
-import { SliderControl } from "../toolcraft";
+import { SliderControl } from "../toolcraft/SliderControl";
 
 interface NumberControlProps {
   label?: string;
