@@ -7,6 +7,8 @@
 - Removed all supply-chain overrides. The new releases resolve with no audit findings.
 - Added an optional Windows tray icon for the dev server (`bun run tray`).
 - Failed `:log` scripts now print their output as well as saving it.
+- The dev server now listens on this machine only (`127.0.0.1`). To open it from another device, run `bun run dev --host`.
+- Added a tab icon to the project site.
 
 ## 2026-08-28 — hygiene and docs English
 
