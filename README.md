@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/gvastethecreator/sprite-boy/actions/workflows/studio-quality.yml"><img alt="Studio quality status" src="https://shieldcn.dev/github/ci/gvastethecreator/sprite-boy.svg?workflow=studio-quality&branch=main&variant=secondary&size=xs" /></a>
   <a href="https://gvastethecreator.github.io/sprite-boy/"><img alt="Project site" src="https://shieldcn.dev/badge/site-field%20guide-6c5ce7.svg?logo=githubpages&variant=branded&size=xs" /></a>
-  <a href="https://bun.sh/"><img alt="Bun 1.3.14" src="https://shieldcn.dev/badge/Bun-1.3.14-14151a.svg?logo=bun&variant=secondary&size=xs" /></a>
+  <a href="https://bun.sh/"><img alt="Bun 1.4.5" src="https://shieldcn.dev/badge/Bun-1.4.5-14151a.svg?logo=bun&variant=secondary&size=xs" /></a>
   <a href="#product-tour"><img alt="Canvas 2D" src="https://shieldcn.dev/badge/render-Canvas%202D-1f8f75.svg?variant=secondary&size=xs" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/sprite-boy.svg?variant=secondary&size=xs" /></a>
 </p>
@@ -44,16 +44,16 @@ These captures come from the real forest-scout browser journey and the committed
 | Bundler         | Vite 8 (Rolldown)                   |
 | Styling         | Tailwind CSS 4 (design-token based) |
 | Animation       | GSAP 3, CSS keyframes               |
-| Testing         | Vitest 4 + Testing Library          |
+| Testing         | Vitest 5 + Testing Library          |
 | Linting         | OXC (oxlint)                        |
-| Package Manager | Bun 1.3.14                          |
+| Package Manager | Bun 1.4.5                          |
 
 ## Getting Started
 
 ### Prerequisites
 
-- [Bun](https://bun.sh/) 1.3.14
-- Node.js 24+
+- [Bun](https://bun.sh/) 1.4.5
+- Node.js 26+
 
 ### Install
 
@@ -66,6 +66,8 @@ bun install --frozen-lockfile --ignore-scripts
 ```bash
 bun run dev        # Start dev server at http://localhost:20068
 ```
+
+On Windows, `bun run tray` shows a tray icon for the dev server: status dot, click to open, and Start/Restart/Stop. It does nothing on other systems. Settings are in `tray/tray.toml`.
 
 ### Build
 
@@ -100,7 +102,7 @@ bun scripts/studio-gates.mjs --gate e2e
 ```
 
 The tracked `bun.lock` is authoritative. CI rejects manifest/lock drift, high or
-critical dependency advisories, and any failing Studio gate. The gates pin Bun 1.3.14;
+critical dependency advisories, and any failing Studio gate. The gates pin Bun 1.4.5;
 change dependencies with that version so the lockfile format stays the same.
 
 Coverage instrumentation slows code several times over, so the coverage gate sets
@@ -110,7 +112,7 @@ enforce those limits.
 
 ### Logging
 
-All scripts have `:log` variants that save output to `logs/`:
+`build`, `test` and `lint` have `:log` variants that save output to `logs/`. A failed run also prints its output:
 
 ```bash
 bun run build:log   # → logs/build.log
@@ -141,6 +143,7 @@ bun run lint:log    # → logs/lint.log
 ├── utils/                  # Algorithms, render helpers, db, export formats
 ├── tests/                  # Vitest contract/hooks/components/integration
 ├── scripts/                # studio-gates and quality smoke
+├── tray/                   # Windows tray icon for the dev server
 └── docs/                   # Changelog, project site, and screenshots
 ```
 
@@ -151,15 +154,16 @@ Open the Command Palette (`Ctrl+Shift+P`) → **Tasks: Run Task**:
 | Task | Description |
 | --- | --- |
 | 🚀 Dev | Start the Vite dev server |
+| 🔔 Tray Icon | Show the dev server tray icon (Windows) |
 | 🧪 Test | Run Vitest once and log to `logs/` |
 | 👀 Test Watch | Watch mode |
-| 🧹 Lint | Run oxlint and log to `logs/` |
+| 🧹 Lint | Run oxlint and list findings in Problems |
 | 🔧 Lint Fix | Auto-fix lint |
 | 🧠 Typecheck | TypeScript check |
 | ✅ Check | Typecheck + lint |
 | 🏗️ Build | Production build and log to `logs/` |
-| 📊 Coverage | Coverage report |
 | 👁️ Preview | Preview the production build |
+| 📊 Coverage | Coverage report |
 | 🚪 Studio Gates | `bun scripts/studio-gates.mjs --gate all` |
 | 🌐 E2E Gate | Browser E2E gate (needs Chrome) |
 | 🗑️ Clean | Remove `dist/` and `logs/` |

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-15 — dependency and tooling maintenance
+
+- Updated every direct dependency to its latest stable release, including jsdom 31, jest-dom 8, Vitest 5.1, Vite 8.4, React 19.3, Mediabunny 1.66 and ONNX Runtime Web 1.31.
+- Moved the toolchain to Bun 1.4.5 and Node.js 26. jsdom 31 no longer supports Node.js 24.0 to 24.14.
+- Removed all supply-chain overrides. The new releases resolve with no audit findings.
+- Added an optional Windows tray icon for the dev server (`bun run tray`).
+- Failed `:log` scripts now print their output as well as saving it.
+
 ## 2026-08-28 — hygiene and docs English
 
 - Bumped in-stack packages: lucide-react, Vite 8.2.2, Vitest 4.1.11, oxlint 1.80.0, and related types.

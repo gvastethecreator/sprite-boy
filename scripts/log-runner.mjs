@@ -26,6 +26,8 @@ try {
   const stderr = err.stderr || "";
   const stdout = err.stdout || "";
   writeFileSync(logPath, header + stdout + "\n--- STDERR ---\n" + stderr);
+  process.stdout.write(stdout);
+  process.stderr.write(stderr);
   console.error(`❌ ${name} failed – log saved to ${logPath}`);
   process.exit(1);
 }

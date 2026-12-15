@@ -19,13 +19,21 @@
       }
     },
     {
+      "label": "🔔 Tray Icon",
+      "type": "shell",
+      "command": "bun run tray",
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
       "label": "🧪 Test",
       "type": "shell",
       "command": "bun run test:log",
       "group": {
         "kind": "test",
         "isDefault": true
-      }
+      },
+      "problemMatcher": []
     },
     {
       "label": "👀 Test Watch",
@@ -38,7 +46,7 @@
     {
       "label": "🧹 Lint",
       "type": "shell",
-      "command": "bun run lint:log",
+      "command": "bun run lint --format=stylish",
       "group": "test",
       "problemMatcher": ["$eslint-stylish"]
     },
@@ -46,7 +54,8 @@
       "label": "🔧 Lint Fix",
       "type": "shell",
       "command": "bun run lint:fix",
-      "group": "test"
+      "group": "test",
+      "problemMatcher": []
     },
     {
       "label": "🧠 Typecheck",
@@ -70,13 +79,7 @@
         "kind": "build",
         "isDefault": true
       },
-      "problemMatcher": ["$tsc"]
-    },
-    {
-      "label": "📊 Coverage",
-      "type": "shell",
-      "command": "bun run test:coverage",
-      "group": "test"
+      "problemMatcher": []
     },
     {
       "label": "👁️ Preview",
@@ -87,22 +90,32 @@
       "problemMatcher": []
     },
     {
+      "label": "📊 Coverage",
+      "type": "shell",
+      "command": "bun run test:coverage",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
       "label": "🚪 Studio Gates",
       "type": "shell",
       "command": "bun scripts/studio-gates.mjs --gate all",
-      "group": "test"
+      "group": "test",
+      "problemMatcher": []
     },
     {
       "label": "🌐 E2E Gate",
       "type": "shell",
       "command": "bun scripts/studio-gates.mjs --gate e2e",
-      "group": "test"
+      "group": "test",
+      "problemMatcher": []
     },
     {
       "label": "🗑️ Clean",
       "type": "shell",
       "command": "bun run clean",
-      "group": "build"
+      "group": "build",
+      "problemMatcher": []
     }
   ]
 }
