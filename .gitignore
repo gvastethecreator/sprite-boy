@@ -42,6 +42,7 @@ Thumbs.db
 coverage/
 .snapshots/
 test-files/
+artifacts/quality/
 
 # Vite
 .vite/
