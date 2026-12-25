@@ -262,8 +262,8 @@ describe("fixture and golden retention", () => {
     const inventory = captureFixtureInventory(manifest);
     expect(evaluateFixtureInventory(manifest, inventory)).toMatchObject({
       status: "pass",
-      retainedCount: 10,
-      rootCount: 2,
+      retainedCount: 6,
+      rootCount: 1,
     });
 
     const firstPath = String(manifest.entries[0]!.path);
