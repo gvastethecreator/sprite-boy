@@ -3,11 +3,6 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "tests/**"
-      - "*.md"
-      - "examples/**"
-      - ".vscode/**"
   workflow_dispatch:
 
 permissions:
