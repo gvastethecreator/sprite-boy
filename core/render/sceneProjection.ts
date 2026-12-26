@@ -400,7 +400,7 @@ function projectVariant(
   };
 }
 
-function projectCel(project: ProjectSnapshot, cel: DeepReadonly<Cel>): SceneCelNode {
+export function projectCel(project: ProjectSnapshot, cel: DeepReadonly<Cel>): SceneCelNode {
   const source = cel.source.type === "region"
     ? projectRegion(project, requireEntity(project.regions, cel.source.regionId, "region"))
     : cel.source.type === "composition"

@@ -90,6 +90,11 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
           </h3>
           <div className="mb-6 space-y-1">
             <ShortcutRow keys={["Space"]} desc="Play / Pause" />
+            <ShortcutRow keys={["V", "P", "E"]} desc="Move, pencil, erase" />
+            <ShortcutRow keys={["G", "O"]} desc="Guides, onion skin" />
+            <ShortcutRow keys={["Ctrl", "A"]} desc="Select all frames" />
+            <ShortcutRow keys={["Ctrl", "D"]} desc="Duplicate frames" />
+            <ShortcutRow keys={["Ctrl", "C / V"]} desc="Copy / paste frames or collision boxes" />
             <ShortcutRow keys={["←", "→"]} desc="Prev / Next Frame" />
           </div>
 

@@ -351,7 +351,7 @@ function sourceTarget(source: unknown): EntityReference | undefined {
   return undefined;
 }
 
-function installOwnedCelGraph(
+export function installOwnedCelGraph(
   original: StudioProject,
   candidate: StudioProject,
   command: Extract<DestructiveCommand, { type: "cel.replaceSource" }>,

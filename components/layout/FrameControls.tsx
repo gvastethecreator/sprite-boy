@@ -1,0 +1,332 @@
+import React from "react";
+import { FlipHorizontal, FlipVertical, RotateCcw, RotateCw } from "lucide-react";
+import type {
+  Dimensions,
+  LayerTransform,
+  Point,
+  CollisionShape,
+  CollisionShapeType,
+  Rect,
+} from "../../core/project";
+import { Field, NameField } from "./Fields";
+import { identity } from "../../core/engine/timeline";
+
+export const btn = "sb-btn",
+  primary = "sb-btn sb-primary";
+const labels = ["TL", "T", "TR", "L", "C", "R", "BL", "B", "BR"];
+export function Anchors({ apply }: { apply: (u: number, v: number) => void }) {
+  return (
+    <div className="ed-grid">
+      {labels.map((n, i) => (
+        <button key={n} className={btn} onClick={() => apply((i % 3) / 2, Math.floor(i / 3) / 2)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+export function Transform({
+  value: t,
+  change,
+  size,
+  source,
+  pivot,
+  onPivot,
+}: {
+  value: LayerTransform;
+  change: (patch: Partial<LayerTransform>) => void;
+  size: Dimensions;
+  source: Dimensions;
+  pivot?: Point;
+  onPivot?: (p: Point) => void;
+}) {
+  const { width: w, height: h } = size;
+  const { width: sw, height: sh } = source;
+  const [chain, lock] = React.useState(false);
+  const rotation = (delta: number) =>
+    change({ rotation: ((t.rotation + delta + 540) % 360) - 180 });
+  function scale(axis: "scaleX" | "scaleY", n: number) {
+    change(chain ? { scaleX: n, scaleY: n } : { [axis]: n });
+  }
+  return (
+    <>
+      <div className="sb-line">
+        <Field label="X" value={t.x} reset={0} onChange={(x) => change({ x })} />
+        <Field label="Y" value={t.y} reset={0} onChange={(y) => change({ y })} />
+      </div>
+      <div className="sb-line">
+        <Field
+          label="Rotate"
+          value={t.rotation}
+          min={-360}
+          max={360}
+          reset={0}
+          onChange={(rotation) => change({ rotation })}
+        />
+        <Field
+          label="Opacity %"
+          value={t.opacity * 100}
+          min={0}
+          max={100}
+          reset={100}
+          onChange={(v) => change({ opacity: v / 100 })}
+        />
+      </div>
+      <div className="ed-row">
+        <button
+          className={btn}
+          aria-label="Flip X"
+          title="Flip X"
+          aria-pressed={t.flipX}
+          onClick={() => change({ flipX: !t.flipX })}
+        >
+          <FlipHorizontal />
+        </button>
+        <button
+          className={btn}
+          aria-label="Flip Y"
+          title="Flip Y"
+          aria-pressed={t.flipY}
+          onClick={() => change({ flipY: !t.flipY })}
+        >
+          <FlipVertical />
+        </button>
+        <button className={btn} aria-label="Rotate left" title="−90°" onClick={() => rotation(-90)}>
+          <RotateCcw />
+        </button>
+        <button className={btn} aria-label="Rotate right" title="+90°" onClick={() => rotation(90)}>
+          <RotateCw />
+        </button>
+      </div>
+      <div className="sb-line">
+        {(["scaleX", "scaleY"] as const).map((k, i) => (
+          <Field
+            key={k}
+            label={i ? "Scale Y" : "Scale X"}
+            value={t[k]}
+            min={0.01}
+            max={32}
+            step={0.01}
+            reset={1}
+            onChange={(v) => scale(k, v)}
+          />
+        ))}
+      </div>
+      <label>
+        <input type="checkbox" checked={chain} onChange={() => lock(!chain)} /> Link scales
+      </label>
+      <div className="sb-line">
+        <Field
+          label="Width"
+          value={sw * t.scaleX}
+          min={1}
+          max={sw * 32}
+          onChange={(v) => scale("scaleX", v / sw)}
+        />
+        <Field
+          label="Height"
+          value={sh * t.scaleY}
+          min={1}
+          max={sh * 32}
+          onChange={(v) => scale("scaleY", v / sh)}
+        />
+      </div>
+      {pivot && onPivot ? (
+        <>
+          <h3>Pivot</h3>
+          <Anchors apply={(u, v) => onPivot({ x: u * w, y: v * h })} />
+          <div className="sb-line">
+            <Field
+              label="Pivot X"
+              value={pivot.x}
+              step={0.5}
+              reset={w / 2}
+              onChange={(x) => onPivot({ ...pivot, x })}
+            />
+            <Field
+              label="Pivot Y"
+              value={pivot.y}
+              step={0.5}
+              reset={h / 2}
+              onChange={(y) => onPivot({ ...pivot, y })}
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <label>
+            Fit layer
+            <select
+              className="sb-field"
+              value=""
+              onChange={(e) => {
+                const fit = e.target.value;
+                const factor =
+                  fit === "original"
+                    ? 1
+                    : fit === "fit"
+                      ? Math.min(w / sw, h / sh)
+                      : Math.max(w / sw, h / sh);
+                change({
+                  scaleX: fit === "stretch" ? w / sw : factor,
+                  scaleY: fit === "stretch" ? h / sh : factor,
+                });
+              }}
+            >
+              <option disabled value="">
+                Choose size
+              </option>
+              <option value="fit">Contain</option>
+              <option value="fill">Cover</option>
+              <option value="original">Original size</option>
+              <option value="stretch">Stretch</option>
+            </select>
+          </label>
+          <h3>Align layer</h3>
+          <Anchors
+            apply={(u, v) =>
+              change({
+                x: (sw * t.scaleX) / 2 + u * (w - sw * t.scaleX),
+                y: (sh * t.scaleY) / 2 + v * (h - sh * t.scaleY),
+              })
+            }
+          />
+        </>
+      )}
+      <button
+        className={btn}
+        onClick={() => change({ ...identity, ...(pivot ? {} : { x: w / 2, y: h / 2 }) })}
+      >
+        Reset transform
+      </button>
+    </>
+  );
+}
+
+export function Boxes({
+  shapes,
+  change,
+  kind,
+  setKind,
+  size,
+  add,
+  copy,
+  paste,
+}: {
+  shapes: readonly CollisionShape[];
+  change: (shapes: CollisionShape[]) => void;
+  kind: CollisionShapeType;
+  setKind: (v: CollisionShapeType) => void;
+  size: Dimensions;
+  add: (r: Rect) => void;
+  copy: () => void;
+  paste?: () => void;
+}) {
+  const kinds = ["hitbox", "hurtbox", "solid", "trigger"];
+  const { width: w, height: h } = size;
+  return (
+    <>
+      <h2>Draw a box</h2>
+      <p>Drag on the frame or enter pixel bounds.</p>
+      <label>
+        Type
+        <select
+          className="sb-field"
+          value={kind}
+          onChange={(e) => setKind(e.target.value as CollisionShapeType)}
+        >
+          {kinds.map((n) => (
+            <option key={n}>{n}</option>
+          ))}
+        </select>
+      </label>
+      <button
+        className={primary}
+        onClick={() =>
+          add({
+            x: Math.floor(w / 4),
+            y: Math.floor(h / 4),
+            width: Math.ceil(w / 2),
+            height: Math.ceil(h / 2),
+          })
+        }
+      >
+        Add {kind}
+      </button>
+      <div className="ed-row">
+        <button className={btn} onClick={copy}>
+          Copy
+        </button>
+        <button className={btn} disabled={!paste} onClick={paste}>
+          Paste
+        </button>
+        <button
+          className={btn}
+          onClick={() =>
+            change(
+              shapes.map((s) => ({
+                ...s,
+                bounds: { ...s.bounds, x: w - s.bounds.x - s.bounds.width },
+              })),
+            )
+          }
+        >
+          Mirror
+        </button>
+      </div>
+      {shapes.map((s, i) => {
+        const patch = (v: Partial<CollisionShape>) =>
+          change(shapes.map((b) => (b === s ? { ...s, ...v } : b)));
+        const bounds = s.bounds;
+        return (
+          <React.Fragment key={s.id}>
+            <hr />
+            <strong>
+              {s.type} {i + 1}
+            </strong>
+            <NameField label="Tag" value={s.tag || "body"} change={(tag) => patch({ tag })} />
+            <select
+              className="sb-field"
+              aria-label="Box type"
+              value={s.type}
+              onChange={(e) => patch({ type: e.target.value as CollisionShapeType })}
+            >
+              {kinds.map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+            {(
+              [
+                ["x", "y"],
+                ["width", "height"],
+              ] as const
+            ).map((pair) => (
+              <div className="sb-line" key={pair[0]}>
+                {pair.map((k) => (
+                  <Field
+                    label={k}
+                    key={k}
+                    value={bounds[k]}
+                    min={k === "x" || k === "y" ? 0 : 1}
+                    max={
+                      {
+                        x: w - bounds.width,
+                        y: h - bounds.height,
+                        width: w - bounds.x,
+                        height: h - bounds.y,
+                      }[k]
+                    }
+                    onChange={(n) => patch({ bounds: { ...bounds, [k]: n } })}
+                  />
+                ))}
+              </div>
+            ))}
+            <button className={btn} onClick={() => change(shapes.filter((b) => b !== s))}>
+              Remove box
+            </button>
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+}

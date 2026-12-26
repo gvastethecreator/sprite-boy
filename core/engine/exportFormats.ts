@@ -23,8 +23,8 @@ export const generateGenericJSON = (
 ) => {
   const { cols, marginX, marginY, paddingX, paddingY, cellW, cellH } = geometry;
 
-  const frameData = anim.keyframes.map((kf) => {
-    const sourceFrame = frames.find((f) => f.id === kf.sourceIndex);
+  const frameData = anim.keyframes.map((kf, i) => {
+    const sourceFrame = frames[i]?.id === kf.sourceIndex ? frames[i] : frames.find((f) => f.id === kf.sourceIndex);
     const hitboxes = sourceFrame?.hitboxes || [];
 
     // If frame is from builder (no sourceFrame usually), fallback to grid calc
@@ -106,8 +106,8 @@ export const generateGodotSpriteFrames = (
   // In Godot, an AtlasTexture cuts a region.
   // We will provide data compatible with a custom Godot importer script.
 
-  const godotFrames = anim.keyframes.map((kf) => {
-    const sourceFrame = frames.find((f) => f.id === kf.sourceIndex);
+  const godotFrames = anim.keyframes.map((kf, i) => {
+    const sourceFrame = frames[i]?.id === kf.sourceIndex ? frames[i] : frames.find((f) => f.id === kf.sourceIndex);
     const hitboxes = sourceFrame?.hitboxes || [];
     // Fallback grid logic would go here if needed
 

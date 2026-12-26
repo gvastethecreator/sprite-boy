@@ -142,7 +142,25 @@ describe("applyAnimationFamilyCommand (F1-05)", () => {
     expect(semanticInverse(reordered)).toEqual({ type: "cel.reorder", celId: "cel-new", toIndex: 1 });
   });
 
-  it("rejects owned cel graphs, missing sources and invalid order before mutation", () => {
+  it("accepts a blank canvas owned by its frame and rejects incomplete graphs, missing sources and invalid order", () => {
+    const frame = cel("drawn");
+    frame.source = { type: "composition", compositionId: "canvas" };
+    const added = ok(applyProjectCommand(studioProjectV1Fixture, {
+      type: "cel.add",
+      sequenceId: "sequence-main",
+      cel: frame,
+      ownedComposition: {
+        id: "canvas", name: "Blank", width: 32, height: 32, layerIds: [],
+        owner: { type: "cel", celId: frame.id }, createdAt: NOW, updatedAt: NOW,
+      },
+    }, context));
+    expect(added.project.compositions.canvas.owner).toEqual({ type: "cel", celId: frame.id });
+    expect(added.changedIds.compositions).toEqual(["canvas"]);
+    const removed = ok(applyProjectCommand(added.project, {
+      type: "cel.remove", celId: frame.id, policy: "cascade",
+    }, context));
+    expect(removed.project.compositions.canvas).toBeUndefined();
+
     const owned = applyAnimationFamilyCommand(
       studioProjectV1Fixture,
       {

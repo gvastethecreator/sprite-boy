@@ -541,6 +541,7 @@ function collectBatchReferenceOverrides(
   commands: readonly unknown[],
 ): ReferenceOverride[] {
   const overrides = new Map<string, ReferenceOverride>();
+  const imports = new Set<string>();
   const update = (
     from: EntityReference,
     baseline: EntityReference,
@@ -553,6 +554,10 @@ function collectBatchReferenceOverrides(
   for (const command of commands) {
     const record = dataRecord(command);
     if (!record) continue;
+    if (record.type === "asset.import") {
+      const asset = dataRecord(record.asset);
+      if (asset && isEntityId(asset.id)) imports.add(asset.id);
+    }
     if (record.type === "cel.replaceSource" && isEntityId(record.celId) && hasOwn(project.cels, record.celId)) {
       const nextSource = sourceReference(record.source);
       if (!nextSource || ownedSourceBlocker(project, record, record.celId, nextSource)) continue;
@@ -568,7 +573,9 @@ function collectBatchReferenceOverrides(
       const patch = dataRecord(record.patch);
       if (!patch || !hasOwn(patch, "source")) continue;
       const nextSource = layerSourceReference(patch.source);
-      if (!nextSource || !entityExists(project, nextSource)) continue;
+      if (!nextSource) continue;
+      const imported = nextSource.collection === "assets" && imports.has(nextSource.id);
+      if (!imported && !entityExists(project, nextSource)) continue;
       const layer = project.layers[record.layerId];
       const baseline = layer.source.type === "asset"
         ? reference("assets", layer.source.id)

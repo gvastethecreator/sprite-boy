@@ -38,8 +38,7 @@ export interface UserPreferences {
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "dark",
-  /** Indigo reads on zinc panels with white label text; black fails as a primary CTA. */
-  accentColor: "99 102 241",
+  accentColor: "255 190 57",
   uiDensity: "comfortable",
   autoSaveGrid: true,
   showTooltips: true,

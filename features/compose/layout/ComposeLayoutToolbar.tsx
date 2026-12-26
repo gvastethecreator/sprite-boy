@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import type { Composition, CompositionLayout, EntityId } from "../../../core/project";
 import type { DeepReadonly, ProjectStore } from "../../../core/stores";
 import { DEFAULT_GRID_LAYOUT, resolveCompositionLayout } from "./compositionLayout";
+import { edit } from "../../../core/engine/edit";
+import { gridCellCommands } from "./gridLayerPlacement";
 import { applyCompositionLayout } from "./compositionLayoutEditor";
 
 export interface ComposeLayoutToolbarProps {
@@ -34,6 +36,14 @@ export function ComposeLayoutToolbar({
 }: ComposeLayoutToolbarProps) {
   const layout = resolveCompositionLayout(composition);
   const [error, setError] = useState<string | null>(null);
+  function changeCell(swapWith?:number){
+    try{
+      const commands=gridCellCommands(store.getSnapshot().project,composition.id,selectedCell,swapWith);
+      if(!commands.length)throw Error(swapWith===undefined?"Choose an empty cell with an image to the left or above.":"Choose another cell with an image to swap.");
+      edit(store,...commands);
+      setError(null);
+    }catch(e){setError(e instanceof Error?e.message:"Could not edit the grid.")}
+  }
   const errorRef = useRef<HTMLParagraphElement>(null);
   const update = (next: CompositionLayout) => {
     const result = applyCompositionLayout(store, {
@@ -124,6 +134,11 @@ export function ComposeLayoutToolbar({
                 {[0, 1, 2, 4, 8, 16, 24, 32].map((value) => <option key={value} value={value}>{value}px</option>)}
               </select>
             </label>
+            <button className="rounded border border-border px-2 py-1 text-xs" type="button" disabled={busy} onClick={()=>changeCell()}>Smart fill</button>
+            <select className="rounded bg-input px-2 py-1 text-xs" aria-label="Swap cell with" disabled={busy} value="" onChange={e=>changeCell(Number(e.target.value))}>
+              <option value="" disabled>Swap with…</option>
+              {Array.from({length:layout.rows*layout.columns},(_,i)=><option key={i} value={i} disabled={i===selectedCell}>Cell {i+1}</option>)}
+            </select>
             <span className="rounded bg-accent/10 px-2 py-1 font-mono text-[9px] text-accent">
               Cell {selectedCell + 1}/{layout.rows * layout.columns}
             </span>

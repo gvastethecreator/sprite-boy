@@ -118,7 +118,7 @@ const ToastItem: React.FC<{ toast: ToastData; onRemove: (id: string) => void }> 
 const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onRemove }) => {
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-28 z-[100] mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-4 sm:absolute sm:bottom-auto sm:left-1/2 sm:top-20 sm:-translate-x-1/2"
+      className="sb-notices pointer-events-none fixed inset-x-0 top-28 z-[100] mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-4 sm:absolute sm:bottom-auto sm:left-1/2 sm:top-20 sm:-translate-x-1/2"
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onRemove={onRemove} />

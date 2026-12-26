@@ -21,7 +21,39 @@ export async function frameArchive(frames: FrameData[], render: Render) {
   return content;
 }
 
-export async function encodeGif(anim: SpriteAnimation, frames: FrameData[], render: Render) {
+// Gifshot accepts one interval. For hand-timed sequences edit the existing
+// graphic control extensions, skipping image data and color tables.
+function timedGif(url: string, timing: number[]) {
+  const prefix = url.slice(0, url.indexOf(",") + 1);
+  const bytes = Uint8Array.from(atob(url.slice(prefix.length)), (c) => c.charCodeAt(0));
+  const table = (flag: number) => (flag & 128 ? 6 << (flag & 7) : 0);
+  let i = 13 + table(bytes[10]),
+    frame = 0;
+  while (i < bytes.length && bytes[i] !== 59) {
+    const marker = bytes[i++];
+    if (marker === 33) {
+      if (bytes[i++] === 249) {
+        const delay = Math.min(65535, Math.max(1, Math.round(timing[frame++] / 10)));
+        bytes[i + 2] = delay;
+        bytes[i + 3] = delay >> 8;
+      }
+    } else if (marker === 44) i += 10 + table(bytes[i + 8]);
+    else throw Error("Unexpected GIF block.");
+    while (bytes[i]) i += bytes[i] + 1;
+    i++;
+  }
+  if (frame !== timing.length) throw Error("Could not apply all frame durations.");
+  let binary = "";
+  for (let j = 0; j < bytes.length; j += 8192)
+    binary += String.fromCharCode(...bytes.subarray(j, j + 8192));
+  return prefix + btoa(binary);
+}
+export async function encodeGif(
+  anim: SpriteAnimation,
+  frames: FrameData[],
+  render: Render,
+  timing: number[] = [],
+) {
   const { default: gifshot } = await import("gifshot");
   const frameImages: string[] = [];
   for (const kf of anim.keyframes) {
@@ -44,7 +76,15 @@ export async function encodeGif(anim: SpriteAnimation, frames: FrameData[], rend
       },
       (obj: any) => {
         if (!obj.error) {
-          resolve(obj.image);
+          try {
+            resolve(
+              timing.some((ms) => Math.abs(ms - 1000 / fps) > 0.001)
+                ? timedGif(obj.image, timing)
+                : obj.image,
+            );
+          } catch (error) {
+            reject(error);
+          }
         } else {
           reject(obj.error);
         }

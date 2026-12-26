@@ -22,6 +22,7 @@ interface SettingsModalProps {
 }
 
 const COLORS = [
+  { name: "Amber", value: "255 190 57" },
   { name: "Indigo", value: "99 102 241" },
   { name: "Blue", value: "15 100 210" },
   { name: "Purple", value: "139 92 246" },

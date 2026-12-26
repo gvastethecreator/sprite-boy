@@ -401,7 +401,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
           )}
         </div>
 
-        <div className="hidden items-center gap-0.5 rounded-md border border-white/5 bg-surface p-0.5 sm:flex" aria-label="Edit actions">
+        <div className="flex items-center gap-0.5 rounded-md border border-white/5 bg-surface p-0.5" aria-label="Edit actions">
           <CommandButton
             commandId="edit.undo"
             registry={registry}
@@ -455,7 +455,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             ) : null}
           </button>
         ) : null}
-        <div className="hidden items-center gap-1 border-l border-white/10 pl-2 sm:flex">
+        <div className="flex items-center gap-1 border-l border-white/10 pl-2">
           <CommandButton
             commandId="app.openHelp"
             registry={registry}

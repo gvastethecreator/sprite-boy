@@ -1,27 +1,16 @@
+import { boxesFor, frameSize, identity } from "./timeline";
 import type { ProjectStore, DeepReadonly } from "../stores";
 import type { ProjectCommand, StudioProject, Sequence, Rect, CollisionShapeType } from "../project";
 import { HitboxType, type FrameData, type SpriteAnimation } from "../../types";
 
-export function edit(store: ProjectStore, ...commands: ProjectCommand[]) {
-  const id = crypto.randomUUID();
-  const { result } = store.dispatch({
-    command: { type: "command.batch", commands },
-    metadata: {
-      origin: "user",
-      history: "record",
-      commandId: id,
-      transactionId: id,
-      issuedAt: new Date().toISOString(),
-    },
-  });
-  if (!result.ok) throw new Error(result.diagnostics[0]?.message ?? "Could not save this change.");
-}
-
+import { edit } from "./edit";
+export { edit };
 export function startSequence(
   store: ProjectStore,
   regionIds: readonly string[],
   name: string,
   fps = 12,
+  setup: ProjectCommand[] = [],
 ) {
   if (!regionIds.length) throw new Error("Slice a sheet first.");
   const id = crypto.randomUUID();
@@ -45,6 +34,7 @@ export function startSequence(
   }));
   edit(
     store,
+    ...setup,
     { type: "sequence.create", sequence },
     ...cels.map((cel, atIndex) => ({ type: "cel.add" as const, sequenceId: id, cel, atIndex })),
     {
@@ -66,6 +56,7 @@ export function setPlayback(
   loop: boolean,
 ) {
   const timing = sequence.fps !== fps;
+  const cels = store.getSnapshot().project.cels;
   const durationMs = 1000 / fps;
   edit(
     store,
@@ -78,7 +69,12 @@ export function setPlayback(
       ? sequence.celIds.map((celId) => ({
           type: "cel.update" as const,
           celId,
-          patch: { durationMs },
+          patch: {
+            durationMs:
+              cels[celId].durationMs === sequence.defaultDurationMs
+                ? durationMs
+                : (cels[celId].durationMs * sequence.fps) / fps,
+          },
         }))
       : []),
   );
@@ -129,47 +125,65 @@ export function reel(project: DeepReadonly<StudioProject>, sequence?: DeepReadon
     ? cels.map((cel) => (cel.source.type === "region" ? cel.source.regionId : ""))
     : project.rootOrder.regionIds;
   // A repeated cel still points to the same frame in the source atlas.
-  const sources = new Map(project.rootOrder.regionIds.map((id, i) => {
-    const provenance = project.regions[id].provenance;
-    const source = provenance?.source === "legacy" ? Number(provenance.sourceId) : NaN;
-    return [id, Number.isSafeInteger(source) ? source : i] as const;
-  }));
+  const sources = new Map(
+    project.rootOrder.regionIds.map((id, i) => {
+      const provenance = project.regions[id].provenance;
+      const source = provenance?.source === "legacy" ? Number(provenance.sourceId) : NaN;
+      return [id, Number.isSafeInteger(source) ? source : i] as const;
+    }),
+  );
   const boxes = Object.values(project.collisionSets);
   const regions = regionIds.map((id) => project.regions[id]).filter(Boolean);
-  const frames: FrameData[] = regions.map(({ id: regionId, bounds }) => ({
-    id: sources.get(regionId)!,
-    x: bounds.x,
-    y: bounds.y,
-    w: bounds.width,
-    h: bounds.height,
-    hitboxes: boxes
-      .filter((s) => s.owner.type === "region" && s.owner.regionId === regionId)
-      .flatMap((s) =>
-        s.shapes.map((b) => ({
-          id: b.id,
-          type: kinds[b.type],
-          tag: b.tag ?? "",
-          x: b.bounds.x,
-          y: b.bounds.y,
-          w: b.bounds.width,
-          h: b.bounds.height,
-        })),
-      ),
-  }));
+  const sizes = regionIds.map((id, i) =>
+    sequence ? frameSize(project, cels[i]) : project.regions[id].bounds,
+  );
+  const baked = cels.some((cel) => {
+    const { source, transform } = cel;
+    if (source.type !== "region") return true;
+    if (!transform) return false;
+    return Object.entries(transform).some(
+      ([key, value]) => value !== identity[key as keyof typeof identity],
+    );
+  });
+  const frames: FrameData[] = regionIds.map((regionId, i) => {
+    const bounds = project.regions[regionId]?.bounds;
+    const shapes = cels[i]
+      ? boxesFor(project, cels[i])
+      : boxes
+          .filter((s) => s.owner.type === "region" && s.owner.regionId === regionId)
+          .flatMap((s) => s.shapes);
+    return {
+      id: sources.get(regionId) ?? project.rootOrder.regionIds.length + i,
+      x: bounds?.x ?? 0,
+      y: bounds?.y ?? 0,
+      w: sizes[i].width,
+      h: sizes[i].height,
+      hitboxes: shapes.map((b) => ({
+        id: b.id,
+        type: kinds[b.type],
+        tag: b.tag ?? "",
+        x: b.bounds.x,
+        y: b.bounds.y,
+        w: b.bounds.width,
+        h: b.bounds.height,
+      })),
+    };
+  });
   const animation: SpriteAnimation = {
     id: sequence?.id ?? project.id,
     name: sequence?.name ?? project.name,
     loop: sequence?.loop ?? true,
     fps: sequence?.fps ?? 12,
-    keyframes: regions.map((r, i) => {
-      const pivot = cels[i]?.pivot ?? r.pivot;
+    keyframes: regionIds.map((id, i) => {
+      const r = project.regions[id];
+      const pivot = cels[i]?.pivot ?? r?.pivot;
       return {
-        uid: cels[i]?.id ?? r.id,
+        uid: cels[i]?.id ?? id,
         sourceIndex: frames[i].id,
-        pivotX: pivot ? pivot.x / r.bounds.width : 0.5,
-        pivotY: pivot ? pivot.y / r.bounds.height : 0.5,
+        pivotX: pivot ? pivot.x / sizes[i].width : 0.5,
+        pivotY: pivot ? pivot.y / sizes[i].height : 0.5,
       };
     }),
   };
-  return { regions, frames, animation, cels };
+  return { regions, frames, animation, cels, sizes, baked };
 }

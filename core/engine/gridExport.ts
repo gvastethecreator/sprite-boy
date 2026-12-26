@@ -102,7 +102,7 @@ function createManifest(bundle: GridExportBundlePayload): GridExportManifest {
       name: region.name,
       fileName: region.fileName,
       assetId: region.assetId,
-      bounds: { ...region.bounds },
+      bounds: { x: region.bounds.x, y: region.bounds.y, width: region.bounds.width, height: region.bounds.height },
     }))),
   });
 }
@@ -278,7 +278,7 @@ export async function resolveGridRegionBlob(
     name: region.name ?? "Slice",
     blob: blob.type === "image/png" ? blob : blob.slice(0, blob.size, "image/png"),
     fileName: createExportFileName(region.name ?? "Slice", "png"),
-    bounds: { ...region.bounds },
+    bounds: { x: region.bounds.x, y: region.bounds.y, width: region.bounds.width, height: region.bounds.height },
     assetId: region.assetId,
   });
 }

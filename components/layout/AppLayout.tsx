@@ -1,3 +1,5 @@
+import { getAllAssets } from "../../utils/db";
+import { libraryImage, saveFull } from "./editorActions";
 import { Desk } from "./Desk";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import CanvasArea, { type CanonicalRegionToolInteraction } from "../canvas/CanvasArea";
@@ -107,6 +109,7 @@ import {
 
 const loadComposeWorkspace = () => import("../../features/compose/project/ComposeBootstrapWorkspace");
 const loadComposeProperties = () => import("../../features/compose/canvasSettings/CompositionCanvasSettingsInspector");
+const Manual = React.lazy(() => import("./Manual"));
 const loadAnimateWorkspace = () => import("../../features/animate/AnimateFrameWorkspace");
 const loadCollisionWorkspace = () => import("../../features/collision/CollisionWorkspacePanel");
 const loadLeftSidebar = () => import("./LeftSidebar");
@@ -306,10 +309,15 @@ const AppLayout: React.FC = () => {
     setDurableGridCommitUndo(readDurableGridCommitUndo(canonicalProject.id));
   }, [canonicalProject.id]);
   const sliceGridSourceAssetId = canonicalSliceSourceId;
+  // A workspace change checkpoints the project while its image is decoding.
+  // Only changing source, project or workspace should cancel that decode.
+  const restoringProject = canonical.persistenceState === "loading";
+  const restoreUi = useRef({slicerImage,showToast});
+  restoreUi.current = {slicerImage,showToast};
 
   useEffect(() => {
     const assetId = canonicalProject.workspace.selectedAssetId;
-    if (activeWorkspace !== "slice" || canonical.persistenceState !== "saved" || !assetId ||
+    if (activeWorkspace !== "slice" || restoringProject || !assetId ||
       sourceSessionSnapshot.status !== "idle" || canonicalSourceRestoreRef.current === assetId) return;
     canonicalSourceRestoreRef.current = assetId;
     const controller = new AbortController();
@@ -325,14 +333,14 @@ const AppLayout: React.FC = () => {
         const file = new File([restored.blob], restored.asset.name, { type: restored.asset.mimeType });
         const snapshot = await selectSourceSessionRef.current(file, { signal: controller.signal });
         if (snapshot.status !== "ready") throw new Error("The saved source could not be decoded.");
-        if(!slicerImage) await handleUploadRef.current(file, { signal: controller.signal });
+        if (!restoreUi.current.slicerImage) await handleUploadRef.current(file, { signal: controller.signal });
         if (controller.signal.aborted || sourceImportGenerationRef.current !== generation) return;
         setCommittedSourceMetadata(snapshot.metadata);
         setCanonicalSliceSourceId(assetId);
         setSliceGridSourceGeneration((current) => current + 1);
       } catch (error) {
         if (!controller.signal.aborted) {
-          showToast(error instanceof Error ? error.message : "The saved Slice source could not be restored.", "error");
+          restoreUi.current.showToast(error instanceof Error ? error.message : "The saved Slice source could not be restored.", "error");
         }
       }
     })();
@@ -340,7 +348,7 @@ const AppLayout: React.FC = () => {
       controller.abort();
       if (canonicalSourceRestoreRef.current === assetId) canonicalSourceRestoreRef.current = null;
     };
-  }, [activeWorkspace, canonical.assets, canonical.persistenceState, canonical.store, canonicalProject.workspace.selectedAssetId, showToast, slicerImage]);
+  }, [activeWorkspace, canonical.assets, restoringProject, canonical.store, canonicalProject.workspace.selectedAssetId]);
   const sliceGridController = useSliceGridController({
     generation: sliceGridSourceGeneration,
     committedMetadata: committedSourceMetadata,
@@ -724,10 +732,7 @@ const AppLayout: React.FC = () => {
   const canonicalSequenceAvailable = canonicalProject.rootOrder.sequenceIds.some(
     (id) => canonicalProject.sequences[id]?.celIds.some((celId) => canonicalProject.cels[celId]),
   );
-  const showToolsPanel = (
-    (activeWorkspace === "slice" && hasWorkspace)
-    || (activeWorkspace === "export" && (hasWorkspace || canonicalSliceSourceAvailable))
-  );
+  const showToolsPanel = activeWorkspace === "slice" && hasWorkspace;
   const showPropertiesPanel = (
     (activeWorkspace === "slice" && hasWorkspace)
     || (activeWorkspace === "compose" && Boolean(canonicalComposition))
@@ -918,7 +923,7 @@ const AppLayout: React.FC = () => {
     },
     openProject: () => projectInputRef.current?.click(),
     saveProject: async () => {
-      if (activeWorkspace !== "compose") handleSaveProject();
+      await saveFull(canonical.store.getSnapshot().project,canonical.assets);
       await canonical.saveProject();
     },
     importAsset: () => {
@@ -975,7 +980,7 @@ const AppLayout: React.FC = () => {
 
   const commandContext = useMemo<StudioCommandContext>(() => ({
     projectAvailable: true,
-    projectOpenAvailable: activeWorkspace !== "compose",
+    projectOpenAvailable: true,
     busy: isLoading || sourceSessionBusy || composeImportBusy
       || canonical.persistenceState === "loading"
       || canonical.persistenceState === "saving",
@@ -1206,7 +1211,7 @@ const AppLayout: React.FC = () => {
       setCommittedSourceMetadata(snapshot.metadata);
       setCanonicalSliceSourceId(firstFrame.id);
       setSliceGridSourceGeneration((current) => current + 1);
-      navigate("slice");
+      navigate("animate");
       workspaceContentRef.current?.focus({ preventScroll: true });
     } finally {
       if (canonicalSourceRestoreRef.current === firstFrame.id) {
@@ -1308,9 +1313,15 @@ const AppLayout: React.FC = () => {
         showToast("Full project opened.","success");
       }else{
         const loaded=await handleLoadProject(file,async (parsed)=>{
-          if(!parsed.project.imageMeta)return;
           const {readSheet}=await import("../../core/engine/files");
-          await canonical.createProject(file.name,assets=>readSheet(parsed,assets));
+          const library=new Map<string,Blob>();
+          if(parsed.project.builderAssets.some(item=>item.src.startsWith("blob:"))){
+            const stored=await getAllAssets();
+            for(const item of stored){
+              if(parsed.project.builderAssets.some(a=>a.id===item.id&&a.width===item.width&&a.height===item.height&&a.name===item.name))library.set(item.id,await libraryImage(item));
+            }
+          }
+          await canonical.createProject(file.name,assets=>readSheet(parsed,assets,library));
         });
         if(!loaded)return;
       }
@@ -1498,12 +1509,15 @@ const AppLayout: React.FC = () => {
 
       {activeWorkspace !== "compose" && !precision ? (
         <StudioWorkspaceErrorBoundary resetKey={canonicalProject.id+activeWorkspace}>
-          <Desk mode={activeWorkspace} grid={sliceGridController} results={sliceResultsController}
+          {activeWorkspace==="slice"?<Desk mode={activeWorkspace} grid={sliceGridController} results={sliceResultsController}
             busy={sourceSessionBusy || canonical.persistenceState==="loading"}
             error={visibleSourceError?.message ?? studioError?.message ?? canonical.persistenceMessage ?? undefined}
             browse={()=>openSourcePicker(document.activeElement instanceof HTMLButtonElement ? document.activeElement : null)}
-            open={selectSliceInput} navigate={navigate} compose={openGridRegionInCompose}
-            more={()=>setPrecision(true)} reset={()=>setResetSourceDialogOpen(true)} />
+            open={selectSliceInput} navigate={navigate}
+            more={()=>setPrecision(true)} reset={()=>setResetSourceDialogOpen(true)} />:
+          <React.Suspense fallback={loadingFallback("Loading frames…")}>
+            <Manual key={canonicalProject.id} mode={activeWorkspace} busy={canonical.persistenceState==="loading"} navigate={navigate} compose={openGridRegionInCompose} more={()=>setPrecision(true)}/>
+          </React.Suspense>}
         </StudioWorkspaceErrorBoundary>
       ) : (
         <>

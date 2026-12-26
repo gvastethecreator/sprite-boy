@@ -1,3 +1,4 @@
+import {installOwnedCelGraph} from "./applyDestructiveCommands";
 import type {
   Cel,
   CollisionSet,
@@ -297,11 +298,13 @@ function applySequenceUpdate(
 function ownedCelPayloadDiagnostic(
   command: Extract<FamilyCommand, { type: "cel.add" }>,
 ): ProjectCommandDiagnostic | undefined {
+  if(command.cel?.source?.type==="composition" && command.ownedComposition &&
+     !command.ownedVariantSet && !command.ownedVariantCompositions) return undefined;
   for (const field of OWNED_CEL_FIELDS) {
     if (command[field] !== undefined) {
       return commandDiagnostic(
         "PRECONDITION_FAILED",
-        `${field} is deferred until owned-graph impact and inverse handling is available.`,
+        `${field} requires a matching composition source.`,
         `$.${field}`,
       );
     }
@@ -339,14 +342,29 @@ function applyCelAdd(
       ),
     ]);
   }
-  const sourceDiagnostic = validateCelSource(original, cel.source, "$.cel.source");
+  const prepared = prepareCommandCandidate(original);
+  if (isCommandResult(prepared)) return prepared;
+  const owned = command.ownedComposition;
+  if (owned) {
+    if (hasOwn(original.compositions, owned.id)) {
+      return commandFailure(original, [duplicateEntityDiagnostic("compositions", owned.id, "$.ownedComposition.id")]);
+    }
+    const issue = installOwnedCelGraph(original, prepared, {
+      type: "cel.replaceSource",
+      celId: cel.id,
+      policy: "reject",
+      source: cel.source,
+      ownedComposition: owned,
+      ownedLayers: command.ownedLayers,
+    }, new Set());
+    if (issue) return commandFailure(original, [issue]);
+  }
+  const sourceDiagnostic = validateCelSource(prepared, cel.source, "$.cel.source");
   if (sourceDiagnostic) return commandFailure(original, [sourceDiagnostic]);
   const sequence = original.sequences[command.sequenceId];
   const index = commandInsertionIndex(command.atIndex, sequence.celIds.length, "$.atIndex");
   if (typeof index !== "number") return commandFailure(original, [index]);
 
-  const prepared = prepareCommandCandidate(original);
-  if (isCommandResult(prepared)) return prepared;
   setRecordValue(prepared.cels, cel.id, cloneCommandPayload(cel));
   const order = prepared.sequences[command.sequenceId].celIds;
   prepared.sequences[command.sequenceId].celIds = [
@@ -358,12 +376,16 @@ function applyCelAdd(
   return finalizeCommandMutation(
     original,
     prepared,
-    { cels: [cel.id], sequences: [command.sequenceId] },
+    { cels: [cel.id], sequences: [command.sequenceId], ...(owned ? { compositions: [owned.id], layers: owned.layerIds } : {}) },
     directCommandImpact([
       entityReference("sequences", command.sequenceId),
       entityReference("cels", cel.id),
+      ...(owned ? [
+        entityReference("compositions", owned.id),
+        ...owned.layerIds.map((id) => entityReference("layers", id)),
+      ] : []),
     ]),
-    { type: "cel.remove", celId: cel.id, policy: "reject" },
+    { type: "cel.remove", celId: cel.id, policy: owned ? "cascade" : "reject" },
   );
 }
 

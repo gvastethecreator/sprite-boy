@@ -7,7 +7,7 @@ import type {
   StudioProject,
 } from "../../../core/project";
 import type { DeepReadonly } from "../../../core/stores";
-import { resolveCompositionDropTransform, resolveCompositionLayout } from "./compositionLayout";
+import { compositionCellForPoint,createCompositionGridCells, resolveCompositionDropTransform, resolveCompositionLayout } from "./compositionLayout";
 
 export interface CompositionGridReflowPatch {
   readonly width?: number;
@@ -94,4 +94,28 @@ export function createGridLayerReflowCommands(
     });
   }
   return Object.freeze(commands);
+}
+
+/** Move layers with their cells, retaining their offset from the cell center. */
+export function gridCellCommands(project: DeepReadonly<StudioProject>, compositionId: EntityId, cell: number, swapWith?: number): ProjectCommand[] {
+  const composition=project.compositions[compositionId];
+  const layout=resolveCompositionLayout(composition);
+  if(layout.mode!=="grid")return [];
+  const cells=createCompositionGridCells(composition,layout);
+  const layers=composition.layerIds.map(id=>project.layers[id]);
+  const at=(position:number)=>layers.filter(l=>(l.cellIndex??compositionCellForPoint(composition,l.transform))===position);
+  const moved=(from:number,to:number)=>at(from).map(layer=>({
+    layer,
+    transform:{...layer.transform,x:layer.transform.x+cells[to].centerX-cells[from].centerX,y:layer.transform.y+cells[to].centerY-cells[from].centerY},
+    cellIndex:to,
+  }));
+  if(swapWith!==undefined){
+    if(cell===swapWith||!cells[swapWith]||!cells[cell])return [];
+    return [...moved(swapWith,cell),...moved(cell,swapWith)].map(({layer,transform,cellIndex})=>({type:"layer.update",layerId:layer.id,patch:{transform,cellIndex}}));
+  }
+  if(!cells[cell]||at(cell).length)return [];
+  const previous=[cell-1,cell-layout.columns].find(i=>i>=0&&at(i).length);
+  if(previous===undefined)return [];
+  const timestamp=new Date().toISOString();
+  return moved(previous,cell).map(({layer,transform,cellIndex})=>({type:"layer.add",compositionId,layer:{...layer,id:crypto.randomUUID(),cellIndex,transform,createdAt:timestamp,updatedAt:timestamp}}));
 }

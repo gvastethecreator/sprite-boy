@@ -44,25 +44,55 @@ export async function readPackage(file: File, assets: AssetRepository) {
 export async function readSheet(
   data: ReturnType<typeof parseLegacyProjectFile>,
   assets: AssetRepository,
+  library: ReadonlyMap<string, Blob> = new Map(),
 ) {
   const { project, ui } = data;
   const image = project.imageMeta;
-  if (!image) throw new Error("No sheet in this project.");
+
   const used = new Set(
     [...Object.values(project.builderSlots), ...project.builderFreeObjects].map((o) => o.assetId),
   );
-  const builderAssets = project.builderAssets.filter((asset) => used.has(asset.id));
+  const builderAssets = project.builderAssets.filter(
+    (asset) => used.has(asset.id) || asset.src.startsWith("data:image/"),
+  );
+  // Old animation copies reused the original frame IDs. Studio IDs are global.
+  const seen = new Set<string>();
+  const animations = project.animations.map((animation) => ({
+    ...animation,
+    keyframes: animation.keyframes.map((frame) => {
+      const uid = seen.has(frame.uid) ? crypto.randomUUID() : frame.uid;
+      seen.add(uid);
+      return { ...frame, uid };
+    }),
+  }));
+  const celSourceResolutions = Object.fromEntries(
+    animations.flatMap((a) =>
+      a.keyframes
+        .filter(
+          (k) =>
+            image &&
+            project.frames.some((f) => f.id === k.sourceIndex) &&
+            project.builderSlots[k.sourceIndex],
+        )
+        .map((k) => [k.uid, { type: "frame" as const, frameId: k.sourceIndex }]),
+    ),
+  );
   const timestamp = new Date().toISOString();
   const resolutions: Record<
     string,
     { assetId: string; contentHash: string; mimeType: string; byteSize: number; blobKey: string }
   > = Object.create(null);
   for (const source of [image, ...builderAssets]) {
-    if (resolutions[source.src]) continue;
+    if (!source || resolutions[source.src]) continue;
     if (!/^(?:data:image\/|blob:)/i.test(source.src)) throw new Error("Invalid image reference.");
-    const response = await fetch(source.src);
-    if (!response.ok) throw new Error("Image missing from this project.");
-    const blob = await response.blob();
+    const stored =
+      "id" in source && source.src.startsWith("blob:") ? library.get(source.id) : undefined;
+    let blob = stored;
+    if (!blob) {
+      const response = await fetch(source.src);
+      if (!response.ok) throw Error("Image missing from this project.");
+      blob = await response.blob();
+    }
     const record = await assets.put(blob, {
       id: crypto.randomUUID(),
       name: source.name,
@@ -79,20 +109,21 @@ export async function readSheet(
   const result = await migrateLegacyProjectV0(
     JSON.parse(
       JSON.stringify({
-        project: { ...project, builderAssets },
+        project: { ...project, frames: image ? project.frames : [], builderAssets, animations },
         ui: { ...ui, currentMode: "SLICE" },
       }),
     ),
     {
       timestamp,
       projectId: assets.projectId,
-      projectName: image.name,
+      projectName: image?.name ?? "Animation",
+      celSourceResolutions,
       assetResolutions: resolutions,
     },
   );
   if (result.report.status !== "migrated")
     throw new Error(result.report.issues[0]?.code ?? "Cannot open the sheet.");
   const restored = structuredClone(result.document) as StudioProject;
-  restored.workspace.activeWorkspace = "slice";
+  restored.workspace.activeWorkspace = animations.length ? "animate" : image ? "slice" : "compose";
   return restored;
 }

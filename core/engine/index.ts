@@ -1,5 +1,7 @@
 export * from "./animation";
 export * from "./reel";
+export * from "./timeline";
+export * from "./frameImage";
 export * from "./gridExport";
 export * from "./compositionEntry";
 export * from "./sliceToComposeHandoff";
