@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -19,7 +19,7 @@ type AcpSessionNewExample = {
 };
 
 describe("ACP SpriteBoy client example", () => {
-  it("announces the stdio MCP with absolute Windows paths and bounded loopback credentials", async () => {
+  it("announces the stdio MCP with portable path placeholders and bounded loopback credentials", async () => {
     const raw = await readFile(resolve("examples/acp/spriteboy-session-new.json"), "utf8");
     const request = JSON.parse(raw) as AcpSessionNewExample;
 
@@ -31,12 +31,12 @@ describe("ACP SpriteBoy client example", () => {
         mcpServers: [{ name: "spriteboy-studio" }],
       },
     });
-    expect(request.params.cwd).toMatch(/^[A-Za-z]:\\/);
+    expect(request.params.cwd).toBe("<absolute-path-to-sprite-boy>");
 
     const server = request.params.mcpServers[0];
-    expect(server.command).toMatch(/^[A-Za-z]:\\/);
-    expect(server.args).toHaveLength(1);
-    expect(server.args[0]).toMatch(/^[A-Za-z]:\\.*studio-control-mcp\.ts$/);
+    expect(server.command).toBe("<absolute-path-to-bun>");
+    expect(server.args).toEqual(["scripts/studio-control-mcp.ts"]);
+    await access(resolve(server.args[0]));
 
     const environment = Object.fromEntries(server.env.map(({ name, value }) => [name, value]));
     expect(environment.SPRITEBOY_CONTROL_BRIDGE_URL).toBe("http://127.0.0.1:43119");

@@ -3,13 +3,13 @@
   "id": 1,
   "method": "session/new",
   "params": {
-    "cwd": "D:\\absolute\\path\\to\\sprite-boy",
+    "cwd": "<absolute-path-to-sprite-boy>",
     "mcpServers": [
       {
         "name": "spriteboy-studio",
-        "command": "C:\\absolute\\path\\to\\bun.exe",
+        "command": "<absolute-path-to-bun>",
         "args": [
-          "D:\\absolute\\path\\to\\sprite-boy\\scripts\\studio-control-mcp.ts"
+          "scripts/studio-control-mcp.ts"
         ],
         "env": [
           {
