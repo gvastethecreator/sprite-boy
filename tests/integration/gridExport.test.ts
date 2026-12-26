@@ -325,3 +325,94 @@ describe("Grid Export Center port (G7-01/G7-02)", () => {
     });
   });
 });
+
+describe("portable sheet exports", () => {
+  it("stops stale and interrupted downloads before reading the wrong source", async () => {
+    const {project, repository, region} = fixture();
+    await expect(resolveGridRegionBlob(project, repository, "gone")).rejects.toThrow(/region/);
+    await expect(resolveGridRegionBlob({ ...project, assets: {} }, repository, region.id)).rejects.toThrow(/asset/);
+    const signal = AbortSignal.abort();
+    await expect(resolveGridExportBundle(project, repository, 1, signal)).rejects.toThrow(/cancelled/);
+    await expect(resolveGridRegionBlob(project, repository, region.id, signal)).rejects.toThrow(/cancelled/);
+    expect(repository.getBlob).not.toHaveBeenCalled();
+
+    const controller = new AbortController();
+    vi.mocked(repository.getBlob).mockImplementation(async () => {
+      controller.abort();
+      return new Blob(["source"]);
+    });
+    const legacy = { ...region, provenance: { source: "legacy" as const, importedAt: NOW } };
+    const load = resolveGridRegionBlob({ ...project, regions: { [region.id]: legacy } },
+      repository, region.id, controller.signal);
+    await expect(load).rejects.toThrow(/cancelled/);
+  });
+
+  it("uses the document canvas for unnamed legacy slices and releases decoded images on failure", async () => {
+    const { project, repository, region, blob } = fixture();
+    const { name: _name, ...unnamed } = region;
+    const slice = { ...unnamed, provenance: { source: "legacy" as const, importedAt: NOW } };
+    const saved = { ...project, regions: { [region.id]: slice } };
+    const bitmap = { close: vi.fn() };
+    vi.stubGlobal("OffscreenCanvas", undefined);
+    vi.stubGlobal("createImageBitmap", undefined);
+    try {
+      await expect(resolveGridExportBundle(saved, repository, 1)).rejects.toThrow(/encoding is unavailable/);
+      vi.stubGlobal("createImageBitmap", async () => bitmap);
+      const context = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
+      context.mockReturnValue(null);
+      await expect(resolveGridExportBundle(saved, repository, 1)).rejects.toThrow(/context/);
+      const drawImage = vi.fn();
+      context.mockReturnValue({ clearRect: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D);
+      vi.spyOn(HTMLCanvasElement.prototype, "toBlob")
+        .mockImplementationOnce(callback => callback(null))
+        .mockImplementationOnce(callback => callback(blob.slice()));
+      await expect(resolveGridExportBundle(saved, repository, 1)).rejects.toThrow(/encoding failed/);
+      const bundle = await resolveGridExportBundle(saved, repository, 1);
+      expect(bundle.sourceAssetId).toBe(region.assetId);
+      expect(bundle.regions[0]).toMatchObject({ name: "Slice", fileName: "Slice.png", blob: {type:"image/png"} });
+      expect(drawImage).toHaveBeenCalledWith(bitmap, 0, 0, 2, 2, 0, 0, 2, 2);
+      expect(bitmap.close).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("saves standalone regions without attributing an unrelated source sheet", async () => {
+    const { createBrowserDownloadWriter } = await import("../../core/engine/gridExport");
+    const { project, repository, region } = fixture();
+    const saved = {
+      ...project,
+      regions: { [region.id]: { ...region, provenance: undefined } },
+    };
+    const bundle = await resolveGridExportBundle(saved, repository, 1);
+    expect(bundle).not.toHaveProperty("sourceAssetId");
+    const save = vi.fn();
+    const port = createGridExportPort(createBrowserDownloadWriter(save), () => NOW);
+    const request = (format: string, source: unknown) => createGridExportRequest(
+      saved, 1, format, "Export", source, { requestId: "save", artifactId: "saved" });
+    const { zip, png } = GRID_EXPORT_FORMATS;
+    const single = { kind: "single", region: bundle.regions[0] };
+    const archive = { kind: "bundle", bundle };
+    await expect(port.run(request(png, archive))).rejects.toThrow();
+    await expect(port.run(request(zip, single))).rejects.toThrow();
+    await expect(port.run(request(png, { ...single, region: { blob: new Blob() } }))).rejects.toThrow();
+    expect(save).not.toHaveBeenCalled();
+    await port.run(request(png, { ...single, region: { blob: single.region.blob.slice() } }));
+    expect(save).toHaveBeenCalledWith("Export.png", expect.objectContaining({type:"image/png"}));
+
+    vi.useFakeTimers();
+    try {
+      const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+      const revoke = vi.spyOn(URL, "revokeObjectURL");
+      await createGridExportPort(createBrowserDownloadWriter(), () => NOW).run(request(png, single));
+      expect(download.mock.instances[0]).toMatchObject({ download: "Export.png" });
+      expect(revoke).not.toHaveBeenCalled();
+      vi.runAllTimers();
+      expect(revoke).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
+});

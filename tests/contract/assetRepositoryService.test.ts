@@ -490,3 +490,52 @@ describe("IndexedDbAssetRepository mutations (F2-05)", () => {
     });
   });
 });
+
+it("moves a legacy sheet and its reused library asset into a portable animation", async () => {
+  const { readSheet, readPackage } = await import("../../core/engine/files");
+  const { parseLegacyProjectFile } = await import("../../utils/hostProjectPolicy");
+  const { exportSpriteBoyPackage } = await import("../../core/persistence");
+  const { legacyProjectV0Fixture } = await import("./fixtures/legacyProjectV0");
+  const { reel } = await import("../../core/engine/reel");
+  const input = parseLegacyProjectFile({
+    ...legacyProjectV0Fixture,
+    project: {
+      ...legacyProjectV0Fixture.project,
+      imageMeta: { ...legacyProjectV0Fixture.project.imageMeta, fileSize: 3, src: "data:image/png;base64,YWJj" },
+      builderAssets: [{ ...legacyProjectV0Fixture.project.builderAssets[0], src: "blob:library-piece" }],
+    },
+  });
+  input.project.builderAssets.push({ ...input.project.builderAssets[0], id: "unused", src: "blob:expired" });
+  const image = input.project.imageMeta!;
+  const item = input.project.builderAssets[0];
+  const copy = structuredClone(input.project.animations[0]);
+  input.project.animations.push({ ...copy, id: "other", name: "Other" });
+  const makeRepository = () => new IndexedDbAssetRepository("project-assets", {
+    storage: new MemoryAssetStorage(), runtimeUrlHost: createHost(),
+  });
+  const source = makeRepository();
+  const target = makeRepository();
+  const piece = new Blob(["piece"], { type: "image/png" });
+  const project = await readSheet(input, source, new Map([[item.id, piece]]));
+  expect(project.workspace.activeWorkspace).toBe("animate");
+  expect(Object.keys(project.cels)).toHaveLength(4);
+  const file = await exportSpriteBoyPackage(project, source);
+  const reopened = await readPackage(new File([file], "walk.spriteboy"), target);
+  const sequence = reopened.sequences[reopened.rootOrder.sequenceIds[1]];
+  expect(reel(reopened, sequence).frames.map(f => f.id)).toEqual([0, 1]);
+  expect(Object.values(reopened.assets).map(a => a.contentHash).sort())
+    .toEqual(Object.values(project.assets).map(a => a.contentHash).sort());
+  expect(await target.getBlob(reopened.rootOrder.assetIds[0])).toHaveProperty("size", 3);
+  const blank = await readSheet(parseLegacyProjectFile({ project: {}, ui: input.ui }), makeRepository());
+  expect(blank.workspace.activeWorkspace).toBe("compose");
+  const sheet = parseLegacyProjectFile({ project: { imageMeta: image, frames: input.project.frames }, ui: input.ui });
+  expect((await readSheet(sheet, makeRepository())).workspace.activeWorkspace).toBe("slice");
+  const lost = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(null, { status: 404 }));
+  try {
+    await expect(readSheet(input, makeRepository())).rejects.toThrow("Image missing");
+  } finally {
+    lost.mockRestore();
+  }
+  image.src = "https://example.invalid/sheet.png";
+  await expect(readSheet(input, target)).rejects.toThrow("Invalid image reference");
+});

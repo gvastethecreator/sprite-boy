@@ -1,8 +1,11 @@
 import "@testing-library/jest-dom/vitest";
+import { afterAll } from "vitest";
 
 // jsdom ships the UA rule that hides popovers, but does not present the SDK's
 // open top layer like Chromium. Limit the rule to mounted, open surfaces.
 if (typeof document !== "undefined") {
+  // Settle the UI kit's deferred engine listener while the DOM still exists.
+  afterAll(() => { window.dispatchEvent(new Event("pointerdown")); });
   const style = document.createElement("style");
   style.textContent = "[popover][data-open]:not([hidden]) { display: block }";
   document.head.append(style);

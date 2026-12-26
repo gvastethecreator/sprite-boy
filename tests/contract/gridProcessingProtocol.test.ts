@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   GRID_PROCESSING_ERROR_CODES,
   GRID_PROCESSING_LIMITS,
@@ -675,4 +675,60 @@ describe("grid processing protocol V1", () => {
     expect(isGridProcessingErrorRetryable("timeout")).toBe(true);
     expect(isGridProcessingErrorRetryable("invalid-input")).toBe(false);
   });
+});
+
+it("returns transferable cells and never finishes an interrupted grid request twice", async () => {
+  const scope = new EventTarget();
+  const postMessage = vi.fn();
+  vi.stubGlobal("self", Object.assign(scope, { postMessage }));
+  vi.useFakeTimers();
+  try {
+    await import("../../core/engine/gridProcessing.worker");
+    const send = (data: unknown) => scope.dispatchEvent(new MessageEvent("message", { data }));
+    const request = processRequest();
+    const source = surface(4, 2);
+    const pixels = new Uint8Array(source.pixels);
+    pixels.set([255, 0, 0, 255, 0, 255, 0, 255]);
+    const base = recipe();
+    send({ ...request, source, recipe: {
+      ...base, layout: { ...base.layout, cols: 2 },
+      chroma: { ...base.chroma, enabled: true },
+      pixel: { ...base.pixel, enabled: true, size: 2, quantize: true },
+    } });
+    await vi.runAllTimersAsync();
+    const [result, transfer] = postMessage.mock.calls.at(-1)!;
+    expect(result).toMatchObject({
+      type: "result", requestId: request.requestId, result: {
+        layout: { origin: "manual", rows: 1, cols: 2 },
+        outputs: [
+          { contentBounds: { x: 0, y: 0, width: 1, height: 1 }, surface: { width: 2, height: 2 } },
+          { contentBounds: null, surface: { width: 1, height: 1 } },
+        ],
+      },
+    });
+    const [opaque, empty] = result.result.outputs;
+    expect(transfer).toEqual([opaque.surface.pixels, empty.surface.pixels]);
+    expect([...new Uint8Array(opaque.surface.pixels)]).toEqual(Array(4).fill([255, 0, 0, 255]).flat());
+    expect([...new Uint8Array(empty.surface.pixels)]).toEqual([0, 0, 0, 0]);
+
+    postMessage.mockClear();
+    send({ ...request, version: -1 });
+    send(request);
+    send({ ...request, requestId: "other" });
+    const cancel = { version: request.version, type: "cancel", requestId: request.requestId };
+    send(cancel);
+    send(cancel);
+    await vi.runAllTimersAsync();
+    expect(postMessage.mock.calls.map(([message]) => message.type)).toEqual(["progress", "error", "cancelled"]);
+    expect(postMessage.mock.calls[1][0].requestId).toBe("other");
+
+    send({ ...request, recipe: { ...base, layout: { mode: "auto" } } });
+    await vi.runAllTimersAsync();
+    expect(postMessage.mock.calls.at(-1)![0]).toMatchObject({
+      type: "result", result: { summary: { outputCount: 1 } },
+    });
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
 });

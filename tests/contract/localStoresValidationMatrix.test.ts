@@ -13,6 +13,24 @@ function rejects(store: { dispatch(action: never): void }, actions: readonly unk
 }
 
 describe("local Studio store validation matrix", () => {
+  it("does not notify twice for the same marquee and selection, or retain them after reset", () => {
+    const store = createInteractionStore();
+    const notify = vi.fn();
+    const unsubscribe = store.subscribe(notify);
+    const marquee = { x: 0, y: 8, width: 10, height: 12 };
+    store.dispatch({ type: "interaction.setMarquee", marquee: null });
+    store.dispatch({ type: "interaction.setMarquee", marquee });
+    store.dispatch({ type: "interaction.setMarquee", marquee: { ...marquee } });
+    store.dispatch({ type: "interaction.setTransientSelection", entityIds: ["a", "b"] });
+    store.dispatch({ type: "interaction.setTransientSelection", entityIds: ["a", "b"] });
+    expect(notify).toHaveBeenCalledTimes(2);
+    store.dispatch({ type: "interaction.reset" });
+    expect(store.getSnapshot()).toMatchObject({ marquee: null, transientSelection: [] });
+    unsubscribe();
+    store.dispatch({ type: "interaction.setMarquee", marquee });
+    expect(notify).toHaveBeenCalledTimes(3);
+  });
+
   it("covers every workspace action state/no-op and hostile shape", () => {
     const store = createWorkspaceStore();
     store.dispatch({ type: "workspace.setPreference", key: "theme", value: "dark" });
