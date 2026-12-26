@@ -347,6 +347,10 @@ export async function runStudioVideoImportBrowser(options = {}) {
     await selectVideo(client, fixtureBase64, "browser-video.mp4");
     await client.waitFor(`document.body.innerText.includes("Import 4 frames")`);
     await clickTextButton(client, "Import 4 frames");
+    // Import opens the animation. Verify the sequence before inspecting its source in Slice.
+    await client.waitFor(`document.querySelector('[data-tab-id="animate"][aria-current="page"]') &&
+      document.querySelectorAll('[aria-label="Frames"] button[data-index]').length === 4`, 30_000);
+    await client.evaluate(`document.querySelector('[data-tab-id="slice"]').click()`);
     await client.waitFor(`document.querySelector("[data-slice-source-metadata]")?.textContent?.includes("browser-video.mp4-0001.png")`, 30_000);
     const imported = await client.evaluate(`(() => {
       const metadata = document.querySelector("[data-slice-source-metadata]")?.textContent ?? "";
