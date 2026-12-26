@@ -8,7 +8,7 @@ Slice an image or video, or draw an animation one frame at a time. Both views ed
 
 You can edit and export in the browser without installing anything. Local control and model-based background removal need a bridge running on your computer. The bridge accepts the local editor by default. GitHub Pages provides neither the service nor the model weights.
 
-Use Bun 1.5.0 and Node 26. From the project folder run
+Install Bun 1.5.0 and Node 26. [Download the source ZIP](https://github.com/gvastethecreator/sprite-boy/archive/refs/heads/main.zip) and extract it. From the project folder run
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -53,6 +53,6 @@ Use **Save full project** in Export for a portable `.spriteboy` file with assets
 
 Use Tab to move and Enter to choose. Try P for pencil, V for move, E for erase, G for guides and O for onion skin. Ctrl or Cmd with A, D, C or V selects all, duplicates, copies or pastes. Use Ctrl+Z and Ctrl+Y to undo and redo. The arrow keys step through frames, Space toggles playback outside controls and Escape pauses. On a phone, swipe the frame strip and scroll below the picture for settings. The project menu, help and preferences are in the top bar.
 
-See [the guide](https://gvastethecreator.github.io/sprite-boy/guide/) for the sample and [AGENTS.md](AGENTS.md) for the engine and checks. Sprite Boy is [MIT licensed](LICENSE). The bundled UI has a separate [license](the-kit/LICENSE.md) and [third-party notices](the-kit/THIRD_PARTY_NOTICES.md).
+See [the local guide](docs/index.html) for the sample and [AGENTS.md](AGENTS.md) for the engine and checks. Sprite Boy is [MIT licensed](LICENSE). The bundled UI has a separate [license](the-kit/LICENSE.md) and [third-party notices](the-kit/THIRD_PARTY_NOTICES.md).
 
 Built with the-kit by GVASTE (https://github.com/gvastethecreator/the-kit)
