@@ -198,15 +198,14 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
     await client.waitFor(`document.querySelector('[data-compose-grid-cell="0"]')?.getAttribute('data-compose-cell-occupancy') === '1' && document.querySelector('[data-compose-grid-cell="1"]')?.getAttribute('data-compose-cell-occupancy') === '1'`);
 
     stage = "resize-canvas";
-    const settingsApplied = await client.evaluate(`(() => {
-      const ratio = document.querySelector('select[id^="composition-ratio-"]');
-      if (!(ratio instanceof HTMLSelectElement)) return false;
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set?.call(ratio, '16:9');
-      ratio.dispatchEvent(new Event('change', { bubbles: true }));
-      ratio.closest('form')?.requestSubmit();
-      return true;
-    })()`);
-    if (!settingsApplied) throw new Error("Canvas settings controls are unavailable.");
+    const settingsForm = 'form[aria-label="Canvas settings"]';
+    await client.evaluate(`document.querySelector('${settingsForm} [role="combobox"]').click()`);
+    const widescreen = `Array.from(document.querySelectorAll('[role="listbox"] [role="option"]'))
+      .find((option) => option.textContent?.trim().startsWith('16:9'))`;
+    await client.waitFor(`Boolean(${widescreen})`);
+    await client.evaluate(`(${widescreen}).click()`);
+    await client.waitFor(`document.querySelector('${settingsForm} input[name="canvasHeight"]')?.value === '288'`);
+    await client.evaluate(`document.querySelector('${settingsForm}').requestSubmit()`);
     await client.waitFor(`document.querySelector('[data-compose-layout-mode]')?.innerText?.includes('512 × 288')`, 60_000);
     await client.waitFor(`document.querySelector('input[aria-label="Layer Y"]')?.value === '72'`, 60_000);
     await client.waitForNetworkIdle();
@@ -214,8 +213,8 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
     const composed = await client.evaluate(`(() => ({
       projectName: document.querySelector('button[aria-label="Project"]')?.textContent?.trim() ?? null,
       mode: document.querySelector('[data-compose-layout-mode]')?.getAttribute('data-compose-layout-mode'),
-      rows: document.querySelector('select[aria-label="Grid rows"]')?.value,
-      columns: document.querySelector('select[aria-label="Grid columns"]')?.value,
+      rows: document.querySelector('[role="combobox"][aria-label="Grid rows"]')?.textContent?.trim(),
+      columns: document.querySelector('[role="combobox"][aria-label="Grid columns"]')?.textContent?.trim(),
       size: document.querySelector('[data-compose-layout-mode]')?.innerText?.match(/\\d+\\s*×\\s*\\d+/)?.[0] ?? null,
       layerCount: document.querySelectorAll('[data-compose-layers] [aria-label^="Select "]').length,
       occupiedCells: [...document.querySelectorAll('[data-compose-grid-cell]')].filter((cell) => cell.getAttribute('data-compose-cell-occupancy') === '1').length,
