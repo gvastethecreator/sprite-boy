@@ -630,6 +630,8 @@ async function collectBrowserBudgetEvidence(client, idleWindowMs, settleMs) {
     const tabs = ${JSON.stringify(BUDGET_TAB_TRANSITIONS)};
     for (let run = 0; run < 8; run += 1) {
       for (const { tab, href } of tabs) {
+        // A real click runs in its own task. Let the previous frame paint before starting the next sample.
+        await new Promise((resume) => setTimeout(resume, 0));
         const target = document.querySelector('[data-tab-id="' + tab + '"]');
         if (!(target instanceof HTMLElement)) throw new Error("Lane tab is unavailable.");
         const startedAt = performance.now();
@@ -642,7 +644,7 @@ async function collectBrowserBudgetEvidence(client, idleWindowMs, settleMs) {
             const activeTarget = document.querySelector(
               '[data-tab-id="' + tab + '"][aria-current="page"]',
             );
-            const content = document.querySelector("[data-studio-workspace-content]");
+            const content = document.querySelector('[data-studio-workspace-content="' + tab + '"]');
             const contentIsVisible = content instanceof HTMLElement && Array.from(content.getClientRects())
               .some((rect) => rect.width > 0 && rect.height > 0);
             if (
