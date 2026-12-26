@@ -6,9 +6,9 @@ import type {
   ProjectCommandDiagnostic,
   ProjectCommandEnvelope,
   StudioProject,
-} from "../../../core/project";
-import { isEntityId, isISO8601Timestamp } from "../../../core/project";
-import type { DeepReadonly, ProjectStore } from "../../../core/stores";
+} from "../project";
+import { isEntityId, isISO8601Timestamp } from "../project";
+import type { DeepReadonly, ProjectStore } from "../stores";
 
 export type CompositionEntrySource =
   | { readonly type: "asset"; readonly id: EntityId }

@@ -7,7 +7,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, resolve, win32 } from "node:path";
 import { pathToFileURL } from "node:url";
-import { getDefaultRoute, getRouteForMount, routeHref, STUDIO_TAB_IDS } from "../core/studio/laneRegistry.ts";
+import { getRouteForMount, routeHref } from "../core/studio/laneRegistry.ts";
 
 const HOST = "127.0.0.1";
 const BROWSER_SMOKE_RUNTIME_DEADLINE_MS = 40_000;
@@ -17,8 +17,8 @@ const SMOKE_ROUTE = getRouteForMount("slice");
 export const SMOKE_HREF = routeHref(SMOKE_ROUTE);
 /** Budget transitions click every header tab and end on the smoke tab, so the final route is the smoke route. */
 export const BUDGET_TAB_TRANSITIONS = Object.freeze(
-  [...STUDIO_TAB_IDS.filter((tab) => tab !== SMOKE_ROUTE.tab), SMOKE_ROUTE.tab]
-    .map((tab) => Object.freeze({ tab, href: routeHref(getDefaultRoute(tab)) })),
+  ["compose", "animate", "collision", "export", "slice"]
+    .map((tab) => Object.freeze({ tab, href: routeHref(getRouteForMount(tab)) })),
 );
 
 function delay(milliseconds) {
@@ -797,7 +797,7 @@ export async function runBrowserSmoke(options = {}) {
       await client.waitFor(`(() => {
         const shell = document.querySelector('[data-studio-workspace="slice"]');
         const content = document.querySelector('[data-studio-workspace-content="slice"]');
-        const active = document.querySelector('[data-tab-id="${SMOKE_ROUTE.tab}"][aria-current="page"]');
+        const active = document.querySelector('[data-tab-id="slice"][aria-current="page"]');
         return document.readyState === 'complete' && Boolean(shell && content && active);
       })()`);
     } catch {
@@ -830,7 +830,7 @@ export async function runBrowserSmoke(options = {}) {
         hash: location.hash,
         workspace: document.querySelector('[data-studio-workspace]')?.dataset.studioWorkspace,
         contentVisible: Boolean(rect && rect.width > 0 && rect.height > 0),
-        activeRoute: Boolean(document.querySelector('[data-tab-id="${SMOKE_ROUTE.tab}"][aria-current="page"]')),
+        activeRoute: Boolean(document.querySelector('[data-tab-id="slice"][aria-current="page"]')),
         pageFits: document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight,
       };
     })()`);

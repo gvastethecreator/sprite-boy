@@ -1,32 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Activity,
-  Boxes,
-  ChevronDown,
-  CircleHelp,
-  Clapperboard,
-  FilePlus2,
-  FolderOpen,
-  Grid3x3,
-  Layers3,
-  LayoutGrid,
-  Library,
-  Pencil,
-  Redo2,
-  Save,
-  Settings,
-  Undo2,
-  Upload,
-} from "lucide-react";
-import {
-  STUDIO_LANE_DESCRIPTIONS,
-  STUDIO_LANE_LABELS,
-  STUDIO_TAB_IDS,
-  getDefaultRoute,
-  routeCommandId,
-  routeHref,
-  type StudioTabId,
-} from "../../core/studio/laneRegistry";
+import { Activity, ChevronDown, CircleHelp, FilePlus2, FolderOpen, Pencil, Redo2,
+  Save, Settings, Undo2, Upload, Scissors, Layers, Play, Scan, Download } from "lucide-react";
+import { getRouteForMount, routeCommandId, routeHref, type StudioWorkspaceId } from "../../core/studio";
 import type {
   StudioCommandContext,
   StudioCommandId,
@@ -35,7 +10,7 @@ import type {
 } from "../../core/studio/commandRegistry";
 
 export interface StudioHeaderProps {
-  readonly activeTab: StudioTabId;
+  readonly workspace: StudioWorkspaceId;
   readonly registry: StudioCommandRegistry;
   readonly commandContext: StudioCommandContext;
   readonly onExecute: (commandId: StudioCommandId) => void;
@@ -48,18 +23,13 @@ export interface StudioHeaderProps {
   readonly onRenameProject?: (name: string) => string | null;
 }
 
-const TAB_ICONS = {
-  items: Boxes,
-  grid: Grid3x3,
-  animation: Clapperboard,
-  tileset: Layers3,
-  library: Library,
-} as const satisfies Record<StudioTabId, React.ComponentType<{
-  size?: number;
-  strokeWidth?: number;
-  className?: string;
-  "aria-hidden"?: boolean | "true";
-}>>;
+const spaces = [
+  ["slice", "Slice", Scissors],
+  ["compose", "Compose", Layers],
+  ["animate", "Animate", Play],
+  ["collision", "Collisions", Scan],
+  ["export", "Export", Download],
+] as const;
 
 function commandState(
   registry: StudioCommandRegistry,
@@ -143,7 +113,7 @@ function CommandButton({
 }
 
 export const StudioHeader: React.FC<StudioHeaderProps> = ({
-  activeTab,
+  workspace,
   registry,
   commandContext,
   onExecute,
@@ -279,17 +249,9 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
   };
 
   return (
-    <header className="relative z-50 flex h-11 shrink-0 items-center justify-between border-b border-white/8 bg-panel px-2 sm:px-3">
-      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
-        <div className="flex shrink-0 select-none items-center gap-2" aria-label="SpriteBoy Studio">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-surface text-textMain">
-            <LayoutGrid size={15} strokeWidth={1.8} aria-hidden="true" />
-          </div>
-          <div className="hidden items-baseline gap-1.5 sm:flex">
-            <span className="text-sm font-semibold leading-none tracking-tight text-textMain">SpriteBoy</span>
-            <span className="text-[10px] font-medium text-textMuted/80">Studio</span>
-          </div>
-        </div>
+    <header className="sb-top relative z-50">
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="sb-brand"><i className="sb-mark" aria-hidden="true" />Sprite Boy</div>
 
         <div className="mx-1 hidden h-6 w-px bg-white/10 sm:block" />
 
@@ -460,35 +422,12 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
         </div>
       </div>
 
-      <nav aria-label="Studio lanes" className="absolute left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-md border border-white/8 bg-surface/60 p-0.5">
-        {STUDIO_TAB_IDS.map((tab) => {
-          const Icon = TAB_ICONS[tab];
-          const route = getDefaultRoute(tab);
-          const commandId = routeCommandId(route);
-          const state = commandState(registry, commandId, commandContext);
-          const disabled = !state.enabled;
-          return (
-            <a
-              key={tab}
-              href={routeHref(route)}
-              data-tab-id={tab}
-              aria-current={activeTab === tab ? "page" : undefined}
-              aria-disabled={disabled || undefined}
-              title={disabled ? state.reason : STUDIO_LANE_DESCRIPTIONS[tab]}
-              onClick={(event) => executeLane(event, commandId)}
-              className={[
-                "relative inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                activeTab === tab
-                  ? "bg-white/12 text-textMain shadow-sm"
-                  : "text-textMuted hover:bg-white/5 hover:text-textMain",
-                disabled ? "pointer-events-none opacity-35" : "",
-              ].join(" ")}
-            >
-              <Icon size={13} strokeWidth={1.8} aria-hidden="true" />
-              {STUDIO_LANE_LABELS[tab]}
-            </a>
-          );
+      <nav aria-label="Tools" className="sb-nav">
+        {spaces.map(([id,label,Icon])=>{
+          const route = getRouteForMount(id);
+          const command = routeCommandId(route);
+          return <a key={id} data-tab-id={id} href={routeHref(route)} aria-current={workspace===id ? "page" : undefined}
+            onClick={event=>executeLane(event,command)}><Icon size={16} aria-hidden />{label}</a>;
         })}
       </nav>
 

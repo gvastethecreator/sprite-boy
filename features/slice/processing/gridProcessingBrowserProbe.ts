@@ -1,4 +1,4 @@
-import { createGridProcessingClient } from "./gridProcessingClient";
+import { createGridProcessingClient } from "../../../core/engine/gridProcessingClient";
 import type { GridProcessingProcessRequestV1 } from "../../../core/processing/gridProcessingProtocol";
 
 export interface GridProcessingBrowserProbeEvidence {

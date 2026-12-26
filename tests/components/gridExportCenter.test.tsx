@@ -8,8 +8,8 @@ const exportMocks = vi.hoisted(() => ({
   resolveGridRegionBlob: vi.fn(),
 }));
 
-vi.mock("../../features/slice/export/gridExport", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../../features/slice/export/gridExport")>(),
+vi.mock("../../core/engine/gridExport", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../../core/engine/gridExport")>(),
   resolveGridRegionBlob: exportMocks.resolveGridRegionBlob,
 }));
 

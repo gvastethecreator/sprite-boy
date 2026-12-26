@@ -10,7 +10,7 @@ import {
   GRID_EXPORT_FORMATS,
   resolveGridExportBundle,
   resolveGridRegionBlob,
-} from "./gridExport";
+} from "../../../core/engine/gridExport";
 
 export interface GridExportCenterProps {
   readonly project: DeepReadonly<StudioProject>;

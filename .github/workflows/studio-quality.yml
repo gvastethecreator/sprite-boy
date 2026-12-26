@@ -46,11 +46,5 @@ jobs:
       - name: Install frozen dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Audit high-severity vulnerabilities
-        run: bun audit --audit-level=high
-
       - name: Run all studio gates
         run: bun scripts/studio-gates.mjs --gate all
-
-      - name: Run production browser smoke gate
-        run: bun scripts/studio-gates.mjs --gate e2e

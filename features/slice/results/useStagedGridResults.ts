@@ -9,7 +9,7 @@ import {
   createGridProcessingClient,
   GridProcessingClientError,
   type GridProcessingClient,
-} from "../processing/gridProcessingClient";
+} from "../../../core/engine/gridProcessingClient";
 import type { SourceSessionResource, SourceSessionSnapshot } from "../source/sourceSession";
 import {
   beginStagedGridPreparation,

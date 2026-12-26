@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   GridProcessingStageBoundary,
   diagnoseGridProcessingWorkerFailure,
-} from "../../features/slice/processing/gridProcessingWorkerDiagnostics";
+} from "../../core/engine/gridProcessingWorkerDiagnostics";
 import { GRID_PROCESSING_STAGES } from "../../core/processing/gridProcessingProtocol";
 
 describe("grid processing Worker stage diagnostics", () => {

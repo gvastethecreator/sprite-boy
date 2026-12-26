@@ -18,7 +18,7 @@ import { createJobStore } from "../../core/stores";
 import {
   createGridProcessingClient,
   type GridProcessingWorkerPort,
-} from "../../features/slice/processing/gridProcessingClient";
+} from "../../core/engine/gridProcessingClient";
 
 type WorkerEvent = MessageEvent<unknown> | Event;
 type WorkerListener = (event: WorkerEvent) => void;

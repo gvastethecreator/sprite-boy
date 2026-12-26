@@ -1,3 +1,4 @@
+import { reel } from "../../core/engine/reel";
 import { describe, expect, it } from "vitest";
 import {
   ProjectMigrationError,
@@ -204,6 +205,13 @@ describe("legacy SpriteBoy V0 → canonical V2 migration (F3-03/V1-01)", () => {
       flipY: true,
     });
 
+    const walk = reel(project, project.sequences["legacy:sequence:legacy-walk"]);
+    expect(walk.animation.keyframes[0]).toMatchObject({ pivotX: 0.5, pivotY: 1 });
+    const sequence = project.sequences["legacy:sequence:legacy-walk"];
+    const [first, second] = sequence.celIds;
+    const reversed = reel(project, { ...sequence, celIds: [second, first] });
+    expect(reversed.animation.keyframes.map((frame) => frame.sourceIndex)).toEqual([1, 0]);
+    expect(walk.frames[0].hitboxes?.[0]).toMatchObject({ tag: "body", x: 8, y: 8, w: 48, h: 52 });
     expect(project.sequences["legacy:sequence:legacy-walk"]).toMatchObject({
       fps: 12,
       defaultDurationMs: 1000 / 12,

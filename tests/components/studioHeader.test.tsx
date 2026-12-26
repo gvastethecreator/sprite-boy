@@ -5,7 +5,7 @@ import {
   type StudioCommandContext,
   type StudioCommandHandlers,
 } from "../../core/studio/commandRegistry";
-import type { StudioTabId } from "../../core/studio";
+import type { StudioWorkspaceId } from "../../core/studio";
 import { StudioHeader } from "../../components/studio/StudioHeader";
 
 const commandContext: StudioCommandContext = {
@@ -34,12 +34,12 @@ function makeRegistry() {
   return { registry: createStudioCommandRegistry(handlers), handlers };
 }
 
-function renderHeader(activeTab: StudioTabId = "items") {
+function renderHeader(workspace: StudioWorkspaceId = "slice") {
   const { registry } = makeRegistry();
   const onExecute = vi.fn();
   render(
     <StudioHeader
-      activeTab={activeTab}
+      workspace={workspace}
       registry={registry}
       commandContext={commandContext}
       onExecute={onExecute}
@@ -49,51 +49,17 @@ function renderHeader(activeTab: StudioTabId = "items") {
 }
 
 describe("StudioHeader", () => {
-  it("renders the four lanes and the Library with canonical hrefs", () => {
-    renderHeader("animation");
-
-    const navigation = screen.getByRole("navigation", { name: "Studio lanes" });
-    const links = within(navigation).getAllByRole("link");
-    expect(links.map((link) => link.textContent?.trim())).toEqual([
-      "Items",
-      "Grid",
-      "Animation",
-      "Tileset",
-      "Library",
-    ]);
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "#/studio/items/source",
-      "#/studio/grid/source",
-      "#/studio/animation/source",
-      "#/studio/tileset/source",
-      "#/studio/library",
-    ]);
-    expect(links[2]).toHaveAttribute("aria-current", "page");
-    expect(links.filter((link) => link.hasAttribute("aria-current"))).toHaveLength(1);
-    expect(screen.getByText("SpriteBoy")).toBeInTheDocument();
-    expect(screen.getByText("Studio")).toBeInTheDocument();
-  });
-
-  it("routes primary lane clicks, while modified clicks preserve href navigation", () => {
-    const { onExecute } = renderHeader();
-    const tileset = screen.getByRole("link", { name: "Tileset" });
-
-    fireEvent.click(tileset);
-    expect(onExecute).toHaveBeenCalledWith("lane.go.tileset.source");
-
-    onExecute.mockClear();
-    fireEvent.click(screen.getByRole("link", { name: "Library" }));
-    expect(onExecute).toHaveBeenCalledWith("lane.go.library");
-
-    onExecute.mockClear();
-    fireEvent.click(tileset, { button: 0, ctrlKey: true });
-    expect(onExecute).not.toHaveBeenCalled();
-  });
-
-  it("has no Export link and no workspace menu", () => {
-    renderHeader();
-    expect(screen.queryByRole("link", { name: "Export" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("menu", { name: "Studio workspaces" })).not.toBeInTheDocument();
+  it("links each tool directly and respects modified clicks", () => {
+    const {onExecute} = renderHeader("animate");
+    const links = within(screen.getByRole("navigation", {name:"Tools"})).getAllByRole("link");
+    expect(links.map(a=>a.textContent)).toEqual(["Slice","Compose","Animate","Collisions","Export"]);
+    expect(links.map(a=>a.getAttribute("href"))).toEqual(["#/studio/grid/source","#/studio/items/sheet",
+      "#/studio/animation/separate","#/studio/animation/collision","#/studio/grid/deliver"]);
+    expect(links.filter(a=>a.hasAttribute("aria-current"))).toEqual([links[2]]);
+    fireEvent.click(links[4]);
+    expect(onExecute).toHaveBeenCalledWith("lane.go.grid.deliver");
+    fireEvent.click(links[0], {button:0,ctrlKey:true});
+    expect(onExecute).toHaveBeenCalledTimes(1);
   });
 
   it("routes the real project menu and utility commands", () => {
@@ -131,7 +97,7 @@ describe("StudioHeader", () => {
     };
     render(
       <StudioHeader
-        activeTab="items"
+        workspace="slice"
         registry={registry}
         commandContext={unavailable}
         onExecute={onExecute}
@@ -152,7 +118,7 @@ describe("StudioHeader", () => {
     const onRenameProject = vi.fn(() => null);
     render(
       <StudioHeader
-        activeTab="grid"
+        workspace="slice"
         registry={registry}
         commandContext={commandContext}
         onExecute={vi.fn()}
@@ -202,7 +168,7 @@ describe("StudioHeader", () => {
     const onOpenJobCenter = vi.fn();
     render(
       <StudioHeader
-        activeTab="items"
+        workspace="slice"
         registry={registry}
         commandContext={commandContext}
         onExecute={vi.fn()}

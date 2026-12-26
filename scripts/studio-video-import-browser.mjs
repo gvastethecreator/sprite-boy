@@ -287,7 +287,7 @@ export async function runStudioVideoImportBrowser(options = {}) {
     const initialObjectUrlStats = await client.evaluate("({ ...globalThis.__spriteBoyVideoUrlStats })");
 
     journeyStep = "malformed video";
-    await clickTextButton(client, "Choose image or video");
+    await clickTextButton(client, "Choose a file");
     await selectVideo(client, malformedBase64, "malformed.mp4");
     await client.waitFor(`Boolean(document.querySelector('[role="dialog"][aria-label="Extract video frames"] [role="alert"]'))`);
     const malformed = await client.evaluate(`(() => {
@@ -305,11 +305,11 @@ export async function runStudioVideoImportBrowser(options = {}) {
     await client.waitFor(`!document.querySelector('[role="dialog"][aria-label="Extract video frames"]')`);
     const malformedCloseFocusRestored = await client.evaluate(`(() => {
       const active = document.activeElement;
-      return active instanceof HTMLButtonElement && active.textContent?.trim() === "Choose image or video";
+      return active instanceof HTMLButtonElement && active.textContent?.trim() === "Choose a file";
     })()`);
 
     journeyStep = "valid preflight and close";
-    await clickTextButton(client, "Choose image or video");
+    await clickTextButton(client, "Choose a file");
     await selectVideo(client, fixtureBase64, "browser-video.mp4");
     await client.waitFor(`document.body.innerText.includes("Import 4 frames")`);
     const preflight = await client.evaluate(`(() => {
@@ -333,7 +333,7 @@ export async function runStudioVideoImportBrowser(options = {}) {
         .find((button) => button.getAttribute("aria-label")?.startsWith("Open Job Center"));
       return {
         closeNoJob: jobs?.getAttribute("aria-label")?.includes("0 visible jobs") === true,
-        closeFocusRestored: active instanceof HTMLButtonElement && active.textContent?.trim() === "Choose image or video",
+        closeFocusRestored: active instanceof HTMLButtonElement && active.textContent?.trim() === "Choose a file",
         closeObjectUrlsBalanced:
           globalThis.__spriteBoyVideoUrlStats?.live === ${JSON.stringify(initialObjectUrlStats.live)} &&
           globalThis.__spriteBoyVideoUrlStats.created - ${JSON.stringify(initialObjectUrlStats.created)} ===
@@ -343,7 +343,7 @@ export async function runStudioVideoImportBrowser(options = {}) {
     })()`);
 
     journeyStep = "successful import";
-    await clickTextButton(client, "Choose image or video");
+    await clickTextButton(client, "Choose a file");
     await selectVideo(client, fixtureBase64, "browser-video.mp4");
     await client.waitFor(`document.body.innerText.includes("Import 4 frames")`);
     await clickTextButton(client, "Import 4 frames");
@@ -372,6 +372,8 @@ export async function runStudioVideoImportBrowser(options = {}) {
 
     journeyStep = "frame alignment";
     await client.send("Page.navigate", { url: `${baseUrl}/${ANIMATE_HREF}` });
+    await client.waitFor(`document.body.innerText.includes("Align frames")`);
+    await clickTextButton(client, "Align frames");
     await client.waitFor(`document.querySelector('section[aria-label="Frame alignment"] h1')?.textContent?.includes("Frame alignment")`, 15_000);
     const alignment = await client.evaluate(`(() => {
       const workspace = document.querySelector('section[aria-label="Frame alignment"]');
@@ -420,6 +422,8 @@ export async function runStudioVideoImportBrowser(options = {}) {
 
     journeyStep = "frame alignment reload";
     await client.send("Page.reload", { ignoreCache: true });
+    await client.waitFor(`document.body.innerText.includes("Align frames")`);
+    await clickTextButton(client, "Align frames");
     await client.waitFor(`document.querySelector('section[aria-label="Frame alignment"] h1')?.textContent?.includes("Frame alignment")`, 30_000);
     const frameReloadRestored = await client.evaluate(`(() => {
       const workspace = document.querySelector('section[aria-label="Frame alignment"]');

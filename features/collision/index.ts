@@ -4,5 +4,5 @@ export {
   buildCollisionSetCreateEnvelope,
   ensureRegionCollisionSet,
   listCollisionSets,
-} from "./collisionCommands";
+} from "../../core/engine/collisionCommands";
 export { CollisionWorkspacePanel } from "./CollisionWorkspacePanel";

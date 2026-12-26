@@ -9,8 +9,8 @@ import {
   GRID_EXPORT_FORMATS,
   resolveGridExportBundle,
   resolveGridRegionBlob,
-} from "../../features/slice/export/gridExport";
-import { openCompositionFromSource } from "../../features/compose/project/compositionEntry";
+} from "../../core/engine/gridExport";
+import { openCompositionFromSource } from "../../core/engine/compositionEntry";
 
 const NOW = "2026-07-16T12:00:00.000Z";
 

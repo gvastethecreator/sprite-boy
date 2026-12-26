@@ -422,9 +422,9 @@ export function evaluateWorkflowContract(workflowSource, options = {}) {
   if (!jobs || Object.keys(jobs).length !== 1 || !job) errors.push("job-missing");
   if (job?.["runs-on"] !== "ubuntu-24.04") errors.push("runner-mismatch");
   if (job?.["timeout-minutes"] !== 30) errors.push("timeout-mismatch");
-  if (!Array.isArray(job?.steps) || steps.length !== 8) errors.push("steps-mismatch");
+  if (!Array.isArray(job?.steps) || steps.length !== 6) errors.push("steps-mismatch");
 
-  const [checkoutStep, bunStep, nodeStep, chromeStep, installStep, auditStep, allStep, e2eStep] = steps;
+  const [checkoutStep, bunStep, nodeStep, chromeStep, installStep, allStep] = steps;
   const orderedStepsMatch = Boolean(
     checkoutStep?.name === "Check out source"
       && checkoutStep.uses === EXPECTED_ACTION_USES[0]
@@ -450,15 +450,9 @@ export function evaluateWorkflowContract(workflowSource, options = {}) {
       && installStep?.name === "Install frozen dependencies"
       && hasExactKeys(installStep, ["name", "run"])
       && installStep.run === "bun install --frozen-lockfile --ignore-scripts"
-      && auditStep?.name === "Audit high-severity vulnerabilities"
-      && hasExactKeys(auditStep, ["name", "run"])
-      && auditStep.run === "bun audit --audit-level=high"
       && allStep?.name === "Run all studio gates"
       && hasExactKeys(allStep, ["name", "run"])
       && allStep.run === "bun scripts/studio-gates.mjs --gate all"
-      && e2eStep?.name === "Run production browser smoke gate"
-      && hasExactKeys(e2eStep, ["name", "run"])
-      && e2eStep.run === "bun scripts/studio-gates.mjs --gate e2e"
   );
   if (!orderedStepsMatch) errors.push("steps-order-mismatch");
 
@@ -479,15 +473,11 @@ export function evaluateWorkflowContract(workflowSource, options = {}) {
     errors.push("chrome-check-missing");
   }
   const installIndex = exactRunStep(steps, "bun install --frozen-lockfile --ignore-scripts");
-  const auditIndex = exactRunStep(steps, "bun audit --audit-level=high");
   const allIndex = exactRunStep(steps, "bun scripts/studio-gates.mjs --gate all");
-  const e2eIndex = exactRunStep(steps, "bun scripts/studio-gates.mjs --gate e2e");
   if (installIndex < 0) errors.push("frozen-install-missing");
-  if (auditIndex < 0) errors.push("audit-missing");
   if (allIndex < 0) errors.push("all-gate-missing");
-  if (e2eIndex < 0) errors.push("e2e-gate-missing");
-  if ([installIndex, auditIndex, allIndex, e2eIndex].every((index) => index >= 0)
-    && !(installIndex < auditIndex && auditIndex < allIndex && allIndex < e2eIndex)) {
+  if ([installIndex, allIndex].every((index) => index >= 0)
+    && !(installIndex < allIndex)) {
     errors.push("gate-order-mismatch");
   }
   if (containsForbiddenKey(document)) errors.push("continue-on-error-forbidden");

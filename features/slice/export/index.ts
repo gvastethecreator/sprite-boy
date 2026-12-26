@@ -1,1 +1,1 @@
-export * from "./gridExport";
+export * from "../../../core/engine/gridExport";

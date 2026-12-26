@@ -1,5 +1,5 @@
-import { FrameData, SpriteAnimation, HitboxData } from "../types";
-import { calculateGeometry } from "./renderUtils";
+import { FrameData, SpriteAnimation, HitboxData } from "../../types";
+import { calculateGeometry } from "../../utils/renderUtils";
 
 interface ExportFrameInfo {
   x: number;
@@ -71,7 +71,7 @@ export const generateGenericJSON = (
   );
 };
 
-/** Generates a Phaser 3–compatible JSON atlas (hash format). */
+/** Generates the Phaser 3 animation registration call. */
 export const generatePhaser3 = (
   anim: SpriteAnimation,
   _frames: FrameData[],
@@ -92,7 +92,7 @@ export const generatePhaser3 = (
 this.anims.create(${JSON.stringify(config, null, 2)});`;
 };
 
-/** Generates a Godot SpriteFrames resource file (.tres) for the given animations. */
+/** Generates the JSON dictionary read by the Godot importer. */
 export const generateGodotSpriteFrames = (
   anim: SpriteAnimation,
   frames: FrameData[],

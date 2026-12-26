@@ -3,7 +3,7 @@ import {
   generateGenericJSON,
   generatePhaser3,
   generateGodotSpriteFrames,
-} from "../../utils/exportFormats";
+} from "../../core/engine/exportFormats";
 import type { SpriteAnimation, FrameData, Keyframe } from "../../types/core";
 
 const mockGeometry = {

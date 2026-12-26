@@ -1,7 +1,7 @@
 import type {
   GridProcessingErrorCode,
   GridProcessingStage,
-} from "../../../core/processing/gridProcessingProtocol";
+} from "../processing/gridProcessingProtocol";
 
 export class GridProcessingWorkerFailure extends Error {
   readonly code: GridProcessingErrorCode;

@@ -58,8 +58,8 @@ const ToastItem: React.FC<{ toast: ToastData; onRemove: (id: string) => void }> 
                   toast.type === "error"
                     ? "border-red-500/50"
                     : toast.type === "info"
-                      ? "border-blue-500/50"
-                      : "border-green-500/50"
+                      ? "border-amber-400/50"
+                      : "border-amber-400/50"
                 }
             `}
     >
@@ -69,8 +69,8 @@ const ToastItem: React.FC<{ toast: ToastData; onRemove: (id: string) => void }> 
           toast.type === "error"
             ? "text-red-500"
             : toast.type === "info"
-              ? "text-blue-500"
-              : "text-green-500"
+              ? "text-amber-400"
+              : "text-amber-400"
         }`}
       ></div>
 
@@ -80,8 +80,8 @@ const ToastItem: React.FC<{ toast: ToastData; onRemove: (id: string) => void }> 
             toast.type === "error"
               ? "text-red-500 bg-red-500/10"
               : toast.type === "info"
-                ? "text-blue-500 bg-blue-500/10"
-                : "text-green-500 bg-green-500/10"
+                ? "text-amber-400 bg-amber-400/10"
+                : "text-amber-400 bg-amber-400/10"
           }`}
         >
           {toast.type === "error" ? (
@@ -118,7 +118,7 @@ const ToastItem: React.FC<{ toast: ToastData; onRemove: (id: string) => void }> 
 const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onRemove }) => {
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-[100] mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-4 sm:absolute sm:bottom-auto sm:left-1/2 sm:top-20 sm:-translate-x-1/2"
+      className="pointer-events-none fixed inset-x-0 top-28 z-[100] mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-4 sm:absolute sm:bottom-auto sm:left-1/2 sm:top-20 sm:-translate-x-1/2"
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onRemove={onRemove} />

@@ -3,17 +3,17 @@
 import {
   applyAdvancedChromaKey,
   quantizeColors,
-} from "../../../core/processing/gridProcessingAlgorithms";
-import { trimGridCell } from "../../../core/processing/gridProcessingCrop";
-import { inferAutoGridLayout } from "../../../core/processing/gridProcessingDetection";
+} from "../processing/gridProcessingAlgorithms";
+import { trimGridCell } from "../processing/gridProcessingCrop";
+import { inferAutoGridLayout } from "../processing/gridProcessingDetection";
 import {
   buildManualGridFromBoundaries,
   getScaledDimensions,
-} from "../../../core/processing/gridProcessingGeometry";
+} from "../processing/gridProcessingGeometry";
 import {
   calculateAggregateCropReductionRatio,
   resolveGridCellReductionPolicy,
-} from "../../../core/processing/gridProcessingReduction";
+} from "../processing/gridProcessingReduction";
 import {
   GRID_PROCESSING_LIMITS,
   GRID_PROCESSING_PROTOCOL_VERSION,
@@ -28,7 +28,7 @@ import {
   type GridProcessingResultV1,
   type GridProcessingStage,
   type GridProcessingWarningCode,
-} from "../../../core/processing/gridProcessingProtocol";
+} from "../processing/gridProcessingProtocol";
 import {
   GridProcessingStageBoundary,
   GridProcessingWorkerFailure,

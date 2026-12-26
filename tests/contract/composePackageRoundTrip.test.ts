@@ -5,8 +5,8 @@ import {
 } from "../../core/persistence";
 import { createEmptyStudioProject, validateStudioProject } from "../../core/project";
 import { createProjectStore } from "../../core/stores";
-import { openCompositionFromSource } from "../../features/compose/project/compositionEntry";
-import { handoffRegionToCompose } from "../../features/slice/handoff/sliceToComposeHandoff";
+import { openCompositionFromSource } from "../../core/engine/compositionEntry";
+import { handoffRegionToCompose } from "../../core/engine/sliceToComposeHandoff";
 import { studioProjectV1Fixture } from "./fixtures/studioProjectV1";
 
 const NOW = "2026-07-24T15:00:00.000Z";

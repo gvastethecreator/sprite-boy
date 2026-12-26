@@ -116,12 +116,11 @@ describe("studio gate manifest", () => {
       "typecheck",
       "lint",
       "persistence-browser",
-      "unit",
-      "contract",
-      "integration",
+      "timing",
       "coverage",
       "fixtures",
       "build",
+      "browser-smoke",
       "video-import-browser",
       "compose-canvas-browser",
       "bundle-budget",
@@ -284,8 +283,8 @@ describe("studio gate execution", () => {
   it("propagates a non-zero result from every ordered all/e2e step", () => {
     const expectedSteps = {
       all: [
-        "reproducibility", "audit", "typecheck", "lint", "persistence-browser", "unit", "contract",
-        "integration", "coverage", "fixtures", "build", "video-import-browser",
+        "reproducibility", "audit", "typecheck", "lint", "persistence-browser", "timing",
+        "coverage", "fixtures", "build", "browser-smoke", "video-import-browser",
         "compose-canvas-browser", "bundle-budget", "browser-budget", "deferred-feature-browser",
       ],
       e2e: ["build", "browser-smoke", "video-import-browser", "compose-canvas-browser"],

@@ -1,84 +1,66 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101011">
-  <meta name="description" content="SpriteBoy Studio is a local-first sprite slicing, composition, animation, collision, and export workspace.">
-  <meta property="og:title" content="SpriteBoy Studio">
-  <meta property="og:description" content="Slice. Compose. Animate. Export.">
-  <meta property="og:image" content="assets/screenshots/slice-workspace.png">
-  <title>SpriteBoy Studio — field guide</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="https://github.com/gvastethecreator/sprite-boy"><span aria-hidden="true">SB</span> SpriteBoy Studio</a>
-    <nav aria-label="Project links">
-      <a href="#route">Route</a>
-      <a href="#proof">Proof</a>
-      <a href="https://github.com/gvastethecreator/sprite-boy">Source</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="kicker">A local sprite workbench</p>
-        <h1>Cut frames.<br>Build motion.</h1>
-        <p class="lede">Move one spritesheet through slicing, composition, collision data, and export without leaving the project.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/gvastethecreator/sprite-boy#getting-started">Run the studio</a>
-          <a class="button" href="https://github.com/gvastethecreator/sprite-boy#product-tour">Open the tour</a>
-        </div>
-      </div>
-      <figure class="sheet">
-        <img src="assets/forest-scout-4x2.png" alt="Eight-frame forest scout running spritesheet used by the browser quality journey">
-        <figcaption><span>Forest scout</span><span>4 × 2 source fixture</span></figcaption>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sprite Boy · From sheet to animation</title>
+    <meta
+      name="description"
+      content="Slice a sheet, play the frames, lay out sprites and draw collision boxes in a local browser editor."
+    />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>Sprite Boy</strong
+        ><a href="https://github.com/gvastethecreator/sprite-boy">Source code</a>
+      </header>
+      <h1>From sheet to animation</h1>
+      <p>
+        Cut a sheet into frames, play a loop and draw the boxes your game needs. The editor runs
+        locally in your browser.
+      </p>
+      <figure>
+        <img
+          src="assets/forest-scout-4x2.png"
+          alt="Eight poses of a running scout in four columns and two rows"
+          width="512"
+          height="256"
+        />
+        <figcaption>
+          <a download href="assets/forest-scout-4x2.png">Download the sample sheet</a> · PNG, 512 ×
+          256
+        </figcaption>
       </figure>
-    </section>
-
-    <section class="route" id="route" aria-labelledby="route-title">
-      <div>
-        <p class="kicker">One project graph</p>
-        <h2 id="route-title">A complete asset route.</h2>
-      </div>
+      <h2>Start the editor</h2>
+      <p>
+        Download the repository and open its folder in a terminal with Bun 1.4.5 and Node 26
+        installed.
+      </p>
+      <pre><code>bun install --frozen-lockfile --ignore-scripts
+bun run dev</code></pre>
+      <p>Open localhost on port 20068. Use the same address each time to keep your autosave.</p>
+      <h2>Try the eight-frame run</h2>
       <ol>
-        <li><b>01</b><strong>Slice</strong><span>Detect, crop, clean, and stage source frames.</span></li>
-        <li><b>02</b><strong>Compose</strong><span>Arrange regions and assets on the canvas.</span></li>
-        <li><b>03</b><strong>Animate</strong><span>Sequence frames and inspect timing in context.</span></li>
-        <li><b>04</b><strong>Export</strong><span>Produce PNG, ZIP, GIF, and engine-ready data.</span></li>
+        <li>
+          Choose <b>Try the sample</b>. Check the outlines in Slice. For equal cells choose Manual,
+          four columns and two rows.
+        </li>
+        <li>
+          Choose <b>Slice 8 frames</b>, then <b>Use these frames</b>. Press Play. Adjust the speed
+          or move a pose earlier or later.
+        </li>
+        <li>
+          Drag over a frame in Collisions. Use Open in Compose to build a layered canvas from a
+          frame.
+        </li>
+        <li>
+          Export a PNG, ZIP, GIF or animation data for JSON, Phaser 3 or Godot. Save a full project
+          to take your work to another browser.
+        </li>
       </ol>
-    </section>
-
-    <section class="proof" id="proof" aria-labelledby="proof-title">
-      <div class="proof-copy">
-        <p class="kicker">Browser evidence</p>
-        <h2 id="proof-title">Rendered pixels, not a mockup.</h2>
-        <p>The production browser journey imports the committed sheet, stages eight frames, sends a region into Compose, survives reload, and verifies non-empty canvas output.</p>
-        <a href="assets/screenshots/slice-workspace.png">Open full-resolution Slice proof ↗</a>
-      </div>
-      <a class="proof-image" href="assets/screenshots/slice-workspace.png" aria-label="Open the full-resolution Slice workspace screenshot">
-        <img src="assets/screenshots/slice-workspace.png" alt="SpriteBoy Slice workspace with the forest scout sheet and eight staged results">
-      </a>
-    </section>
-
-    <section class="proof-index" aria-label="More runtime proof">
-      <a href="assets/screenshots/compose-workspace.png"><b>Compose</b><span>Region rendered on canvas</span></a>
-      <a href="assets/screenshots/collision-workspace.png"><b>Collision</b><span>Hitbox authoring surface</span></a>
-      <a href="assets/screenshots/export-workspace.png"><b>Export</b><span>Eight committed outputs</span></a>
-    </section>
-
-    <section class="closing">
-      <p>Local project data. Real browser gates. English interface.</p>
-      <a href="https://github.com/sponsors/gvastethecreator">Sponsor maintenance ↗</a>
-    </section>
-  </main>
-
-  <footer>
-    <span>React 19 · Canvas 2D · Bun 1.4.5</span>
-    <span>MIT licensed</span>
-  </footer>
-</body>
+    </main>
+  </body>
 </html>

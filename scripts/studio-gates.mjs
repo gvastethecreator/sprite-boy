@@ -73,6 +73,13 @@ const STEPS = Object.freeze({
   integration: processStep("integration", "Integration tests", [
     "x", "vitest", "run", "tests/integration", "--pool=threads", "--maxWorkers=2",
   ], 180_000),
+  // V8 coverage disables elapsed-time assertions in these files.
+  timing: processStep("timing", "Uninstrumented time limits", [
+    "x", "vitest", "run", "tests/contract/gridProcessingAlgorithms.test.ts",
+    "tests/contract/gridProcessingCrop.test.ts", "tests/contract/irregularRegionDetection.test.ts",
+    "tests/contract/nodeModelSetup.test.ts", "tests/contract/wandSelection.test.ts",
+    "--pool=threads", "--maxWorkers=1",
+  ], 180_000),
   coverage: processStep(
     "coverage",
     "Canonical coverage ratchet",
@@ -167,12 +174,11 @@ export const STUDIO_GATE_MANIFEST = Object.freeze({
       STEPS.typecheck,
       STEPS.lint,
       STEPS.persistenceBrowser,
-      STEPS.unit,
-      STEPS.contract,
-      STEPS.integration,
+      STEPS.timing,
       STEPS.coverage,
       STEPS.fixtures,
       STEPS.build,
+      STEPS.browser,
       STEPS.videoBrowser,
       STEPS.composeCanvasBrowser,
       STEPS.bundle,

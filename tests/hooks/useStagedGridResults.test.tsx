@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   GridProcessingClient,
   GridProcessingClientProgress,
-} from "../../features/slice/processing/gridProcessingClient";
+} from "../../core/engine/gridProcessingClient";
 import type {
   GridProcessingResultV1,
   GridProcessingSurfaceV1,

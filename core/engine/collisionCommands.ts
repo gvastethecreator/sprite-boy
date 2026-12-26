@@ -10,8 +10,8 @@ import type {
   ISO8601Timestamp,
   ProjectCommandEnvelope,
   StudioProject,
-} from "../../core/project";
-import type { DeepReadonly, ProjectStore } from "../../core/stores";
+} from "../project";
+import type { DeepReadonly, ProjectStore } from "../stores";
 
 export interface EnsureCollisionSetRequest {
   readonly collisionSetId: EntityId;

@@ -10,7 +10,7 @@ import {
   deriveCompositionEntryIdentity,
   openCompositionFromSource,
   type CompositionEntryRequest,
-} from "../../features/compose/project/compositionEntry";
+} from "../../core/engine/compositionEntry";
 import { studioProjectV1Fixture } from "./fixtures/studioProjectV1";
 
 const NOW = "2026-07-16T12:00:00.000Z";

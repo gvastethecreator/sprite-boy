@@ -1,5 +1,5 @@
 import { GRID_PROCESSING_PROTOCOL_VERSION, type GridProcessingProcessRequestV1 } from "../../core/processing/gridProcessingProtocol";
-import { createGridProcessingClient } from "../../features/slice/processing/gridProcessingClient";
+import { createGridProcessingClient } from "../../core/engine/gridProcessingClient";
 import {
   createDefaultSliceGridRecipeState,
   hydrateSliceGridRecipeState,

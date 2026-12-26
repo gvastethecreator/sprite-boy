@@ -6,7 +6,7 @@ import {
   sha256NormalizedRgba,
   type GridProcessingGoldenManifestV1,
 } from "../core/processing/gridProcessingGolden";
-import { createGridProcessingClient } from "../features/slice/processing/gridProcessingClient";
+import { createGridProcessingClient } from "../core/engine/gridProcessingClient";
 import {
   GRID_PROCESSING_GOLDEN_INPUTS,
   createGoldenProcessRequest,

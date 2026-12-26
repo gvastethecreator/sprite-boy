@@ -5,7 +5,7 @@ import {
   createGridProcessingJobTask,
   type GridProcessingJobTaskClient,
 } from "../../core/processing/gridProcessingJobTask";
-import { GridProcessingClientError } from "../../features/slice/processing/gridProcessingClient";
+import { GridProcessingClientError } from "../../core/engine/gridProcessingClient";
 import {
   GRID_PROCESSING_PROTOCOL_VERSION,
   type GridProcessingResultV1,

@@ -5,7 +5,7 @@ import {
 import {
   createGridProcessingClient,
   GridProcessingClientError,
-} from "../features/slice/processing/gridProcessingClient";
+} from "../core/engine/gridProcessingClient";
 
 const WIDTH = 4_096;
 const HEIGHT = 4_096;

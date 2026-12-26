@@ -270,6 +270,7 @@ export async function runDeferredFeatureBrowser(options = {}) {
     const initialRequestPaths = requestedPaths.slice();
 
     await seedExportFixture(client);
+    await clickButton(client, "More tools");
     await client.waitFor(`(() => {
       const labels = ["PNG sequence (.zip)", "Individual PNGs (.zip)"];
       return Array.from(document.querySelectorAll("button")).some((button) =>

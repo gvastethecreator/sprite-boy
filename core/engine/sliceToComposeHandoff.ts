@@ -2,12 +2,12 @@
  * Slice → Compose handoff: open a committed region as a composition without
  * re-importing asset bytes. Uses the single canonical composition entry path.
  */
-import type { EntityId, ISO8601Timestamp } from "../../../core/project";
-import type { ProjectStore } from "../../../core/stores";
+import type { EntityId, ISO8601Timestamp } from "../project";
+import type { ProjectStore } from "../stores";
 import {
   openCompositionFromSource,
   type CompositionEntryOpenResult,
-} from "../../compose/project/compositionEntry";
+} from "./compositionEntry";
 
 export interface SliceToComposeHandoffRequest {
   readonly regionId: EntityId;

@@ -9,7 +9,7 @@ import {
   type GridProcessingProcessRequestV1,
   type GridProcessingResultV1,
   type GridProcessingStage,
-} from "../../../core/processing/gridProcessingProtocol";
+} from "../processing/gridProcessingProtocol";
 
 type GridProcessingWorkerEvent = MessageEvent<unknown> | Event;
 type GridProcessingWorkerListener = (event: GridProcessingWorkerEvent) => void;

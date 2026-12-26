@@ -58,7 +58,7 @@ export function usePersistence(deps: PersistenceDeps) {
   }, [project, slicerGrid, builderGrid, templateConfig, onionSkin, currentMode, notify]);
 
   const handleLoadProject = useCallback(
-    (file: File): Promise<boolean> => new Promise((resolve) => {
+    (file: File, beforeLoad?: (parsed: ReturnType<typeof parseLegacyProjectFile>) => Promise<void>): Promise<boolean> => new Promise((resolve) => {
       const reader = new FileReader();
       let settled = false;
       const finish = (loaded: boolean): void => {
@@ -78,7 +78,7 @@ export function usePersistence(deps: PersistenceDeps) {
       };
       reader.onerror = fail;
       reader.onabort = fail;
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const result = reader.result;
           if (typeof result !== "string") {
@@ -87,6 +87,7 @@ export function usePersistence(deps: PersistenceDeps) {
           }
           const data: unknown = JSON.parse(result);
           const projectData = parseLegacyProjectFile(data);
+          await beforeLoad?.(projectData);
           setProject(projectData.project);
           if (projectData.ui) {
             if (projectData.ui.slicerGrid) setSlicerGrid(projectData.ui.slicerGrid);

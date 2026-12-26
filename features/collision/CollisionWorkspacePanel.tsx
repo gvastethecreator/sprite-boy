@@ -10,7 +10,7 @@ import {
   addDefaultHitbox,
   ensureRegionCollisionSet,
   listCollisionSets,
-} from "./collisionCommands";
+} from "../../core/engine/collisionCommands";
 import { createCollisionRegionProjection } from "./collisionProjection";
 
 const SHAPE_STYLES: Record<CollisionShapeType, string> = {

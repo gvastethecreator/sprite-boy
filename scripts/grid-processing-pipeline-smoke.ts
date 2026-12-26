@@ -4,7 +4,7 @@ import {
 } from "../core/processing/gridProcessingProtocol";
 import {
   createGridProcessingClient,
-} from "../features/slice/processing/gridProcessingClient";
+} from "../core/engine/gridProcessingClient";
 import {
   createDefaultSliceGridRecipeState,
   hydrateSliceGridRecipeState,

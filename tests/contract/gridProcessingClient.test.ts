@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createGridProcessingClient,
   type GridProcessingWorkerPort,
-} from "../../features/slice/processing/gridProcessingClient";
+} from "../../core/engine/gridProcessingClient";
 import {
   GRID_PROCESSING_PROTOCOL_VERSION,
   type GridProcessingProcessRequestV1,

@@ -13,7 +13,7 @@ import {
   openCompositionFromSource,
   type CompositionEntryRequest,
   type CompositionEntrySource,
-} from "../../features/compose/project/compositionEntry";
+} from "../../core/engine/compositionEntry";
 import { studioProjectV1Fixture } from "../contract/fixtures/studioProjectV1";
 
 const ISSUED_AT = "2026-07-16T12:00:00.000Z";

@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { getRouteForMount, routeHref } from "../core/studio/laneRegistry.ts";
-import { STUDIO_MIN_WIDTH } from "../components/studio/useStudioViewport.ts";
 import { spawn } from "node:child_process";
 
 import {
@@ -21,7 +20,7 @@ import {
 /** Compose is mounted by the Items lane sheet step; the default route no longer opens it. */
 const COMPOSE_HREF = routeHref(getRouteForMount("compose"));
 /** The narrow check uses the narrowest width the lane shell supports; below it the Studio shows a width notice. */
-const NARROW_VIEWPORT = Object.freeze({ width: STUDIO_MIN_WIDTH, height: 768 });
+const NARROW_VIEWPORT = Object.freeze({ width: 1024, height: 768 });
 const DESKTOP_SCREENSHOT = "artifacts/quality/EDITOR/2026-07-30/b1-00-canvas-grid.png";
 const NARROW_SCREENSHOT = "artifacts/quality/EDITOR/2026-07-30/b1-00-canvas-grid-narrow.png";
 const SETTINGS_SCREENSHOT = "artifacts/quality/EDITOR/2026-07-30/b1-00-canvas-settings-narrow.png";

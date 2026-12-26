@@ -5,11 +5,11 @@ import {
   type ArtifactWriter,
   type ExportPort,
   type ExportRequest,
-} from "../../../core/export";
-import type { AssetRepository } from "../../../core/assets";
-import type { DeepReadonly } from "../../../core/stores";
-import type { EntityId, Region, StudioProject } from "../../../core/project";
-import { ExportPortError } from "../../../core/export";
+} from "../export";
+import type { AssetRepository } from "../assets";
+import type { DeepReadonly } from "../stores";
+import type { EntityId, Region, StudioProject } from "../project";
+import { ExportPortError } from "../export";
 
 export const GRID_EXPORT_FORMATS = Object.freeze({
   png: "grid-region-png",
@@ -52,7 +52,7 @@ export function isSourceBackedGridRegion(
     const recipe = project.processingRecipes[provenance.sourceId];
     return recipe?.kind === "grid-split" && recipe.sourceAssetId === region.assetId;
   }
-  if (provenance?.source === "wand" || provenance?.source === "manual") return true;
+  if (provenance?.source === "legacy" || provenance?.source === "wand" || provenance?.source === "manual") return true;
   return provenance === undefined && project.workspace.selectedAssetId === region.assetId;
 }
 
@@ -65,7 +65,7 @@ function sourceAssetIdForRegion(
     const recipe = project.processingRecipes[provenance.sourceId];
     return recipe?.kind === "grid-split" ? recipe.sourceAssetId : undefined;
   }
-  if (provenance?.source === "wand" || provenance?.source === "manual") return region.assetId;
+  if (provenance?.source === "legacy" || provenance?.source === "wand" || provenance?.source === "manual") return region.assetId;
   return undefined;
 }
 

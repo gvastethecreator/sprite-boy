@@ -52,7 +52,7 @@ interface CanonicalProjectBundle {
 export interface CanonicalProjectContextValue extends CanonicalProjectBundle {
   readonly persistenceState: CanonicalProjectPersistenceState;
   readonly persistenceMessage: string | null;
-  readonly createProject: (name?: string) => Promise<void>;
+  readonly createProject: (name?: string, load?: (assets:AssetRepository)=>Promise<StudioProject>) => Promise<void>;
   readonly renameProject: (name: string) => ProjectStoreDispatchResult;
   readonly setActiveWorkspace: (workspaceId: WorkspaceId) => ProjectStoreDispatchResult;
   readonly saveProject: () => Promise<void>;
@@ -366,10 +366,10 @@ export function CanonicalProjectProvider({
     };
   }, [ownsAutosave]);
 
-  const createProject = useCallback((name = "Untitled project"): Promise<void> => {
+  const createProject = useCallback((name = "Untitled project", load?: (assets:AssetRepository)=>Promise<StudioProject>): Promise<void> => {
     if (createProjectPromiseRef.current) return createProjectPromiseRef.current;
     const operation = Promise.resolve().then(async () => {
-      const project = createUntitledProject(nextIdentity("project"), name);
+      let project = createUntitledProject(nextIdentity("project"), name);
       const autosave = autosaveRef.current;
       // A project transition supersedes completion UI from every queued
       // snapshot of the previous project, even before the new checkpoint lands.
@@ -394,6 +394,11 @@ export function CanonicalProjectProvider({
         assetCleanupIdsRef.current.clear();
         assetCleanupScanFailedRef.current = false;
         assetCleanupPendingRef.current = false;
+        if(load){
+          const repository = assetRepositoryFactory(project.id);
+          try { project = await load(repository); }
+          finally { safeDisposeAssets(repository); }
+        }
         if (autosave) await autosave.checkpoint(project);
         replaceBundle(project);
         assetCleanupIdsRef.current.clear();
@@ -413,7 +418,7 @@ export function CanonicalProjectProvider({
     });
     createProjectPromiseRef.current = operation;
     return operation;
-  }, [replaceBundle]);
+  }, [assetRepositoryFactory, replaceBundle]);
 
   const renameProject = useCallback((name: string): ProjectStoreDispatchResult => (
     bundleRef.current.store.dispatch({

@@ -27,7 +27,7 @@ import {
 import {
   createCompositionEntryIntent,
   type CompositionEntryOpenSuccess,
-} from "./compositionEntry";
+} from "../../../core/engine/compositionEntry";
 import { resolveCompositionDropTransform } from "../layout";
 
 export type ComposeAssetImportFailureCode =

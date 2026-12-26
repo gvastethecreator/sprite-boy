@@ -3,7 +3,7 @@ import {
   GRID_PROCESSING_OPERATIONS,
   GRID_PROCESSING_STAGES,
 } from "../../../core/processing/gridProcessingProtocol";
-import type { GridProcessingClientProgress } from "../processing/gridProcessingClient";
+import type { GridProcessingClientProgress } from "../../../core/engine/gridProcessingClient";
 import type {
   GridProcessingOutputV1,
   GridProcessingProcessRequestV1,

@@ -1,6 +1,6 @@
+import { Desk } from "./Desk";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import CanvasArea, { type CanonicalRegionToolInteraction } from "../canvas/CanvasArea";
-import TimelinePanel from "./TimelinePanel";
 import ToastContainer from "../overlays/ToastContainer";
 import CommandPalette from "../overlays/CommandPalette";
 import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
@@ -31,15 +31,12 @@ import {
   type StudioWorkspaceId,
 } from "../../core/studio";
 import {
-  LaneNativeStep,
-  LaneShell,
   StudioDialog,
   StudioHeader,
   JobCenter,
   StudioPanel,
   StudioWorkspaceStateView,
   useStudioNavigation,
-  useStudioViewport,
 } from "../studio";
 import { AppMode, CanvasHandle } from "../../types";
 import SliceSourceDropzone from "../../features/slice/source/SliceSourceDropzone";
@@ -99,7 +96,7 @@ import {
   writeDurableGridCommitUndo,
   type DurableGridCommitUndo,
 } from "../../features/slice/results/durableGridCommitUndo";
-import { handoffRegionToCompose } from "../../features/slice/handoff/sliceToComposeHandoff";
+import { handoffRegionToCompose } from "../../core/engine/sliceToComposeHandoff";
 import StudioWorkspaceErrorBoundary from "../studio/StudioWorkspaceErrorBoundary";
 import { DUAL_ENGINE_FREEZE_ACTIVE } from "../../core/studio/dualEngineFreeze";
 import {
@@ -236,11 +233,12 @@ const AppLayout: React.FC = () => {
   const sourcePickerReturnFocusRef = useRef<HTMLButtonElement | null>(null);
   const videoImportRestoreFocusRef = useRef<HTMLButtonElement | null>(null);
   const focusDropzoneAfterResetRef = useRef(false);
-  const { route: laneRoute, mount, navigate: navigateRoute, navigateMount: navigate } = useStudioNavigation();
+  const { mount, navigate: navigateRoute, navigateMount: navigate } = useStudioNavigation();
   // Lane steps without an editor yet fall back to Slice, the empty source view.
   const activeWorkspace: StudioWorkspaceId = mount ?? "slice";
-  const nativeStep = mount === null;
-  const viewport = useStudioViewport();
+  const [inspector,setInspector] = useState(false);
+  const [precision,setPrecision] = useState(false);
+  useEffect(()=>{setPrecision(false);setInspector(false)},[activeWorkspace]);
   const [isJobCenterOpen, setJobCenterOpen] = useState(false);
   const [studioError, setStudioError] = useState<StudioShellError | null>(null);
   const [isSourceCommitting, setSourceCommitting] = useState(false);
@@ -311,7 +309,7 @@ const AppLayout: React.FC = () => {
 
   useEffect(() => {
     const assetId = canonicalProject.workspace.selectedAssetId;
-    if (activeWorkspace !== "slice" || canonical.persistenceState !== "saved" || !assetId || slicerImage ||
+    if (activeWorkspace !== "slice" || canonical.persistenceState !== "saved" || !assetId ||
       sourceSessionSnapshot.status !== "idle" || canonicalSourceRestoreRef.current === assetId) return;
     canonicalSourceRestoreRef.current = assetId;
     const controller = new AbortController();
@@ -327,7 +325,7 @@ const AppLayout: React.FC = () => {
         const file = new File([restored.blob], restored.asset.name, { type: restored.asset.mimeType });
         const snapshot = await selectSourceSessionRef.current(file, { signal: controller.signal });
         if (snapshot.status !== "ready") throw new Error("The saved source could not be decoded.");
-        await handleUploadRef.current(file, { signal: controller.signal });
+        if(!slicerImage) await handleUploadRef.current(file, { signal: controller.signal });
         if (controller.signal.aborted || sourceImportGenerationRef.current !== generation) return;
         setCommittedSourceMetadata(snapshot.metadata);
         setCanonicalSliceSourceId(assetId);
@@ -817,7 +815,7 @@ const AppLayout: React.FC = () => {
   }, []);
 
   const canonicalSliceHistoryOwned = activeWorkspace === "slice" && canonicalSliceSourceId !== null;
-  const canonicalHistoryOwned = activeWorkspace === "compose" || canonicalSliceHistoryOwned;
+  const canonicalHistoryOwned = activeWorkspace !== "slice" || canonicalSliceHistoryOwned;
   const canonicalCanUndo = canonicalHistory.undoEntries.length > 0;
   const canonicalCanRedo = canonicalHistory.redoEntries.length > 0;
   const durableGridCommitAvailable = canonicalSliceHistoryOwned &&
@@ -912,6 +910,7 @@ const AppLayout: React.FC = () => {
     newProject: async () => {
       setResetSourceDialogOpen(false);
       clearSourceWorkflow();
+      setPrecision(false);
       await canonical.createProject();
       handleNewProject();
       canonical.setActiveWorkspace("slice");
@@ -938,6 +937,7 @@ const AppLayout: React.FC = () => {
       else redo();
     },
     openRoute: (route) => {
+      setPrecision(false);
       const target = getLaneMount(route) ?? "slice";
       const targetOwnsCanonicalCanvas = target === "slice" ||
         (target === "export" && canonicalSliceSourceAvailable);
@@ -1299,15 +1299,30 @@ const AppLayout: React.FC = () => {
   }, [injectedRetryJob, launchVideoImport]);
 
   const loadProjectFile = useCallback(async (file: File): Promise<void> => {
-    const loaded = await handleLoadProject(file);
-    if (!loaded) return;
-    clearSourceWorkflow();
-    setCommittedSourceMetadata(null);
-    setSliceGridSourceGeneration((current) => current + 1);
-    setResetSourceDialogOpen(false);
-    setStudioError(null);
-    workspaceContentRef.current?.focus({ preventScroll: true });
-  }, [clearSourceWorkflow, handleLoadProject]);
+    const portable=file.name.toLowerCase().endsWith(".spriteboy");
+    try {
+      if(portable){
+        const {readPackage}=await import("../../core/engine/files");
+        await canonical.createProject(file.name,assets=>readPackage(file,assets));
+        handleNewProject();
+        showToast("Full project opened.","success");
+      }else{
+        const loaded=await handleLoadProject(file,async (parsed)=>{
+          if(!parsed.project.imageMeta)return;
+          const {readSheet}=await import("../../core/engine/files");
+          await canonical.createProject(file.name,assets=>readSheet(parsed,assets));
+        });
+        if(!loaded)return;
+      }
+      setPrecision(false);
+      clearSourceWorkflow();
+      setCommittedSourceMetadata(null);
+      setSliceGridSourceGeneration((current) => current + 1);
+      setResetSourceDialogOpen(false);
+      setStudioError(null);
+      workspaceContentRef.current?.focus({ preventScroll: true });
+    }catch{showToast("Could not open this project. Check the file and try again.","error")}
+  }, [canonical,clearSourceWorkflow,handleLoadProject,handleNewProject,showToast]);
 
   const confirmResetSliceSource = useCallback((): void => {
     if (!clearCanonicalSliceSourceSelection()) return;
@@ -1400,7 +1415,7 @@ const AppLayout: React.FC = () => {
   useKeyboardShortcuts({
     registry: commandRegistry,
     executeStudioCommand: executeCommand,
-    legacyCanvasKeyboardEnabled: !canonicalCanvasOwnership,
+    legacyCanvasKeyboardEnabled: precision && !canonicalCanvasOwnership,
     deleteSelection: handleDeleteSelection,
     nudge: (dx: number, dy: number) => {
       if (selectedIndex !== null)
@@ -1431,7 +1446,7 @@ const AppLayout: React.FC = () => {
 
   return (
     <div
-      className="h-dvh w-screen flex flex-col bg-app text-textMain overflow-hidden p-1 gap-1 select-none sm:p-2 sm:gap-2"
+      className="sb"
       data-studio-workspace={activeWorkspace}
     >
       <input
@@ -1456,7 +1471,7 @@ const AppLayout: React.FC = () => {
       <input
         ref={projectInputRef}
         type="file"
-        accept="application/json,.json"
+        accept="application/json,.json,.spriteboy"
         className="hidden"
         aria-hidden="true"
         tabIndex={-1}
@@ -1468,7 +1483,7 @@ const AppLayout: React.FC = () => {
       />
 
       <StudioHeader
-        activeTab={laneRoute.tab}
+        workspace={activeWorkspace}
         registry={commandRegistry}
         commandContext={commandContext}
         onExecute={executeCommand}
@@ -1481,18 +1496,21 @@ const AppLayout: React.FC = () => {
         onRenameProject={renameCanonicalProject}
       />
 
-      <LaneShell
-        route={laneRoute}
-        mount={mount}
-        viewport={viewport}
-        onExecute={executeCommand}
-        tools={showToolsPanel ? laneTools : undefined}
-        inspector={showPropertiesPanel || showComposeProperties ? laneInspector : undefined}
-      >
-        {nativeStep ? (
-          <LaneNativeStep route={laneRoute} onExecute={executeCommand} />
-        ) : (
-          <>
+      {activeWorkspace !== "compose" && !precision ? (
+        <StudioWorkspaceErrorBoundary resetKey={canonicalProject.id+activeWorkspace}>
+          <Desk mode={activeWorkspace} grid={sliceGridController} results={sliceResultsController}
+            busy={sourceSessionBusy || canonical.persistenceState==="loading"}
+            error={visibleSourceError?.message ?? studioError?.message ?? canonical.persistenceMessage ?? undefined}
+            browse={()=>openSourcePicker(document.activeElement instanceof HTMLButtonElement ? document.activeElement : null)}
+            open={selectSliceInput} navigate={navigate} compose={openGridRegionInCompose}
+            more={()=>setPrecision(true)} reset={()=>setResetSourceDialogOpen(true)} />
+        </StudioWorkspaceErrorBoundary>
+      ) : (
+        <>
+          {precision && <div className="sb-tools"><button className="sb-btn" onClick={()=>setPrecision(false)}>Back to frames</button></div>}
+          {showComposeProperties && <button className="sb-btn sb-inspector-toggle" aria-pressed={inspector} onClick={()=>setInspector(!inspector)}>Inspector</button>}
+          <div className="sb-precision">
+            {showToolsPanel && <aside data-tools>{laneTools}</aside>}
             <StudioWorkspaceErrorBoundary resetKey={`${canonicalProject.id}:${activeWorkspace}`}>
               <main
                 ref={workspaceContentRef}
@@ -1510,7 +1528,7 @@ const AppLayout: React.FC = () => {
                     <div className="max-w-md rounded-xl border border-white/10 bg-panel p-6 text-center">
                       <h1 className="text-base font-semibold text-textMain">No frames to align</h1>
                       <p className="mt-2 text-xs leading-relaxed text-textMuted">
-                        Import a video in Slice to create a sequence, then return here to edit each frame.
+                        Slice a sheet or import a video to start an animation.
                       </p>
                     </div>
                   </section>
@@ -1620,12 +1638,10 @@ const AppLayout: React.FC = () => {
                 )}
               </main>
             </StudioWorkspaceErrorBoundary>
-            {hasWorkspace && activeWorkspace !== "compose" && activeWorkspace !== "animate" && (
-              <TimelinePanel hidden={activeWorkspaceDefinition.capabilities.timeline !== "editable"} />
-            )}
-          </>
-        )}
-      </LaneShell>
+            {(showPropertiesPanel || showComposeProperties) && <aside data-inspector-overlay={inspector||undefined} className={showComposeProperties&&!inspector?"sb-inspector-closed":undefined}>{laneInspector}</aside>}
+          </div>
+        </>
+      )}
 
       <StudioDialog
         isOpen={videoImportFile !== null}

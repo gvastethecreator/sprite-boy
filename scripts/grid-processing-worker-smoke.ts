@@ -2,7 +2,7 @@ import {
   GRID_PROCESSING_PROTOCOL_VERSION,
   type GridProcessingProcessRequestV1,
 } from "../core/processing/gridProcessingProtocol";
-import { createGridProcessingClient } from "../features/slice/processing/gridProcessingClient";
+import { createGridProcessingClient } from "../core/engine/gridProcessingClient";
 
 const request: GridProcessingProcessRequestV1 = {
   version: GRID_PROCESSING_PROTOCOL_VERSION,
