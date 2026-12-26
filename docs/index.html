@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Sprite Boy · Slice sprite sheets or animate by hand</title>
+    <title>Sprite Boy guide · Slice a sheet or draw an animation</title>
     <meta name="description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
-    <link rel="canonical" href="https://gvastethecreator.github.io/sprite-boy/" />
-    <meta property="og:title" content="Sprite Boy · Slice sprite sheets or animate by hand" />
+    <link rel="canonical" href="https://gvastethecreator.github.io/sprite-boy/guide/" />
+    <meta property="og:title" content="Sprite Boy guide · Slice a sheet or draw an animation" />
     <meta property="og:description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
-    <meta property="og:url" content="https://gvastethecreator.github.io/sprite-boy/" />
+    <meta property="og:url" content="https://gvastethecreator.github.io/sprite-boy/guide/" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://gvastethecreator.github.io/sprite-boy/assets/sprite-boy-studio.png" />
     <meta property="og:image:type" content="image/png" />
@@ -16,7 +16,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sprite Boy · Slice sprite sheets or animate by hand" />
+    <meta name="twitter:title" content="Sprite Boy guide · Slice a sheet or draw an animation" />
     <meta name="twitter:description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
     <meta name="twitter:image" content="https://gvastethecreator.github.io/sprite-boy/assets/sprite-boy-studio.png" />
     <meta name="twitter:image:alt" content="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
@@ -26,13 +26,15 @@
   <body>
     <main>
       <header>
-        <strong>Sprite Boy</strong
+        <strong>Sprite Boy guide</strong
         ><a href="https://github.com/gvastethecreator/sprite-boy">Source code</a>
       </header>
       <h1>Slice a sheet or animate by hand</h1>
       <p>
+        <a href="https://gvastethecreator.github.io/sprite-boy/">Open Sprite Boy in your browser</a>.
+        You can draw and export without installing anything.
         Draw in layers, check a pose against its neighbors and time each frame.
-        Start with a blank canvas, a video or the sample run below. Your work stays in your browser.
+        Start with a blank canvas, a video or the sample run below. Projects are saved in this browser. AI Creator sends your prompt and chosen attachments to Google when you run it.
       </p>
       <img class="studio" src="assets/sprite-boy-studio.png" width="1200" height="630" alt="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
       <figure>
@@ -47,14 +49,20 @@
           256
         </figcaption>
       </figure>
-      <h2>Start the editor</h2>
+      <h2>Run on your PC</h2>
       <p>
-        Download the repository and open its folder in a terminal with Bun 1.4.5 and Node 26
-        installed.
+        This step is optional. Local control and model-based background removal require
+        a bridge running on your computer. The bridge accepts the local editor by default.
+        The website does not provide a bridge or model weights.
+      </p>
+      <p>
+        Install Bun 1.5.0 and Node 26, then download the
+        <a href="https://github.com/gvastethecreator/sprite-boy">source code</a>
+        and open its folder in a terminal.
       </p>
       <pre><code>bun install --frozen-lockfile --ignore-scripts
 bun run dev</code></pre>
-      <p>Open localhost on port 20068. Use the same address each time to keep your autosave.</p>
+      <p>Open <code>http://localhost:20068</code>. To start the bridge, run <code>bun run control:bridge</code> in a second terminal and connect in Settings. Use Save full project to move work between the website and your local editor.</p>
       <h2>Animate by hand</h2>
       <p>
         Choose <b>Animate by hand</b> and start with a blank canvas or several images.
