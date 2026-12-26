@@ -1,3 +1,5 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { Checkbox } from "@/the-kit/components/ui/checkbox";
 import React, { useEffect, useId, useState } from "react";
 import { Pipette, RotateCcw, Sparkles } from "lucide-react";
 import { ColorControl, SliderControl } from "../../../components/toolcraft";
@@ -78,7 +80,7 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
 
   return (
     <fieldset
-      className="space-y-3 border-t border-white/6 pt-3"
+      className="space-y-3 border-t border-foreground/6 pt-3"
       disabled={disabled}
       data-slice-chroma-controls=""
       data-chroma-enabled={draft.enabled ? "true" : "false"}
@@ -90,10 +92,10 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
       <legend className="sr-only">Chroma key</legend>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Sparkles size={13} className="shrink-0 text-textMuted" aria-hidden="true" />
+          <Sparkles size={13} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <h3 className="studio-section-label">Chroma key</h3>
         </div>
-        <button
+        <Button variant="secondary"
           type="button"
           disabled={disabled || !canReset}
           aria-label="Reset chroma settings"
@@ -106,20 +108,20 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
               spill: 0,
             });
           }}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2.5 text-[9px] font-semibold text-textMuted transition-colors hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-35"
+          className="inline-flex min-h-8 items-center gap-1.5 px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-35"
         >
           <RotateCcw size={11} aria-hidden="true" /> Reset
-        </button>
+        </Button>
       </div>
 
-      <label className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-black/20 px-3 py-2.5 text-[10px] font-bold text-textMuted">
+      <label className="flex items-center justify-between gap-3 rounded-lg border border-foreground/5 bg-background/20 px-3 py-2.5 text-xs font-bold text-muted-foreground">
         <span>Enable chroma removal</span>
-        <input
-          type="checkbox"
+        <Checkbox
+
           aria-label="Enable chroma removal"
           checked={draft.enabled}
-          onChange={(event) => commit("enabled", event.currentTarget.checked)}
-          className="size-4 accent-accent"
+          onCheckedChange={(checked) => commit("enabled", checked)}
+
         />
       </label>
 
@@ -135,18 +137,18 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
         onValueCommit={({ hex }) => commitColor(hex)}
       />
 
-      <button
+      <Button variant={eyedropperActive ? "default" : "secondary"} size="sm"
         type="button"
         disabled={disabled || !onEyedropperActiveChange}
         aria-label={eyedropperActive ? "Cancel canvas color picker" : "Pick color from canvas"}
         aria-pressed={eyedropperActive}
         onClick={() => onEyedropperActiveChange?.(!eyedropperActive)}
-        className={`inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-md border text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 ${eyedropperActive ? "border-accent bg-accent text-white" : "border-white/10 bg-white/5 text-textMuted hover:bg-white/10 hover:text-textMain"}`}
+        className="min-h-9 w-full"
       >
         <Pipette size={13} aria-hidden="true" /> {eyedropperActive ? "Cancel picker" : "Pick from canvas"}
-      </button>
+      </Button>
       {eyedropperActive ? (
-        <p role="status" className="text-[10px] leading-4 text-accent" data-eyedropper-status="active">
+        <p role="status" className="text-xs leading-4 text-signal-text" data-eyedropper-status="active">
           Click a source pixel to sample its color. Press Escape to cancel.
         </p>
       ) : null}
@@ -178,7 +180,7 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
         aria-label="Chroma preview summary"
         aria-live="polite"
         aria-atomic="true"
-        className="rounded-md border border-white/6 bg-black/20 px-2.5 py-2 font-mono text-[10px] text-textMuted"
+        className="rounded-md border border-foreground/6 bg-background/20 px-2.5 py-2 font-mono text-xs text-muted-foreground"
       >
         {disabled ? "No source" : summary}
       </div>

@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { ImagePlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -101,7 +102,7 @@ export function ComposeCanvasStage({
       aria-hidden={layout.mode === "free" && layers.length > 0 ? true : undefined}
     >
       <div
-        className={`pointer-events-auto absolute overflow-hidden border ${dragActive ? "border-accent shadow-glow" : "border-white/20"}`}
+        className={`pointer-events-auto absolute overflow-hidden border ${dragActive ? "border-signal shadow-sm" : "border-foreground/20"}`}
         style={canvasStyle}
         data-compose-drop-surface
       >
@@ -120,7 +121,7 @@ export function ComposeCanvasStage({
               const count = occupancy.get(cell.index) ?? 0;
               const active = selectedCell === cell.index;
               return (
-                <button
+                <Button variant="secondary"
                   key={cell.index}
                   ref={(element) => { cellRefs.current[cell.index] = element; }}
                   type="button"
@@ -131,7 +132,7 @@ export function ComposeCanvasStage({
                   tabIndex={active ? 0 : -1}
                   data-compose-grid-cell={cell.index}
                   data-compose-cell-occupancy={count}
-                  className={`group relative min-h-0 min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${active ? "border-accent bg-accent/10" : "border-white/20 bg-black/5 hover:bg-white/5"}`}
+                  className={`group relative min-h-0 min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal ${active ? "border-signal bg-signal/10" : "border-foreground/20 bg-background/5 hover:bg-foreground/5"}`}
                   onClick={() => {
                     onSelectedCellChange(cell.index);
                     onImport(cell.index);
@@ -151,32 +152,32 @@ export function ComposeCanvasStage({
                     cellRefs.current[target]?.focus();
                   }}
                 >
-                  <span className={`pointer-events-none absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 font-mono text-[9px] ${active ? "bg-accent text-white" : "bg-black/55 text-white/75"}`}>
+                  <span className={`pointer-events-none absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 font-mono text-xs ${active ? "bg-signal text-signal-foreground" : "bg-background/55 text-foreground/75"}`}>
                     {cell.index + 1}
                   </span>
-                  <span className={`pointer-events-none absolute bottom-2 right-2 inline-flex min-h-7 items-center gap-1 rounded-md border px-2 text-[9px] font-semibold ${active || count === 0 ? "border-white/20 bg-black/70 text-white" : "border-white/10 bg-black/55 text-white/70 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>
+                  <span className={`pointer-events-none absolute bottom-2 right-2 inline-flex min-h-7 items-center gap-1 rounded-md border px-2 text-xs font-semibold ${active || count === 0 ? "border-foreground/20 bg-background/70 text-foreground" : "border-foreground/10 bg-background/55 text-foreground/70 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>
                     <ImagePlus size={11} aria-hidden="true" /> Add
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
         ) : layers.length === 0 ? (
-          <button
+          <Button variant="ghost"
             type="button"
             disabled={disabled}
             onClick={() => onImport()}
-            className="flex h-full w-full flex-col items-center justify-center bg-black/5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+            className="flex h-full w-full flex-col items-center justify-center text-center"
           >
-            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-black/55 text-white">
+            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg border border-foreground/15 bg-background/55 text-foreground">
               <ImagePlus size={16} aria-hidden="true" />
             </span>
-            <span className="rounded bg-black/65 px-2 py-1 text-[10px] font-semibold text-white">Drop or add an image</span>
-          </button>
+            <span className="rounded bg-background/65 px-2 py-1 text-xs font-semibold text-foreground">Drop or add an image</span>
+          </Button>
         ) : null}
       </div>
       {dragActive ? (
-        <div className="absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-accent px-3 py-1.5 text-[10px] font-semibold text-white shadow-lg">
+        <div className="absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-signal px-3 py-1.5 text-xs font-semibold text-foreground shadow-lg">
           Drop to add image
         </div>
       ) : null}
@@ -186,7 +187,7 @@ export function ComposeCanvasStage({
   return (
     <div ref={hostRef} className="relative h-full min-h-[280px] min-w-0" data-compose-canvas-stage>
       {layers.length === 0 ? (
-        <div className="relative flex h-full min-h-[240px] w-full overflow-hidden border border-border/20 bg-workspace">
+        <div className="relative flex h-full min-h-[240px] w-full overflow-hidden border border-border/20 bg-background">
           <div
             aria-hidden="true"
             data-compose-lightweight-canvas
@@ -196,7 +197,7 @@ export function ComposeCanvasStage({
               backgroundColor: composition.background ?? "transparent",
               ...(composition.background === null
                 ? {
-                    backgroundImage: "linear-gradient(45deg, rgba(255,255,255,.08) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,.08) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255,255,255,.08) 75%), linear-gradient(-45deg, transparent 75%, rgba(255,255,255,.08) 75%)",
+                    backgroundImage: "linear-gradient(45deg, var(--muted) 25%, transparent 25%), linear-gradient(-45deg, var(--muted) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--muted) 75%), linear-gradient(-45deg, transparent 75%, var(--muted) 75%)",
                     backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0px",
                     backgroundSize: "16px 16px",
                   }

@@ -1,3 +1,5 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { ChoiceField } from "@/components/common/ChoiceField";
 import React, { useRef, useLayoutEffect, useEffect, useCallback, useState, forwardRef, useImperativeHandle } from "react";
 import { AppMode, CanvasHandle } from "../../types";
 import { Upload, Plus, Maximize2, Monitor } from "lucide-react";
@@ -421,7 +423,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
   return (
     <section
       aria-label="Canvas workspace"
-      className="h-full bg-app relative flex flex-col select-none group/canvas"
+      className="h-full bg-background relative flex flex-col select-none group/canvas"
       onDragOver={mouse.handleDragOver}
       onDragLeave={() => mouse.setIsDragOverCanvas(false)}
       onDrop={mouse.handleDrop}
@@ -436,8 +438,8 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
       )}
 
       {isLoading && (
-        <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
-          <svg className="h-10 w-10 text-accent animate-spin" viewBox="0 0 50 50">
+        <div className="absolute inset-0 z-50 bg-background/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
+          <svg className="h-10 w-10 text-signal-text animate-spin" viewBox="0 0 50 50">
             <circle
               cx="25"
               cy="25"
@@ -447,7 +449,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
               stroke="currentColor"
             ></circle>
           </svg>
-          <span className="text-white text-[10px] font-bold uppercase tracking-widest">
+          <span className="text-foreground text-ui font-medium">
             {loadingMessage}
           </span>
         </div>
@@ -515,22 +517,22 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 p-8">
             <div className="max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 animate-fade-in pointer-events-auto">
               {/* OPTION 1: Import */}
-              <div className="p-8 rounded-3xl border border-white/5 bg-panel/50 backdrop-blur-xl flex flex-col items-center text-center space-y-6 shadow-modal hover:border-accent/20 transition-all group">
-                <div className="w-20 h-20 bg-surface rounded-3xl flex items-center justify-center border border-white/5 group-hover:scale-110 transition-transform">
+              <div className="p-8 rounded-3xl border border-foreground/5 bg-surface-panel/50 backdrop-blur-xl flex flex-col items-center text-center space-y-6 shadow-sm hover:border-signal/20 transition-all group">
+                <div className="w-20 h-20 bg-secondary rounded-3xl flex items-center justify-center border border-foreground/5 group-hover:scale-110 transition-transform">
                   <Plus
                     size={40}
-                    className="text-textMuted group-hover:text-accent transition-colors"
+                    className="text-muted-foreground group-hover:text-signal-text transition-colors"
                   />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-textMain">Import spritesheet</h3>
+                  <h3 className="text-lg font-bold text-foreground">Import spritesheet</h3>
                 </div>
-                <button
+                <Button variant="default"
                   onClick={() => localInputRef.current?.click()}
-                  className="w-full py-3.5 bg-accent hover:bg-accentHover text-white rounded-xl text-xs font-bold shadow-glow-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+                  className="w-full py-3.5 text-xs  flex items-center justify-center gap-2"
                 >
                   <Upload size={16} /> Open Image File
-                </button>
+                </Button>
                 <input
                   ref={localInputRef}
                   type="file"
@@ -540,27 +542,27 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
               </div>
 
               {/* OPTION 2: Create Blank */}
-              <div className="p-8 rounded-3xl border border-white/5 bg-panel/50 backdrop-blur-xl flex flex-col items-center text-center space-y-6 shadow-modal hover:border-accent/20 transition-all group">
-                <div className="w-20 h-20 bg-surface rounded-3xl flex items-center justify-center border border-white/5 group-hover:scale-110 transition-transform">
+              <div className="p-8 rounded-3xl border border-foreground/5 bg-surface-panel/50 backdrop-blur-xl flex flex-col items-center text-center space-y-6 shadow-sm hover:border-signal/20 transition-all group">
+                <div className="w-20 h-20 bg-secondary rounded-3xl flex items-center justify-center border border-foreground/5 group-hover:scale-110 transition-transform">
                   <Monitor
                     size={40}
-                    className="text-textMuted group-hover:text-accent transition-colors"
+                    className="text-muted-foreground group-hover:text-signal-text transition-colors"
                   />
                 </div>
                 <div className="space-y-4 w-full">
                   <div>
-                    <h3 className="text-lg font-bold text-textMain">Create workspace</h3>
+                    <h3 className="text-lg font-bold text-foreground">Create workspace</h3>
                   </div>
 
                   <div className="space-y-3 pt-2">
                     <div className="space-y-1.5 text-left">
-                      <label className="text-[10px] font-bold text-textMuted uppercase tracking-widest flex items-center gap-2">
-                        <Maximize2 size={10} className="text-accent" /> Aspect Ratio
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                        <Maximize2 size={10} className="text-signal-text" /> Aspect Ratio
                       </label>
-                      <select
+                      <ChoiceField
                         value={initRatio}
-                        onChange={(e) => handleRatioSelect(e.target.value)}
-                        className="w-full bg-input border border-white/10 rounded-lg text-xs p-2.5 focus:border-accent text-textMain outline-none hover:border-white/20 transition-all"
+                        onValueChange={(nextValue) => handleRatioSelect(nextValue)}
+
                       >
                         {ASPECT_RATIOS.map((group) => (
                           <optgroup key={group.label} label={group.label}>
@@ -571,7 +573,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
                             ))}
                           </optgroup>
                         ))}
-                      </select>
+                      </ChoiceField>
                     </div>
                     <div className="flex gap-2">
                       <NumberControl
@@ -591,12 +593,12 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
                     </div>
                   </div>
                 </div>
-                <button
+                <Button variant="secondary"
                   onClick={() => onCreateCanvas?.(parseInt(initW) || 1024, parseInt(initH) || 1024)}
-                  className="w-full py-3.5 bg-surface hover:bg-white/10 text-textMain border border-white/10 rounded-xl text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-2 shadow-inner-depth"
+                  className="w-full py-3.5 text-xs  flex items-center justify-center gap-2"
                 >
                   <Monitor size={16} /> New Empty Canvas
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -632,7 +634,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
           <div
             aria-hidden="true"
             data-manual-region-draft=""
-            className="pointer-events-none absolute z-40 border-2 border-amber-300 bg-amber-300/15"
+            className="pointer-events-none absolute z-40 border-2 border-warning bg-warning/15"
             style={{
               left: viewport.offset.x + manualDragBounds.x * viewport.scale,
               top: viewport.offset.y + manualDragBounds.y * viewport.scale,

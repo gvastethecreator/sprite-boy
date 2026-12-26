@@ -1,3 +1,5 @@
+import { Input } from "@/the-kit/components/ui/input";
+import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -77,11 +79,11 @@ function NumericField({
     onCommit(clamped);
   };
   return (
-    <label className="min-w-0 space-y-1 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+    <label className="min-w-0 space-y-1 text-ui font-medium text-muted-foreground">
       {label}
-      <input
+      <Input
         aria-label={label}
-        className="mt-1 min-h-8 w-full rounded-md border border-white/10 bg-input px-2 font-mono text-xs font-normal tracking-normal text-textMain outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-45"
+        className="min-w-0 w-full"
         disabled={disabled}
         max={max}
         min={min}
@@ -179,12 +181,12 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
     <aside
       aria-label="Composition layers"
       data-compose-layers
-      className="custom-scrollbar flex min-h-0 flex-col overflow-y-auto border-t border-white/10 bg-panel/80 text-textMain lg:border-l lg:border-t-0"
+      className="custom-scrollbar flex min-h-0 flex-col overflow-y-auto border-t border-foreground/10 bg-surface-panel/80 text-foreground lg:border-l lg:border-t-0"
     >
-      <div className="space-y-2 border-b border-white/10 p-3">
+      <div className="space-y-2 border-b border-foreground/10 p-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold">Layers</h2>
-          <span className="font-mono text-[10px] text-textMuted">{orderedLayers.length}</span>
+          <span className="font-mono text-xs text-muted-foreground">{orderedLayers.length}</span>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
           <SelectControl
@@ -194,22 +196,22 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
             value={resolvedSourceKey}
             onValueChange={setSourceKey}
           />
-          <button
+          <Button variant="secondary"
             type="button"
             aria-label="Add layer"
             disabled={disabled || !resolvedSourceKey}
-            className="mb-0.5 flex h-9 w-9 items-center justify-center rounded-md border border-white/10 bg-surface text-textMain hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
+            className="mb-0.5 flex h-9 w-9 items-center justify-center disabled:opacity-40"
             onClick={() => {
               const source = availableSources.find((item) => item.key === resolvedSourceKey)?.source;
               if (source) apply(editor.add(composition.id, source), "Layer added.");
             }}
           >
             <Plus size={15} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       </div>
 
-      <ol className="space-y-1 border-b border-white/10 p-2" aria-label="Layer order">
+      <ol className="space-y-1 border-b border-foreground/10 p-2" aria-label="Layer order">
         {orderedLayers.map((layer) => {
           const selected = layer.id === selectedLayerId;
           const sourceName = layer.source.type === "asset"
@@ -217,36 +219,36 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
             : project.regions[layer.source.id]?.name;
           return (
             <li key={layer.id}>
-              <div className={`flex items-center gap-1 rounded-md border p-1 ${selected ? "border-accent/60 bg-accent/10" : "border-transparent hover:bg-white/5"}`}>
-                <button
+              <div className={`flex items-center gap-1 rounded-md border p-1 ${selected ? "border-signal/60 bg-signal/10" : "border-transparent hover:bg-foreground/5"}`}>
+                <Button variant="ghost"
                   type="button"
                   aria-label={`Select ${layer.name?.trim() || "Layer"}`}
                   aria-pressed={selected}
-                  className="min-w-0 flex-1 rounded px-1.5 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="min-w-0 flex-1 px-1.5 py-1 text-left"
                   disabled={disabled}
                   onClick={() => apply(editor.select(layer.id))}
                 >
-                  <span className="block truncate text-[11px] font-semibold">{layer.name?.trim() || "Layer"}</span>
-                  <span className="block truncate font-mono text-[9px] text-textMuted">{sourceName?.trim() || layer.source.id}</span>
-                </button>
-                <button
+                  <span className="block truncate text-xs font-semibold">{layer.name?.trim() || "Layer"}</span>
+                  <span className="block truncate font-mono text-xs text-muted-foreground">{sourceName?.trim() || layer.source.id}</span>
+                </Button>
+                <Button variant="ghost"
                   type="button"
                   aria-label={layer.visible === false ? `Show ${layer.name ?? "layer"}` : `Hide ${layer.name ?? "layer"}`}
-                  className="rounded p-1.5 text-textMuted hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="p-1.5"
                   disabled={disabled}
                   onClick={() => apply(editor.setVisible(layer.id, layer.visible === false))}
                 >
                   {layer.visible === false ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   type="button"
                   aria-label={layer.locked ? `Unlock ${layer.name ?? "layer"}` : `Lock ${layer.name ?? "layer"}`}
-                  className="rounded p-1.5 text-textMuted hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="p-1.5"
                   disabled={disabled}
                   onClick={() => apply(editor.setLocked(layer.id, !layer.locked))}
                 >
                   {layer.locked ? <Lock size={13} aria-hidden="true" /> : <Unlock size={13} aria-hidden="true" />}
-                </button>
+                </Button>
               </div>
             </li>
           );
@@ -256,15 +258,15 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
       {selectedLayer ? (
         <div className="space-y-3 p-3">
           {selectedLayer.cellIndex !== undefined ? (
-            <p className="rounded-md border border-accent/20 bg-accent/10 px-2.5 py-2 text-[10px] text-textMuted">
+            <p className="rounded-md border border-signal/20 bg-signal/10 px-2.5 py-2 text-xs text-muted-foreground">
               Cell {selectedLayer.cellIndex + 1}. A position or scale change detaches this layer from the cell.
             </p>
           ) : null}
-          <label className="block space-y-1 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+          <label className="block space-y-1 text-ui font-medium text-muted-foreground">
             Name
-            <input
+            <Input
               aria-label="Layer name"
-              className="mt-1 min-h-8 w-full rounded-md border border-white/10 bg-input px-2 text-xs font-normal tracking-normal text-textMain outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-45"
+              className="min-w-0 w-full"
               disabled={locked}
               maxLength={128}
               value={nameDraft}
@@ -305,24 +307,24 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
           />
 
           <div className="grid grid-cols-4 gap-1.5">
-            <button type="button" aria-label="Move layer up" title="Move up" disabled={locked || selectedIndex >= composition.layerIds.length - 1} className="flex min-h-8 items-center justify-center rounded-md border border-white/10 bg-surface hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "forward"))}><ArrowUp size={14} aria-hidden="true" /></button>
-            <button type="button" aria-label="Move layer down" title="Move down" disabled={locked || selectedIndex <= 0} className="flex min-h-8 items-center justify-center rounded-md border border-white/10 bg-surface hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "backward"))}><ArrowDown size={14} aria-hidden="true" /></button>
-            <button type="button" aria-label="Duplicate layer" title="Duplicate" disabled={locked} className="flex min-h-8 items-center justify-center rounded-md border border-white/10 bg-surface hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35" onClick={() => apply(editor.duplicate(selectedLayer.id), "Layer duplicated.")}><Copy size={14} aria-hidden="true" /></button>
-            <button type="button" aria-label="Delete layer" title="Delete" disabled={locked} className="flex min-h-8 items-center justify-center rounded-md border border-red-400/20 bg-red-400/5 text-red-200 hover:bg-red-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 disabled:opacity-35" onClick={() => apply(editor.remove(selectedLayer.id), "Layer removed.")}><Trash2 size={14} aria-hidden="true" /></button>
+            <Button variant="secondary" type="button" aria-label="Move layer up" title="Move up" disabled={locked || selectedIndex >= composition.layerIds.length - 1} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "forward"))}><ArrowUp size={14} aria-hidden="true" /></Button>
+            <Button variant="secondary" type="button" aria-label="Move layer down" title="Move down" disabled={locked || selectedIndex <= 0} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "backward"))}><ArrowDown size={14} aria-hidden="true" /></Button>
+            <Button variant="secondary" type="button" aria-label="Duplicate layer" title="Duplicate" disabled={locked} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.duplicate(selectedLayer.id), "Layer duplicated.")}><Copy size={14} aria-hidden="true" /></Button>
+            <Button variant="ghost" type="button" aria-label="Delete layer" title="Delete" disabled={locked} className="flex min-h-8 items-center justify-center text-destructive-text disabled:opacity-35" onClick={() => apply(editor.remove(selectedLayer.id), "Layer removed.")}><Trash2 size={14} aria-hidden="true" /></Button>
           </div>
 
           <div className="grid grid-cols-3 gap-1.5">
-            <button type="button" aria-pressed={selectedLayer.transform.flipX} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 rounded-md border border-white/10 bg-surface text-[10px] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35" onClick={() => setTransform({ flipX: !selectedLayer.transform.flipX })}><FlipHorizontal2 size={13} aria-hidden="true" />Flip X</button>
-            <button type="button" aria-pressed={selectedLayer.transform.flipY} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 rounded-md border border-white/10 bg-surface text-[10px] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35" onClick={() => setTransform({ flipY: !selectedLayer.transform.flipY })}><FlipVertical2 size={13} aria-hidden="true" />Flip Y</button>
-            <button type="button" aria-label="Reset layer transform" disabled={locked} className="flex min-h-8 items-center justify-center gap-1 rounded-md border border-white/10 bg-surface text-[10px] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35" onClick={() => apply(editor.resetTransform(selectedLayer.id), "Transform reset.")}><RotateCcw size={13} aria-hidden="true" />Reset</button>
+            <Button variant="secondary" type="button" aria-pressed={selectedLayer.transform.flipX} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => setTransform({ flipX: !selectedLayer.transform.flipX })}><FlipHorizontal2 size={13} aria-hidden="true" />Flip X</Button>
+            <Button variant="secondary" type="button" aria-pressed={selectedLayer.transform.flipY} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => setTransform({ flipY: !selectedLayer.transform.flipY })}><FlipVertical2 size={13} aria-hidden="true" />Flip Y</Button>
+            <Button variant="secondary" type="button" aria-label="Reset layer transform" disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => apply(editor.resetTransform(selectedLayer.id), "Transform reset.")}><RotateCcw size={13} aria-hidden="true" />Reset</Button>
           </div>
         </div>
       ) : (
-        <p className="p-3 text-xs text-textMuted">Select a layer to edit it.</p>
+        <p className="p-3 text-xs text-muted-foreground">Select a layer to edit it.</p>
       )}
 
       {feedback ? (
-        <div ref={feedbackRef} tabIndex={-1} role={feedback.includes("could not") ? "alert" : "status"} className="m-3 mt-auto rounded-md border border-white/10 bg-surface px-2.5 py-2 text-[11px] text-textMain">
+        <div ref={feedbackRef} tabIndex={-1} role={feedback.includes("could not") ? "alert" : "status"} className="m-3 mt-auto rounded-md border border-foreground/10 bg-secondary px-2.5 py-2 text-xs text-foreground">
           {feedback}
         </div>
       ) : null}

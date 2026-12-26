@@ -1,3 +1,4 @@
+import { ChoiceField } from "@/components/common/ChoiceField";
 import React from "react";
 import { Maximize2 } from "lucide-react";
 import { ImageMeta, BuilderCanvasSize } from "../../types";
@@ -27,33 +28,33 @@ const CanvasToolbar: React.FC<CanvasToolbarProps> = ({
   if (!showRatioSelector) return null;
 
   return (
-    <div className="h-10 bg-panel border-b border-white/10 flex items-center justify-end px-3 select-none z-40 shrink-0">
-      <div className="flex items-center gap-2 px-2 py-1 bg-black/40 rounded border border-white/5 h-7">
-        <div className="text-accent">
+    <div className="h-10 bg-surface-panel border-b border-foreground/10 flex items-center justify-end px-3 select-none z-40 shrink-0">
+      <div className="flex items-center gap-2 px-2 py-1 bg-background/40 rounded border border-foreground/5 h-7">
+        <div className="text-signal-text">
           <Maximize2 size={12} />
         </div>
-        <select
+        <ChoiceField
           value={currentAspectRatio || ""}
-          onChange={(e) => onSetAspectRatio?.(e.target.value)}
-          className="bg-transparent border-none text-[10px] font-mono font-bold text-textMain outline-none cursor-pointer hover:text-accent transition-colors"
+          onValueChange={(nextValue) => onSetAspectRatio?.(nextValue)}
+
         >
-          <option value="" disabled className="bg-panel">
+          <option value="" disabled className="bg-surface-panel">
             Ratio
           </option>
           {ASPECT_RATIOS.map((group) => (
             <optgroup
               key={group.label}
               label={group.label}
-              className="bg-panel text-textMuted text-[10px]"
+              className="bg-surface-panel text-muted-foreground text-xs"
             >
               {group.items.map((ratio) => (
-                <option key={ratio} value={ratio} className="bg-panel text-textMain">
+                <option key={ratio} value={ratio} className="bg-surface-panel text-foreground">
                   {ratio}
                 </option>
               ))}
             </optgroup>
           ))}
-        </select>
+        </ChoiceField>
       </div>
     </div>
   );

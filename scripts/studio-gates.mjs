@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const GATE_SCHEMA_VERSION = 1;
-export const REQUIRED_BUN_VERSION = "1.4.5";
+export const REQUIRED_BUN_VERSION = "1.5.0";
 
 function executableName(value) {
   return typeof value === "string" ? value.split(/[\\/]/u).pop() ?? "" : "";

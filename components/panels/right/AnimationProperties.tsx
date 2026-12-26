@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import {
   Film,
@@ -97,20 +98,20 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
           <div className="space-y-6">
             {/* Transform Origin Quick Selector */}
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-textMuted uppercase tracking-wider block">
+              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 Transform Origin
               </label>
-              <div className="grid grid-cols-3 gap-1 bg-black/20 p-1 rounded-lg border border-white/5">
+              <div className="grid grid-cols-3 gap-1 bg-background/20 p-1 rounded-lg border border-foreground/5">
                 {ORIGINS.map((o) => (
-                  <button
+                  <Button variant="default"
                     key={o.label}
                     onClick={() =>
                       props.onUpdateKeyframe?.(props.keyframeIndex!, { pivotX: o.x, pivotY: o.y })
                     }
-                    className={`py-1 text-[9px] font-bold rounded transition-all ${activeKf.pivotX === o.x && activeKf.pivotY === o.y ? "bg-accent text-white shadow-sm" : "text-textMuted hover:bg-white/5 hover:text-textMain"}`}
+                    className={`py-1 text-xs font-bold rounded transition-all ${activeKf.pivotX === o.x && activeKf.pivotY === o.y ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}
                   >
                     {o.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -124,7 +125,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                 min={-2}
                 max={2}
                 step={0.01}
-                labelClassName="w-12 text-[9px]"
+                labelClassName="w-12 text-xs"
               />
               <NumberControl
                 label="Pivot Y"
@@ -133,12 +134,12 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                 min={-2}
                 max={2}
                 step={0.01}
-                labelClassName="w-12 text-[9px]"
+                labelClassName="w-12 text-xs"
               />
             </div>
 
             {/* Rotation & Alpha */}
-            <div className="pt-4 border-t border-white/5 space-y-4">
+            <div className="pt-4 border-t border-foreground/5 space-y-4">
               <NumberControl
                 icon={RotateCw}
                 label="Rotate"
@@ -149,7 +150,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                 step={1}
                 slider
                 unit="°"
-                labelClassName="w-12 text-[9px]"
+                labelClassName="w-12 text-xs"
               />
               <NumberControl
                 icon={Ghost}
@@ -160,13 +161,13 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                 max={1}
                 step={0.05}
                 slider
-                labelClassName="w-12 text-[9px]"
+                labelClassName="w-12 text-xs"
               />
             </div>
 
             {/* Scale */}
-            <div className="pt-4 border-t border-white/5 space-y-4">
-              <label className="text-[10px] font-bold text-textMuted uppercase tracking-wider flex items-center gap-2">
+            <div className="pt-4 border-t border-foreground/5 space-y-4">
+              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <Maximize size={12} /> Scaling
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -177,7 +178,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                   min={-10}
                   max={10}
                   step={0.1}
-                  labelClassName="w-12 text-[9px]"
+                  labelClassName="w-12 text-xs"
                 />
                 <NumberControl
                   label="Scale Y"
@@ -186,28 +187,28 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                   min={-10}
                   max={10}
                   step={0.1}
-                  labelClassName="w-12 text-[9px]"
+                  labelClassName="w-12 text-xs"
                 />
               </div>
             </div>
 
-            <div className="pt-4 mt-4 border-t border-white/5 grid grid-cols-2 gap-3">
-              <button
+            <div className="pt-4 mt-4 border-t border-foreground/5 grid grid-cols-2 gap-3">
+              <Button variant="secondary"
                 onClick={() => props.onDuplicateKeyframe?.(props.keyframeIndex!)}
-                className="py-2.5 text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg flex items-center justify-center gap-2 btn-3d text-textMain font-semibold"
+                className="py-2.5 text-xs flex items-center justify-center gap-2 btn-3d"
               >
                 <Copy size={14} /> Clone
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={() => props.onDeleteKeyframe?.(props.keyframeIndex!)}
-                className="py-2.5 text-xs bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 rounded-lg flex items-center justify-center gap-2 btn-3d font-semibold"
+                className="py-2.5 text-xs text-destructive-text flex items-center justify-center gap-2 btn-3d"
               >
                 <Trash2 size={14} /> Delete
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
-          <div className="text-sm text-textMuted italic text-center py-10 opacity-40">
+          <div className="text-sm text-muted-foreground italic text-center py-10 opacity-40">
             Select a keyframe in timeline
           </div>
         )}

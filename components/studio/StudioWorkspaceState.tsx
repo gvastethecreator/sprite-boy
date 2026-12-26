@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import type { ComponentType } from "react";
 import {
   AlertTriangle,
@@ -54,7 +55,7 @@ function ResolutionButton({
   const commandState = registry.getState(action.commandId, commandContext);
   const disabled = !commandState.enabled;
   return (
-    <button
+    <Button variant={primary ? "default" : "secondary"} size="sm"
       type="button"
       data-command-id={action.commandId}
       disabled={disabled}
@@ -64,15 +65,15 @@ function ResolutionButton({
       }}
       className={[
         "inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-semibold",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed disabled:opacity-40",
         primary
-          ? "bg-accent text-white shadow-glow hover:bg-accentHover"
-          : "border border-white/10 bg-surface text-textMain hover:bg-white/10",
+          ? "bg-signal text-signal-foreground shadow-sm hover:bg-signal"
+          : "border border-foreground/10 bg-secondary text-foreground hover:bg-foreground/10",
       ].join(" ")}
     >
       {action.label}
       {primary ? <ArrowRight size={14} aria-hidden="true" /> : null}
-    </button>
+    </Button>
   );
 }
 
@@ -96,23 +97,23 @@ export function StudioWorkspaceStateView({
       aria-busy={isLoading || undefined}
       role={isError ? "alert" : isLoading ? "status" : undefined}
       aria-live={isError ? "assertive" : isLoading ? "polite" : undefined}
-      className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-workspace p-4 sm:p-6"
+      className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-background p-4 sm:p-6"
     >
       <div className="studio-empty-card">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-surface text-textMain">
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-foreground/10 bg-secondary text-foreground">
           {isLoading ? (
-            <LoaderCircle className="motion-safe:animate-spin text-textMuted" size={22} aria-hidden="true" />
+            <LoaderCircle className="motion-safe:animate-spin text-muted-foreground" size={22} aria-hidden="true" />
           ) : isError ? (
-            <AlertTriangle className="text-amber-400" size={22} aria-hidden="true" />
+            <AlertTriangle className="text-warning-text" size={22} aria-hidden="true" />
           ) : (
             <WorkspaceIcon size={22} strokeWidth={1.6} aria-hidden="true" />
           )}
         </div>
 
-        <h1 id={titleId} className="text-lg font-semibold tracking-tight text-textMain sm:text-xl">
+        <h1 id={titleId} className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
           {state.title}
         </h1>
-        <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-textMuted">
+        <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
           {state.description}
         </p>
 
@@ -148,13 +149,13 @@ export function StudioWorkspaceStateView({
               />
             ) : null}
             {onDismissError ? (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onDismissError}
-                className="min-h-10 rounded-md border border-white/10 bg-surface px-4 py-2 text-xs font-semibold text-textMain hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="min-h-10 px-4 py-2 text-xs"
               >
                 Dismiss
-              </button>
+              </Button>
             ) : null}
           </div>
         ) : null}

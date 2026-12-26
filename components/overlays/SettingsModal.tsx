@@ -1,3 +1,5 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { Checkbox } from "@/the-kit/components/ui/checkbox";
 import React from "react";
 import {
   X,
@@ -22,6 +24,7 @@ interface SettingsModalProps {
 }
 
 const COLORS = [
+  { name: "Graphite", value: "graphite" },
   { name: "Amber", value: "255 190 57" },
   { name: "Indigo", value: "99 102 241" },
   { name: "Blue", value: "15 100 210" },
@@ -32,12 +35,12 @@ const COLORS = [
 ];
 
 const LABEL_COLORS = [
-  { name: "Blue", value: "#3b82f6", class: "bg-blue-500" },
-  { name: "Red", value: "#ef4444", class: "bg-red-500" },
-  { name: "Green", value: "#22c55e", class: "bg-green-500" },
-  { name: "Orange", value: "#f97316", class: "bg-orange-500" },
-  { name: "Purple", value: "#a855f7", class: "bg-purple-500" },
-  { name: "Black", value: "#18181b", class: "bg-zinc-900" },
+  { name: "Blue", value: "#3b82f6" },
+  { name: "Red", value: "#ef4444" },
+  { name: "Green", value: "#22c55e" },
+  { name: "Orange", value: "#f97316" },
+  { name: "Purple", value: "#a855f7" },
+  { name: "Black", value: "#18181b" },
 ];
 
 const POSITIONS: { value: FrameLabelPosition; label: string }[] = [
@@ -84,22 +87,22 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       labelledBy="studio-settings-title"
-      backdropClassName="items-center bg-black/80 pt-4"
-      panelClassName="max-w-lg border-border shadow-modal"
+      backdropClassName="items-center bg-background/80 pt-4"
+      panelClassName="max-w-lg border-border shadow-sm"
     >
-        <div className="flex items-center justify-between border-b border-border bg-panelHeader px-4 py-3 sm:px-6 sm:py-4">
-          <h2 id="studio-settings-title" className="text-base font-bold text-textMain">Settings</h2>
-          <button
+        <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-4 py-3 sm:px-6 sm:py-4">
+          <h2 id="studio-settings-title" className="text-base font-bold text-foreground">Settings</h2>
+          <Button variant="ghost"
             type="button"
             aria-label="Close settings"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-textMuted transition-colors hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-8 w-8 items-center justify-center"
           >
             <X size={18} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
-        <div className="custom-scrollbar space-y-6 overflow-y-auto bg-app p-4 sm:space-y-8 sm:p-6">
+        <div className="custom-scrollbar space-y-6 overflow-y-auto bg-background p-4 sm:space-y-8 sm:p-6">
           <section>
             <h3 className="studio-section-label mb-3 flex items-center gap-2">
               <Palette size={12} aria-hidden="true" /> Appearance
@@ -125,7 +128,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 options={COLORS.map((color) => ({
                   label: color.name,
                   value: color.value,
-                  indicatorColor: `rgb(${color.value})`,
+                  indicatorColor: color.value === "graphite" ? "var(--foreground)" : `rgb(${color.value})`,
                 }))}
                 onValueChange={(accentColor) => onUpdatePreferences({ ...preferences, accentColor })}
               />
@@ -136,15 +139,15 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             <h3 className="studio-section-label mb-4 flex items-center gap-2">
               <Tag size={14} aria-hidden="true" /> Frame Labels
             </h3>
-            <div className="space-y-4 rounded-lg border border-border/50 bg-surface/30 p-4">
+            <div className="space-y-4 rounded-lg border border-border/50 bg-secondary/30 p-4">
               <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
+                <Checkbox
+
                   checked={preferences.frameLabel.visible}
-                  onChange={(e) => updateLabel("visible", e.target.checked)}
-                  className="w-4 h-4 rounded border-border bg-input text-accent"
+                  onCheckedChange={(checked) => updateLabel("visible", checked)}
+
                 />
-                <span className="text-sm font-medium text-textMain">Show Frame Indices</span>
+                <span className="text-sm font-medium text-foreground">Show Frame Indices</span>
               </label>
 
               <fieldset
@@ -154,7 +157,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               >
                 <legend className="sr-only">Frame label options</legend>
                 {!preferences.frameLabel.visible ? (
-                  <p id="frame-label-controls-state" className="text-[11px] text-textMuted">
+                  <p id="frame-label-controls-state" className="text-xs text-muted-foreground">
                     Turn on frame indices to edit these options.
                   </p>
                 ) : null}
@@ -181,7 +184,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
 
                 <div>
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+                  <div className="mb-2 text-ui font-medium text-muted-foreground">
                     Background color
                   </div>
                   <div role="group" aria-label="Frame label color presets" className="flex flex-wrap gap-2">
@@ -192,7 +195,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         aria-label={`${c.name} frame label color`}
                         aria-pressed={preferences.frameLabel.color === c.value}
                         onClick={() => updateLabel("color", c.value)}
-                        className={`h-8 w-8 rounded-md border border-white/10 ${c.class} transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${preferences.frameLabel.color === c.value ? "ring-2 ring-white ring-offset-1 ring-offset-black" : ""}`}
+                        style={{ backgroundColor: c.value }}
+                        className={`h-8 w-8 rounded-md border border-foreground/10 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${preferences.frameLabel.color === c.value ? "ring-2 ring-foreground ring-offset-1 ring-offset-background" : ""}`}
                       />
                     ))}
                     <ColorControl
@@ -229,22 +233,22 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               {SYSTEM_PREFERENCES.map((item) => (
                 <label
                   key={item.key}
-                  className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-surface/30 hover:bg-surface/50 cursor-pointer transition-colors"
+                  className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-secondary/30 hover:bg-secondary/50 cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <item.icon size={16} className="text-textMuted" aria-hidden="true" />
+                    <item.icon size={16} className="text-muted-foreground" aria-hidden="true" />
                     <div>
-                      <span className="text-sm text-textMain block font-medium">{item.label}</span>
-                      <span className="text-xs text-textMuted block">{item.sub}</span>
+                      <span className="text-sm text-foreground block font-medium">{item.label}</span>
+                      <span className="text-xs text-muted-foreground block">{item.sub}</span>
                     </div>
                   </div>
-                  <input
-                    type="checkbox"
+                  <Checkbox
+
                     checked={preferences[item.key]}
-                    onChange={(e) =>
-                      onUpdatePreferences({ ...preferences, [item.key]: e.target.checked })
+                    onCheckedChange={(checked) =>
+                      onUpdatePreferences({ ...preferences, [item.key]: checked })
                     }
-                    className="w-4 h-4 rounded border-border bg-input text-accent"
+
                   />
                 </label>
               ))}
@@ -268,14 +272,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <ControlBridgeSettings />
         </div>
-        <div className="flex justify-end border-t border-border bg-panel p-4">
-          <button
+        <div className="flex justify-end border-t border-border bg-surface-panel p-4">
+          <Button variant="default"
             type="button"
             onClick={onClose}
-            className="w-full rounded-md bg-textMain px-6 py-2 font-semibold text-app shadow-depth-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel sm:w-auto"
+            className="w-full px-6 py-2 sm:w-auto"
           >
             Done
-          </button>
+          </Button>
         </div>
     </StudioDialog>
   );

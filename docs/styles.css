@@ -7,7 +7,7 @@ html {
     sans-serif;
 }
 main {
-  width: min(90%, 720px);
+  width: min(90%, 840px);
   margin: 3rem auto 6rem;
 }
 header {
@@ -32,7 +32,7 @@ h2 {
   margin: 2rem 0 0;
 }
 a {
-  color: #ffbe39;
+  color: #ededed;
   text-underline-offset: 0.25em;
 }
 p,
@@ -57,8 +57,16 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: #222;
-  border-left: 3px solid #ffbe39;
+  border-left: 3px solid #ededed;
 }
 li {
   padding: 0.4rem;
+}
+
+.studio { image-rendering: auto; background: #111; border-radius: 12px; }
+@media (prefers-color-scheme: light) {
+  html { background: #f7f7f7; color-scheme: light; color: #181818; }
+  p, li, figcaption { color: #444; }
+  a, b { color: #222; }
+  pre { background: #eee; border-color: #777; }
 }

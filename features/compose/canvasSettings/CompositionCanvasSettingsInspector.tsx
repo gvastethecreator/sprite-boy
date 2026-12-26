@@ -1,3 +1,6 @@
+import { ChoiceField } from "@/components/common/ChoiceField";
+import { Input } from "@/the-kit/components/ui/input";
+import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, Maximize2, RefreshCw, SwatchBook } from "lucide-react";
 import { ColorControl } from "../../../components/toolcraft";
@@ -27,7 +30,7 @@ export interface CompositionCanvasSettingsInspectorProps {
 
 type Feedback = { readonly kind: "success" | "error"; readonly message: string } | null;
 
-const fieldClass = "w-full rounded-lg border border-white/10 bg-input px-2.5 py-2 text-xs text-textMain outline-none transition-colors focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50";
+const fieldClass = "w-full rounded-lg border border-foreground/10 bg-well px-2.5 py-2 text-xs text-foreground outline-none transition-colors focus:border-signal focus-visible:ring-2 focus-visible:ring-signal/40 disabled:opacity-50";
 
 function sameDraft(left: CompositionCanvasDraft, right: CompositionCanvasDraft): boolean {
   return left.width === right.width && left.height === right.height &&
@@ -198,7 +201,7 @@ export function CompositionCanvasSettingsInspector({
 
   if (!selected.composition) {
     return (
-      <section aria-label="Canvas settings" className={`p-4 text-xs text-textMuted ${className}`}>
+      <section aria-label="Canvas settings" className={`p-4 text-xs text-muted-foreground ${className}`}>
         Select a composition to edit its canvas.
       </section>
     );
@@ -216,7 +219,7 @@ export function CompositionCanvasSettingsInspector({
     <form
       ref={formRef}
       aria-label="Canvas settings"
-      className={`custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto p-3 text-textMain ${className}`}
+      className={`custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto p-3 text-foreground ${className}`}
       onSubmit={submit}
       onReset={(event) => {
         event.preventDefault();
@@ -224,18 +227,18 @@ export function CompositionCanvasSettingsInspector({
       }}
     >
       <div className="flex h-8 items-center gap-2">
-        <Maximize2 size={14} className="text-textMuted" aria-hidden="true" />
-        <h3 className="text-[11px] font-semibold tracking-wide">Canvas</h3>
+        <Maximize2 size={14} className="text-muted-foreground" aria-hidden="true" />
+        <h3 className="text-xs font-semibold tracking-wide">Canvas</h3>
       </div>
 
-      <div className="flex min-h-28 items-center justify-center rounded-xl border border-white/10 bg-black/20 p-3" aria-label="Canvas preview">
+      <div className="flex min-h-28 items-center justify-center rounded-xl border border-foreground/10 bg-background/20 p-3" aria-label="Canvas preview">
         <div
           data-canvas-preview
-          className={`relative w-full overflow-hidden rounded-md border border-white/20 shadow-lg ${validation.value?.background === null ? "bg-checkered" : ""}`}
+          className={`relative w-full overflow-hidden rounded-md border border-foreground/20 shadow-lg ${validation.value?.background === null ? "bg-checkered" : ""}`}
           style={previewStyle}
         >
           <div className="absolute inset-0 flex items-end justify-end p-2">
-            <span className="rounded bg-black/65 px-1.5 py-1 font-mono text-[9px] text-white">
+            <span className="rounded bg-background/65 px-1.5 py-1 font-mono text-xs text-foreground">
               {validation.value ? `${validation.value.width} × ${validation.value.height}` : "Invalid size"}
             </span>
           </div>
@@ -243,16 +246,16 @@ export function CompositionCanvasSettingsInspector({
       </div>
 
       <div className="space-y-2">
-        <label htmlFor={`composition-ratio-${compositionId}`} className="text-[10px] font-bold uppercase tracking-wider text-textMuted">
+        <label htmlFor={`composition-ratio-${compositionId}`} className="text-ui font-medium text-muted-foreground">
           Aspect ratio
         </label>
-        <select
+        <ChoiceField
           id={`composition-ratio-${compositionId}`}
           value={ratio}
-          className={fieldClass}
-          onChange={(event) => {
-            if (event.target.value === "custom") return;
-            setDraft((current) => applyCompositionAspectRatio(current, event.target.value as CompositionAspectRatioId));
+
+          onValueChange={(nextValue) => {
+            if (nextValue === "custom") return;
+            setDraft((current) => applyCompositionAspectRatio(current, nextValue as CompositionAspectRatioId));
             setFeedback(null);
           }}
         >
@@ -260,14 +263,14 @@ export function CompositionCanvasSettingsInspector({
             <option key={item.id} value={item.id}>{item.id} · {item.label}</option>
           ))}
           <option value="custom">Custom</option>
-        </select>
+        </ChoiceField>
       </div>
 
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="sr-only">Canvas dimensions</legend>
-        <label className="space-y-1.5 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+        <label className="space-y-1.5 text-ui font-medium text-muted-foreground">
           Width
-          <input
+          <Input
             name="canvasWidth"
             inputMode="numeric"
             autoComplete="off"
@@ -280,11 +283,11 @@ export function CompositionCanvasSettingsInspector({
               setFeedback(null);
             }}
           />
-          {validation.errors.width ? <span id={`composition-width-error-${compositionId}`} className="block normal-case text-red-300">{validation.errors.width}</span> : null}
+          {validation.errors.width ? <span id={`composition-width-error-${compositionId}`} className="block normal-case text-destructive-text">{validation.errors.width}</span> : null}
         </label>
-        <label className="space-y-1.5 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+        <label className="space-y-1.5 text-ui font-medium text-muted-foreground">
           Height
-          <input
+          <Input
             name="canvasHeight"
             inputMode="numeric"
             autoComplete="off"
@@ -297,18 +300,18 @@ export function CompositionCanvasSettingsInspector({
               setFeedback(null);
             }}
           />
-          {validation.errors.height ? <span id={`composition-height-error-${compositionId}`} className="block normal-case text-red-300">{validation.errors.height}</span> : null}
+          {validation.errors.height ? <span id={`composition-height-error-${compositionId}`} className="block normal-case text-destructive-text">{validation.errors.height}</span> : null}
         </label>
       </fieldset>
-      {validation.errors.canvas ? <p role="alert" className="text-[10px] text-red-300">{validation.errors.canvas}</p> : null}
+      {validation.errors.canvas ? <p role="alert" className="text-xs text-destructive-text">{validation.errors.canvas}</p> : null}
 
-      <fieldset className="space-y-2 border-t border-white/10 pt-4">
-        <legend className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+      <fieldset className="space-y-2 border-t border-foreground/10 pt-4">
+        <legend className="mb-2 flex items-center gap-2 text-ui font-medium text-muted-foreground">
           <SwatchBook size={13} aria-hidden="true" /> Background
         </legend>
         <div className="grid grid-cols-2 gap-2">
           {(["transparent", "color"] as const).map((mode) => (
-            <label key={mode} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-[10px] font-bold capitalize ${draft.backgroundMode === mode ? "border-accent bg-accent/15 text-textMain" : "border-white/10 text-textMuted"}`}>
+            <label key={mode} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-bold capitalize ${draft.backgroundMode === mode ? "border-signal bg-signal/15 text-foreground" : "border-foreground/10 text-muted-foreground"}`}>
               <input
                 type="radio"
                 name="canvasBackground"
@@ -324,7 +327,7 @@ export function CompositionCanvasSettingsInspector({
           ))}
         </div>
         {draft.backgroundMode === "color" ? (
-          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-input p-2 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+          <div className="flex items-center gap-2 rounded-lg border border-foreground/10 bg-well p-2 text-ui font-medium text-muted-foreground">
             <span>Color</span>
             <ColorControl
               className="min-w-0 flex-1"
@@ -341,7 +344,7 @@ export function CompositionCanvasSettingsInspector({
       </fieldset>
 
       {externalChange ? (
-        <div role="alert" className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-2.5 text-[10px] text-amber-100">
+        <div role="alert" className="rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning-text">
           Canvas settings changed elsewhere. Reload before applying this draft.
         </div>
       ) : null}
@@ -351,27 +354,27 @@ export function CompositionCanvasSettingsInspector({
           tabIndex={-1}
           role={feedback.kind === "error" ? "alert" : "status"}
           aria-label={feedback.message}
-          className={`rounded-lg border p-2.5 text-[10px] ${feedback.kind === "error" ? "border-red-400/30 bg-red-400/10 text-red-200" : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"}`}
+          className={`rounded-lg border p-2.5 text-xs ${feedback.kind === "error" ? "border-destructive/30 bg-destructive/10 text-destructive-text" : "border-success/30 bg-success/10 text-success-text"}`}
         >
           {feedback.message}
         </div>
       ) : null}
 
-      <div className="sticky bottom-0 -mx-1 mt-auto grid grid-cols-2 gap-2 bg-panel/95 p-1 pt-3 backdrop-blur">
-        <button
+      <div className="sticky bottom-0 -mx-1 mt-auto grid grid-cols-2 gap-2 bg-surface-panel/95 p-1 pt-3 backdrop-blur">
+        <Button variant="secondary"
           type="reset"
           disabled={!dirty && !externalChange}
-          className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-white/10 bg-surface px-3 text-[10px] font-bold text-textMuted transition-colors hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-9 items-center justify-center gap-2 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RefreshCw size={13} aria-hidden="true" /> Reset
-        </button>
-        <button
+        </Button>
+        <Button variant="default"
           type="submit"
           disabled={!dirty || !validation.valid || externalChange}
-          className="btn-primary inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3 text-[10px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+          className=" inline-flex min-h-9 items-center justify-center gap-2 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Check size={13} aria-hidden="true" /> Apply
-        </button>
+        </Button>
       </div>
     </form>
   );

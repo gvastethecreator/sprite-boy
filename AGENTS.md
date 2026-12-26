@@ -16,6 +16,8 @@ Import operations from `core/engine/index.ts`. The engine has no React, componen
 
 `components/layout/AppLayout.tsx` owns navigation and sessions. `Desk.tsx` and `desk.css` render the sheet and frame strip. Keep deep links in `core/studio/laneRegistry.ts`. Put UI operations in the feature panels and share algorithms through the engine.
 
+Use the components and semantic tokens in `the-kit/` for the interface. The registry files use Lucide, the bundled Graphite palette and the CSS animation engine. Keep the license and notices with them. Sprite Boy owns the canvas, frame strip, gestures and project state.
+
 ## Check a change
 
 Run `bun run check` and the affected tests with `bun run test tests/path/to/file.test.ts`. The complete CI command is `bun scripts/studio-gates.mjs --gate all`. It needs Chrome and runs the suite with coverage, checks timing separately and exercises the production build. Build with `bun run build`.

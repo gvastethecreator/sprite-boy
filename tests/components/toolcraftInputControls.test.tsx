@@ -70,7 +70,7 @@ describe("SegmentedControl", () => {
 });
 
 describe("SelectControl", () => {
-  it("supports visible and aria-only labels and emits a selection", () => {
+  it("supports visible and aria-only labels and emits a selection", async () => {
     const onValueChange = vi.fn();
     const { rerender } = render(
       <SelectControl
@@ -81,19 +81,21 @@ describe("SelectControl", () => {
       />,
     );
     const select = screen.getByRole("combobox", { name: "Codec" });
-    fireEvent.change(select, { target: { value: "fps" } });
+    fireEvent.click(select);
+    fireEvent.click(await screen.findByRole("option", { name: "Sample FPS" }));
     expect(onValueChange).toHaveBeenCalledWith("fps");
 
     rerender(
       <SelectControl name="Codec compact" options={OPTIONS} value="fps" showLabel={false} />,
     );
-    expect(screen.getByRole("combobox", { name: "Codec compact" })).toHaveValue("fps");
+    expect(screen.getByRole("combobox", { name: "Codec compact" })).toHaveTextContent("Sample FPS");
   });
 
-  it("falls back to the first enabled option and preserves disabled states", () => {
+  it("falls back to the first enabled option and preserves disabled states", async () => {
     render(<SelectControl name="Codec" options={OPTIONS} value="missing" />);
-    expect(screen.getByRole("combobox", { name: "Codec" })).toHaveValue("all");
-    expect(screen.getByRole("option", { name: "Unavailable" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Codec" })).toHaveTextContent("All frames");
+    fireEvent.click(screen.getByRole("combobox", { name: "Codec" }));
+    expect(await screen.findByRole("option", { name: "Unavailable" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("blocks changes when disabled", () => {
@@ -109,7 +111,8 @@ describe("SelectControl", () => {
     );
     const select = screen.getByRole("combobox", { name: "Codec" });
     expect(select).toBeDisabled();
-    fireEvent.change(select, { target: { value: "fps" } });
+    fireEvent.click(select);
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });

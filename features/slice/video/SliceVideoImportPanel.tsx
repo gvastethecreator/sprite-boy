@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { AlertTriangle, Film, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -148,56 +149,56 @@ export function SliceVideoImportPanel({
 
   return (
     <section aria-labelledby="slice-video-import-title" className="flex min-h-0 flex-col">
-      <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
+      <header className="flex items-start justify-between gap-3 border-b border-foreground/10 px-5 py-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Film size={17} className="text-accent" aria-hidden="true" />
-            <h2 id="slice-video-import-title" className="text-sm font-semibold text-textMain">
+            <Film size={17} className="text-signal-text" aria-hidden="true" />
+            <h2 id="slice-video-import-title" className="text-sm font-semibold text-foreground">
               Extract video frames
             </h2>
           </div>
-          <p className="mt-1 truncate text-[11px] text-textMuted">
+          <p className="mt-1 truncate text-xs text-muted-foreground">
             {file.name} · {(file.size / (1024 * 1024)).toFixed(2)} MiB
           </p>
         </div>
-        <button
+        <Button variant="ghost"
           type="button"
           aria-label="Close video import"
           onClick={onClose}
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-textMuted hover:bg-white/5 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex size-8 shrink-0 items-center justify-center"
         >
           <X size={15} aria-hidden="true" />
-        </button>
+        </Button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
         {inspection.status === "loading" ? (
-          <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-3 text-xs text-textMuted">
+          <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-3 text-xs text-muted-foreground">
             <LoaderCircle size={22} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
             Inspecting tracks and timestamps…
           </div>
         ) : inspection.status === "error" ? (
-          <div role="alert" className="rounded-lg border border-amber-300/25 bg-amber-300/10 p-4 text-xs text-amber-100">
+          <div role="alert" className="rounded-lg border border-warning/25 bg-warning/10 p-4 text-xs text-warning-text">
             <div className="flex items-start gap-2">
               <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p>{inspection.message}</p>
             </div>
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onChooseAnother}
-              className="mt-4 inline-flex min-h-9 items-center gap-2 rounded-md border border-amber-200/25 px-3 py-2 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+              className="mt-4 inline-flex min-h-9 items-center gap-2 px-3 py-2"
             >
               <RefreshCw size={13} aria-hidden="true" />
               Choose another file
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="space-y-5">
-            <dl className="grid grid-cols-2 gap-2 rounded-lg border border-white/10 bg-black/20 p-3 text-[11px]">
-              <div><dt className="text-textMuted">Duration</dt><dd className="mt-0.5 font-mono text-textMain">{formatDuration(microsecondsToSeconds(inspection.preflight.durationUs))}</dd></div>
-              <div><dt className="text-textMuted">Size</dt><dd className="mt-0.5 font-mono text-textMain">{inspection.preflight.track.displayWidth}×{inspection.preflight.track.displayHeight}</dd></div>
-              <div><dt className="text-textMuted">Codec</dt><dd className="mt-0.5 truncate font-mono text-textMain">{inspection.preflight.track.codec}</dd></div>
-              <div><dt className="text-textMuted">Timing</dt><dd className="mt-0.5 text-textMain">{inspection.preflight.variableFrameRate ? "Variable rate" : "Constant rate"}</dd></div>
+            <dl className="grid grid-cols-2 gap-2 rounded-lg border border-foreground/10 bg-background/20 p-3 text-xs">
+              <div><dt className="text-muted-foreground">Duration</dt><dd className="mt-0.5 font-mono text-foreground">{formatDuration(microsecondsToSeconds(inspection.preflight.durationUs))}</dd></div>
+              <div><dt className="text-muted-foreground">Size</dt><dd className="mt-0.5 font-mono text-foreground">{inspection.preflight.track.displayWidth}×{inspection.preflight.track.displayHeight}</dd></div>
+              <div><dt className="text-muted-foreground">Codec</dt><dd className="mt-0.5 truncate font-mono text-foreground">{inspection.preflight.track.codec}</dd></div>
+              <div><dt className="text-muted-foreground">Timing</dt><dd className="mt-0.5 text-foreground">{inspection.preflight.variableFrameRate ? "Variable rate" : "Constant rate"}</dd></div>
             </dl>
 
             <RangeSliderControl
@@ -238,7 +239,7 @@ export function SliceVideoImportPanel({
               />
             ) : null}
 
-            <p role="status" aria-live="polite" className="rounded-lg border border-white/10 bg-surface/60 px-3 py-2 text-[11px] text-textMuted">
+            <p role="status" aria-live="polite" className="rounded-lg border border-foreground/10 bg-secondary/60 px-3 py-2 text-xs text-muted-foreground">
               {selectedTimestamps.length === 0
                 ? "This range contains no decodable frames."
                 : selectedTimestamps.length > VIDEO_IMPORT_LIMITS.maxOutputFrames
@@ -247,31 +248,31 @@ export function SliceVideoImportPanel({
                     ? "This selection exceeds the decoded-pixel limit."
                     : `${selectedTimestamps.length} frame${selectedTimestamps.length === 1 ? "" : "s"} will be stored as PNG assets.`}
             </p>
-            {submitError ? <p role="alert" className="text-xs text-rose-300">{submitError}</p> : null}
+            {submitError ? <p role="alert" className="text-xs text-destructive-text">{submitError}</p> : null}
           </div>
         )}
       </div>
 
       {inspection.status === "ready" ? (
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-4">
-          <button
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-foreground/10 px-5 py-4">
+          <Button variant="secondary"
             type="button"
             disabled={submitting}
             onClick={onChooseAnother}
-            className="min-h-9 rounded-md border border-white/10 px-3 py-2 text-xs font-semibold text-textMuted hover:bg-white/5 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-45"
+            className="min-h-9 px-3 py-2 text-xs disabled:opacity-45"
           >
             Choose another
-          </button>
-          <button
+          </Button>
+          <Button variant="default"
             ref={startButtonRef}
             type="button"
             disabled={disabled || submitting || !selectionWithinLimits}
             onClick={start}
-            className="inline-flex min-h-9 items-center gap-2 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex min-h-9 items-center gap-2 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-45"
           >
             {submitting ? <LoaderCircle size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Film size={13} aria-hidden="true" />}
             {submitting ? "Queueing…" : `Import ${selectedTimestamps.length} frame${selectedTimestamps.length === 1 ? "" : "s"}`}
-          </button>
+          </Button>
         </footer>
       ) : null}
     </section>

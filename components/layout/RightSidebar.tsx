@@ -1,3 +1,5 @@
+import { ChoiceField } from "@/components/common/ChoiceField";
+import { Button } from "@/the-kit/components/ui/button";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Monitor,
@@ -126,11 +128,11 @@ const RightSidebar: React.FC = () => {
   const ResizeHandle = () => (
     <div
       onMouseDown={startResizing}
-      className="h-2 bg-panel border-y border-white/5 cursor-row-resize flex items-center justify-center hover:bg-white/5 group transition-colors shrink-0 z-20"
+      className="h-2 bg-surface-panel border-y border-foreground/5 cursor-row-resize flex items-center justify-center hover:bg-foreground/5 group transition-colors shrink-0 z-20"
     >
       <GripHorizontal
         size={12}
-        className="text-textMuted/20 group-hover:text-textMuted transition-colors"
+        className="text-muted-foreground/20 group-hover:text-muted-foreground transition-colors"
       />
     </div>
   );
@@ -155,23 +157,23 @@ const RightSidebar: React.FC = () => {
 
   if (currentMode === AppMode.BUILDER && !hasWorkspace) {
     return (
-      <aside className="h-full flex flex-col items-center justify-center p-8 text-center bg-panel border-l border-white/5">
+      <aside className="h-full flex flex-col items-center justify-center p-8 text-center bg-surface-panel border-l border-foreground/5">
         <div className="w-full animate-slide-in-right">
-          <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mb-6 border border-white/10 mx-auto">
-            <Monitor size={32} className="text-textMuted" />
+          <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-6 border border-foreground/10 mx-auto">
+            <Monitor size={32} className="text-muted-foreground" />
           </div>
-          <h3 className="text-sm font-bold text-textMain mb-2 uppercase tracking-widest">
+          <h3 className="text-sm font-bold text-foreground mb-2 uppercase tracking-widest">
             Init Workspace
           </h3>
           <div className="space-y-4 w-full text-left">
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-textMuted uppercase tracking-widest flex items-center gap-2">
-                <Maximize2 size={12} className="text-accent" /> Aspect Ratio
+              <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                <Maximize2 size={12} className="text-signal-text" /> Aspect Ratio
               </label>
-              <select
+              <ChoiceField
                 value={selectedRatio}
-                onChange={(e) => handleRatioChange(e.target.value)}
-                className="w-full bg-input border border-white/10 rounded-lg text-xs p-2.5 text-textMain outline-none transition-all"
+                onValueChange={(nextValue) => handleRatioChange(nextValue)}
+
               >
                 {ASPECT_RATIOS.map((group) => (
                   <optgroup key={group.label} label={group.label}>
@@ -182,7 +184,7 @@ const RightSidebar: React.FC = () => {
                     ))}
                   </optgroup>
                 ))}
-              </select>
+              </ChoiceField>
             </div>
             <div className="flex items-center gap-2">
               <NumberControl
@@ -200,12 +202,12 @@ const RightSidebar: React.FC = () => {
                 labelClassName="hidden"
               />
             </div>
-            <button
+            <Button variant="default"
               onClick={() => onCreateCanvas?.(parseInt(customW) || 1024, parseInt(customH) || 1024)}
-              className="w-full py-2.5 btn-primary text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 shadow-glow-sm active:scale-95"
+              className="w-full py-2.5  text-xs flex items-center justify-center gap-2 "
             >
               <Plus size={16} /> Create Workspace
-            </button>
+            </Button>
           </div>
         </div>
       </aside>
@@ -215,54 +217,54 @@ const RightSidebar: React.FC = () => {
   // COLLISION MODE
   if (currentMode === AppMode.COLLISION) {
     return (
-      <aside className="h-full flex flex-col bg-panel border-l border-white/5 overflow-hidden">
+      <aside className="h-full flex flex-col bg-surface-panel border-l border-foreground/5 overflow-hidden">
         <SectionHeader title="Hitbox" icon={Target} />
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
           {selectedFrame ? (
             <div className="space-y-6 animate-fade-in">
-              <div className="bg-black/30 p-3 rounded-lg border border-white/5 flex items-center gap-3">
-                <div className="w-8 h-8 rounded bg-red-500/20 flex items-center justify-center text-red-500">
+              <div className="bg-background/30 p-3 rounded-lg border border-foreground/5 flex items-center gap-3">
+                <div className="w-8 h-8 rounded bg-destructive/20 flex items-center justify-center text-destructive-text">
                   <Shield size={16} />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-textMuted uppercase">Active Frame</div>
-                  <div className="text-xs font-mono text-textMain">ID #{selectedFrame.id}</div>
+                  <div className="text-xs font-bold text-muted-foreground uppercase">Active Frame</div>
+                  <div className="text-xs font-mono text-foreground">ID #{selectedFrame.id}</div>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <label className="text-[10px] font-bold text-textMuted uppercase tracking-wider">
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                   Physics Boxes
                 </label>
                 <div className="grid grid-cols-1 gap-2">
-                  <button className="w-full flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5 hover:border-red-500/50 transition-all group">
+                  <Button variant="secondary" className="w-full flex items-center justify-between p-3 group">
                     <div className="flex items-center gap-3">
-                      <Zap size={14} className="text-red-500" />
-                      <span className="text-xs text-textMain">Add Damage Box</span>
+                      <Zap size={14} className="text-destructive-text" />
+                      <span className="text-xs text-foreground">Add Damage Box</span>
                     </div>
                     <Plus
                       size={14}
-                      className="opacity-0 group-hover:opacity-100 text-red-500 transition-opacity"
+                      className="opacity-0 group-hover:opacity-100 text-destructive-text transition-opacity"
                     />
-                  </button>
-                  <button className="w-full flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5 hover:border-blue-500/50 transition-all group">
+                  </Button>
+                  <Button variant="secondary" className="w-full flex items-center justify-between p-3 group">
                     <div className="flex items-center gap-3">
-                      <Shield size={14} className="text-blue-500" />
-                      <span className="text-xs text-textMain">Add Guard Box</span>
+                      <Shield size={14} className="text-signal-text" />
+                      <span className="text-xs text-foreground">Add Guard Box</span>
                     </div>
                     <Plus
                       size={14}
-                      className="opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity"
+                      className="opacity-0 group-hover:opacity-100 text-signal-text transition-opacity"
                     />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center text-textMuted opacity-30 text-center py-20">
+            <div className="h-full flex flex-col items-center justify-center text-muted-foreground opacity-30 text-center py-20">
               <Target size={40} className="mb-4" />
-              <p className="text-[10px] font-bold uppercase tracking-widest">
+              <p className="text-ui font-medium">
                 Select frame to add col
               </p>
             </div>
@@ -271,7 +273,7 @@ const RightSidebar: React.FC = () => {
 
         <ResizeHandle />
 
-        <div style={{ height: bottomPanelHeight }} className="shrink-0 border-t border-white/5">
+        <div style={{ height: bottomPanelHeight }} className="shrink-0 border-t border-foreground/5">
           <FrameList
             frames={frames || []}
             imageMeta={imageMeta || null}
@@ -287,7 +289,7 @@ const RightSidebar: React.FC = () => {
 
   if (activeAnimation && onUpdateAnimation) {
     return (
-      <aside className="h-full flex flex-col bg-panel border-l border-white/5 overflow-hidden">
+      <aside className="h-full flex flex-col bg-surface-panel border-l border-foreground/5 overflow-hidden">
         <div className="flex-1 overflow-y-auto custom-scrollbar">
           <AnimationProperties
             animation={activeAnimation}
@@ -303,7 +305,7 @@ const RightSidebar: React.FC = () => {
 
         <ResizeHandle />
 
-        <div style={{ height: bottomPanelHeight }} className="shrink-0 border-t border-white/5">
+        <div style={{ height: bottomPanelHeight }} className="shrink-0 border-t border-foreground/5">
           <FrameList
             frames={frames || []}
             imageMeta={imageMeta || null}
@@ -344,19 +346,19 @@ const RightSidebar: React.FC = () => {
     };
 
     return (
-      <div className="h-full flex flex-col bg-panel border-l border-white/5 overflow-hidden">
+      <div className="h-full flex flex-col bg-surface-panel border-l border-foreground/5 overflow-hidden">
         <SectionHeader
           title="Slot Inspector"
           icon={LayoutGrid}
           action={
             selectedSlotData && (
-              <button
+              <Button variant="ghost"
                 onClick={resetSlot}
-                className="p-1 hover:bg-white/10 rounded text-textMuted hover:text-white transition-colors"
+                className="p-1"
                 title="Reset Slot"
               >
                 <RotateCcw size={14} />
-              </button>
+              </Button>
             )
           }
         />
@@ -364,8 +366,8 @@ const RightSidebar: React.FC = () => {
         <div className="flex-1 overflow-y-auto custom-scrollbar">
           {selectedSlotData ? (
             <div className="p-4 space-y-6 animate-fade-in">
-              <div className="flex items-center gap-3 bg-black/30 p-2 rounded-lg border border-white/5">
-                <div className="w-10 h-10 bg-checkered rounded overflow-hidden shrink-0 flex items-center justify-center border border-white/10">
+              <div className="flex items-center gap-3 bg-background/30 p-2 rounded-lg border border-foreground/5">
+                <div className="w-10 h-10 bg-checkered rounded overflow-hidden shrink-0 flex items-center justify-center border border-foreground/10">
                   {builderAssets?.find((a) => a.id === selectedSlotData.assetId) && (
                     <img
                       src={builderAssets.find((a) => a.id === selectedSlotData.assetId)!.src}
@@ -375,10 +377,10 @@ const RightSidebar: React.FC = () => {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold text-accent uppercase tracking-widest">
+                  <div className="text-xs font-bold text-signal-text uppercase tracking-widest">
                     Cell #{selectedSlotData.gridIndex}
                   </div>
-                  <div className="text-[9px] text-textMuted truncate">
+                  <div className="text-xs text-muted-foreground truncate">
                     {builderAssets?.find((a) => a.id === selectedSlotData.assetId)?.name ||
                       "Unknown Asset"}
                   </div>
@@ -386,25 +388,25 @@ const RightSidebar: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[9px] font-bold text-textMuted uppercase tracking-widest flex items-center gap-2">
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                   Alignment Point
                 </label>
-                <div className="grid grid-cols-3 gap-1 bg-black/20 p-1 rounded-lg w-fit mx-auto border border-white/5">
+                <div className="grid grid-cols-3 gap-1 bg-background/20 p-1 rounded-lg w-fit mx-auto border border-foreground/5">
                   {ALIGNMENTS.map((align, i) => (
-                    <button
+                    <Button variant="default"
                       key={i}
                       onClick={() => updateSlot({ alignment: align.id })}
-                      className={`w-10 h-10 rounded flex items-center justify-center transition-all ${selectedSlotData.alignment === align.id ? "bg-accent text-white shadow-sm" : "text-textMuted hover:bg-white/5"}`}
+                      className={`w-10 h-10 rounded flex items-center justify-center transition-all ${selectedSlotData.alignment === align.id ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:bg-foreground/5"}`}
                     >
                       <align.icon size={16} className={align.id === "center" ? "" : "opacity-60"} />
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
-              <div className="space-y-3 pt-4 border-t border-white/5">
+              <div className="space-y-3 pt-4 border-t border-foreground/5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[9px] font-bold text-textMuted uppercase tracking-wider flex items-center gap-2">
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                     Transform
                   </label>
                 </div>
@@ -420,23 +422,23 @@ const RightSidebar: React.FC = () => {
                       min={-360}
                       max={360}
                       unit="°"
-                      labelClassName="w-8 text-[9px]"
+                      labelClassName="w-8 text-xs"
                     />
                   </div>
-                  <button
+                  <Button variant="secondary"
                     onClick={() => updateSlot({ rotation: selectedSlotData.rotation - 90 })}
-                    className="p-2 bg-surface hover:bg-white/10 rounded-md border border-white/5 text-textMuted hover:text-white transition-colors active:scale-95"
+                    className="p-2 "
                     title="-90°"
                   >
                     <RotateCcw size={14} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="secondary"
                     onClick={() => updateSlot({ rotation: selectedSlotData.rotation + 90 })}
-                    className="p-2 bg-surface hover:bg-white/10 rounded-md border border-white/5 text-textMuted hover:text-white transition-colors active:scale-95"
+                    className="p-2 "
                     title="+90°"
                   >
                     <RotateCw size={14} />
-                  </button>
+                  </Button>
                 </div>
 
                 <NumberControl
@@ -448,41 +450,41 @@ const RightSidebar: React.FC = () => {
                   max={100}
                   slider
                   unit="%"
-                  labelClassName="w-16 text-[9px]"
+                  labelClassName="w-16 text-xs"
                 />
               </div>
 
-              <div className="space-y-3 pt-4 border-t border-white/5">
-                <label className="text-[9px] font-bold text-textMuted uppercase tracking-wider block">
+              <div className="space-y-3 pt-4 border-t border-foreground/5">
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                   Geometry
                 </label>
 
                 {/* New Flip Controls */}
                 <div className="grid grid-cols-2 gap-2 mb-3">
-                  <button
+                  <Button variant="default"
                     onClick={() => updateSlot({ flipX: !selectedSlotData.flipX })}
-                    className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-[10px] font-bold border transition-all active:scale-95 ${selectedSlotData.flipX ? "bg-accent text-white border-accent" : "bg-surface border-white/10 text-textMuted hover:text-white hover:bg-white/5"}`}
+                    className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold border transition-all  ${selectedSlotData.flipX ? "bg-signal text-signal-foreground border-signal" : "bg-secondary border-foreground/10 text-muted-foreground hover:text-foreground hover:bg-foreground/5"}`}
                   >
                     <FlipHorizontal size={14} /> Flip Hor
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="default"
                     onClick={() => updateSlot({ flipY: !selectedSlotData.flipY })}
-                    className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-[10px] font-bold border transition-all active:scale-95 ${selectedSlotData.flipY ? "bg-accent text-white border-accent" : "bg-surface border-white/10 text-textMuted hover:text-white hover:bg-white/5"}`}
+                    className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold border transition-all  ${selectedSlotData.flipY ? "bg-signal text-signal-foreground border-signal" : "bg-secondary border-foreground/10 text-muted-foreground hover:text-foreground hover:bg-foreground/5"}`}
                   >
                     <FlipVertical size={14} /> Flip Ver
-                  </button>
+                  </Button>
                 </div>
 
-                <select
+                <ChoiceField
                   value={selectedSlotData.fitMode}
-                  onChange={(e) => updateSlot({ fitMode: e.target.value as any })}
-                  className="w-full bg-input border border-white/10 rounded-lg text-[10px] p-2.5 focus:border-accent text-textMain outline-none transition-all"
+                  onValueChange={(nextValue) => updateSlot({ fitMode: nextValue as any })}
+
                 >
                   <option value="fit">Contain (Fit)</option>
                   <option value="fill">Cover (Fill)</option>
                   <option value="original">Original Size</option>
                   <option value="stretch">Stretch to Cell</option>
-                </select>
+                </ChoiceField>
               </div>
             </div>
           ) : selectedFrame ? (
@@ -498,7 +500,7 @@ const RightSidebar: React.FC = () => {
           ) : (
             <div className="p-10 text-center flex flex-col items-center justify-center h-full opacity-30">
               <Box size={32} className="mb-2" />
-              <p className="text-[10px] font-bold uppercase tracking-widest">
+              <p className="text-ui font-medium">
                 Select cell or frame
               </p>
             </div>
@@ -507,24 +509,24 @@ const RightSidebar: React.FC = () => {
 
         <ResizeHandle />
 
-        <div className="flex items-center gap-1 p-1 bg-white/5 border-b border-white/5 shrink-0">
-          <button
+        <div className="flex items-center gap-1 p-1 bg-foreground/5 border-b border-foreground/5 shrink-0">
+          <Button variant="default"
             onClick={() => setActiveTab("layers")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded text-[10px] font-bold uppercase transition-all ${activeTab === "layers" ? "bg-accent text-white" : "text-textMuted hover:bg-white/5"}`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded text-xs font-bold uppercase transition-all ${activeTab === "layers" ? "bg-signal text-signal-foreground" : "text-muted-foreground hover:bg-foreground/5"}`}
           >
             <Layers size={12} /> Composition
-          </button>
-          <button
+          </Button>
+          <Button variant="default"
             onClick={() => setActiveTab("library")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded text-[10px] font-bold uppercase transition-all ${activeTab === "library" ? "bg-accent text-white" : "text-textMuted hover:bg-white/5"}`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded text-xs font-bold uppercase transition-all ${activeTab === "library" ? "bg-signal text-signal-foreground" : "text-muted-foreground hover:bg-foreground/5"}`}
           >
             <Box size={12} /> Library
-          </button>
+          </Button>
         </div>
 
         <div
           style={{ height: bottomPanelHeight }}
-          className="overflow-y-auto custom-scrollbar bg-black/10 shrink-0"
+          className="overflow-y-auto custom-scrollbar bg-background/10 shrink-0"
         >
           {activeTab === "layers" && (
             <FrameList
@@ -554,9 +556,9 @@ const RightSidebar: React.FC = () => {
   }
 
   return (
-    <aside className="h-full flex flex-col items-center justify-center p-8 text-center bg-panel border-l border-white/5 opacity-40">
-      <Box size={48} className="mb-4 text-textMuted stroke-1" />
-      <p className="text-[10px] font-semibold text-textMuted">No selection</p>
+    <aside className="h-full flex flex-col items-center justify-center p-8 text-center bg-surface-panel border-l border-foreground/5 opacity-40">
+      <Box size={48} className="mb-4 text-muted-foreground stroke-1" />
+      <p className="text-xs font-semibold text-muted-foreground">No selection</p>
     </aside>
   );
 };

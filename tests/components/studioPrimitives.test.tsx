@@ -39,7 +39,7 @@ describe("StudioDialog", () => {
     vi.restoreAllMocks();
   });
 
-  it("exposes dialog semantics and focuses the deterministic initial target", () => {
+  it("exposes dialog semantics and focuses the deterministic initial target", async () => {
     render(<DialogHarness />);
     const trigger = screen.getByRole("button", { name: "Open dialog" });
     trigger.focus();
@@ -48,16 +48,17 @@ describe("StudioDialog", () => {
     const dialog = screen.getByRole("dialog", { name: "Rename sprite" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveAttribute("aria-labelledby", "dialog-title");
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus());
   });
 
-  it("wraps Tab and Shift+Tab within the dialog", () => {
+  it("wraps Tab and Shift+Tab within the dialog", async () => {
     render(<DialogHarness />);
     const trigger = screen.getByRole("button", { name: "Open dialog" });
     fireEvent.click(trigger);
 
     const input = screen.getByRole("textbox", { name: "Name" });
     const save = screen.getByRole("button", { name: "Save" });
+    await waitFor(() => expect(input).toHaveFocus());
     save.focus();
     fireEvent.keyDown(save, { key: "Tab" });
     expect(input).toHaveFocus();
@@ -67,19 +68,19 @@ describe("StudioDialog", () => {
     expect(save).toHaveFocus();
   });
 
-  it("closes from Escape/backdrop and restores the exact trigger focus", () => {
+  it("closes from Escape/backdrop and restores the exact trigger focus", async () => {
     render(<DialogHarness />);
     const trigger = screen.getByRole("button", { name: "Open dialog" });
     fireEvent.click(trigger);
 
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Name" }), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
 
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByTestId("studio-dialog").parentElement as HTMLElement);
+    fireEvent.click(document.querySelector("[data-studio-dialog-backdrop]") as HTMLElement);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it("supports disabling Escape and backdrop close", () => {
@@ -124,7 +125,7 @@ describe("StudioDialog", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toHaveAttribute("data-reduced-motion", "true");
-      expect(mediaQuery.addEventListener).toHaveBeenCalledTimes(1);
+      expect(mediaQuery.addEventListener).toHaveBeenCalledWith("change", expect.any(Function));
     });
 
     rerender(
@@ -132,7 +133,11 @@ describe("StudioDialog", () => {
         <button type="button">Action</button>
       </StudioDialog>,
     );
-    expect(mediaQuery.removeEventListener).toHaveBeenCalledTimes(1);
+    const subscribers = vi.mocked(mediaQuery.addEventListener).mock.calls;
+    expect(mediaQuery.removeEventListener).toHaveBeenCalledTimes(subscribers.length);
+    for (const [event, listener] of subscribers) {
+      expect(mediaQuery.removeEventListener).toHaveBeenCalledWith(event, listener);
+    }
 
     if (previousMatchMedia) {
       Object.defineProperty(window, "matchMedia", {
@@ -144,12 +149,12 @@ describe("StudioDialog", () => {
     }
   });
 
-  it("restores focus when a parent conditionally unmounts the open dialog", () => {
+  it("restores focus when a parent conditionally unmounts the open dialog", async () => {
     render(<DialogHarness conditional />);
     const trigger = screen.getByRole("button", { name: "Open dialog" });
     fireEvent.click(trigger);
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Name" }), { key: "Escape" });
-    expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 });
 

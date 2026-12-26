@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React, { useState } from "react";
 import { AppMode, GridConfig, FrameData } from "../../../types";
 import {
@@ -35,7 +36,7 @@ interface SlicerToolsProps {
 const SectionHeader = ({
   title,
   icon: Icon,
-  colorClass = "text-textMuted",
+  colorClass = "text-muted-foreground",
   action,
 }: {
   title: string;
@@ -43,10 +44,10 @@ const SectionHeader = ({
   colorClass?: string;
   action?: React.ReactNode;
 }) => (
-  <div className="flex h-10 shrink-0 select-none items-center justify-between border-b border-white/8 bg-panelHeader/95 px-3">
+  <div className="flex h-10 shrink-0 select-none items-center justify-between border-b border-foreground/8 bg-surface-elevated/95 px-3">
     <div className="flex items-center gap-2">
       {Icon && <Icon size={14} className={colorClass} />}
-      <span className="text-[11px] font-semibold tracking-wide text-textMain">{title}</span>
+      <span className="text-xs font-semibold tracking-wide text-foreground">{title}</span>
     </div>
     {action}
   </div>
@@ -58,7 +59,7 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
   const isBuilder = props.currentMode === AppMode.BUILDER;
 
   return (
-    <div className="shrink-0 flex flex-col border-b border-white/5 bg-panel-gradient">
+    <div className="shrink-0 flex flex-col border-b border-foreground/5 bg-surface-panel">
       <SectionHeader
         title={isBuilder ? "Canvas" : "Slice"}
         icon={isBuilder ? Monitor : Scissors}
@@ -67,39 +68,39 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
       <div className="space-y-4 p-3">
         {!isBuilder && props.showLegacySliceControls !== false && (
           <div className="space-y-2.5">
-            <button
+            <Button variant="default"
               onClick={props.onAutoSlice}
               disabled={props.isLoading || !hasImageOrCanvas}
-              className="btn-primary flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-xs font-semibold transition-all disabled:opacity-50 disabled:grayscale"
+              className=" flex w-full items-center justify-center gap-2 py-2.5 text-xs disabled:opacity-50 disabled:grayscale"
             >
               <Wand2 size={14} className={props.isLoading ? "animate-spin" : ""} />
               {props.isLoading ? "Analyzing…" : "Auto-detect"}
-            </button>
+            </Button>
 
             <div
-              className={`border rounded-xl transition-all duration-300 overflow-hidden shadow-inner-depth ${props.isMagicWandActive ? "border-accent bg-accent/10" : "border-white/5 bg-black/20"}`}
+              className={`border rounded-xl transition-all duration-300 overflow-hidden shadow-sm ${props.isMagicWandActive ? "border-signal bg-signal/10" : "border-foreground/5 bg-background/20"}`}
             >
-              <button
+              <Button variant="ghost"
                 onClick={() => props.setIsMagicWandActive?.(!props.isMagicWandActive)}
-                className="w-full py-3 px-3 flex items-center justify-between text-xs font-medium text-textMain hover:bg-white/5 transition-colors"
+                className="w-full py-3 px-3 flex items-center justify-between text-xs font-medium"
               >
                 <div className="flex items-center gap-2">
                   <Sparkles
                     size={14}
                     className={
-                      props.isMagicWandActive ? "text-accent drop-shadow-md" : "text-textMuted"
+                      props.isMagicWandActive ? "text-signal-text drop-shadow-md" : "text-muted-foreground"
                     }
                   />
                   Magic Wand
                 </div>
                 <div
-                  className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${props.isMagicWandActive ? "bg-accent border-accent" : "border-white/20 bg-black/40"}`}
+                  className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${props.isMagicWandActive ? "bg-signal border-signal" : "border-foreground/20 bg-background/40"}`}
                 >
-                  {props.isMagicWandActive && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
+                  {props.isMagicWandActive && <div className="w-1.5 h-1.5 bg-foreground rounded-full" />}
                 </div>
-              </button>
+              </Button>
               {props.isMagicWandActive && props.setWandTolerance && (
-                <div className="px-3 pb-3 pt-1 animate-fade-in border-t border-white/5 bg-black/20">
+                <div className="px-3 pb-3 pt-1 animate-fade-in border-t border-foreground/5 bg-background/20">
                   <NumberControl
                     label="Tolerance"
                     value={props.wandTolerance || 30}
@@ -107,7 +108,7 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
                     min={1}
                     max={100}
                     slider
-                    labelClassName="w-16 text-[9px]"
+                    labelClassName="w-16 text-xs"
                   />
                 </div>
               )}
@@ -116,22 +117,22 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
         )}
 
         {props.gridConfig && props.showLegacyGridControls !== false && (
-          <div className="border border-white/5 rounded-xl bg-black/20 overflow-hidden shadow-inner-depth animate-slide-up">
-            <button
+          <div className="border border-foreground/5 rounded-xl bg-background/20 overflow-hidden shadow-sm animate-slide-up">
+            <Button variant="ghost"
               onClick={() => setIsGridOpen(!isGridOpen)}
-              className="w-full flex items-center justify-between p-3 bg-white/5 hover:bg-white/10 transition-colors"
+              className="w-full flex items-center justify-between p-3"
             >
-              <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider flex items-center gap-2">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <Grid3X3 size={12} /> Grid Layout
               </span>
               {isGridOpen ? (
-                <ChevronDown size={14} className="text-textMuted" />
+                <ChevronDown size={14} className="text-muted-foreground" />
               ) : (
-                <ChevronRight size={14} className="text-textMuted" />
+                <ChevronRight size={14} className="text-muted-foreground" />
               )}
-            </button>
+            </Button>
             {isGridOpen && (
-              <div className="p-4 space-y-6 animate-scale-in bg-black/20 shadow-inner-depth">
+              <div className="p-4 space-y-6 animate-scale-in bg-background/20 shadow-sm">
                 <div className="grid grid-cols-2 gap-x-3 gap-y-6">
                   <NumberControl
                     label="Rows"
@@ -142,7 +143,7 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
                     min={1}
                     max={64}
                     slider
-                    labelClassName="w-10 text-[9px]"
+                    labelClassName="w-10 text-xs"
                   />
                   <NumberControl
                     label="Cols"
@@ -153,11 +154,11 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
                     min={1}
                     max={64}
                     slider
-                    labelClassName="w-10 text-[9px]"
+                    labelClassName="w-10 text-xs"
                   />
                 </div>
 
-                <div className="space-y-6 pt-4 border-t border-white/5">
+                <div className="space-y-6 pt-4 border-t border-foreground/5">
                   <div className="grid grid-cols-2 gap-x-3 gap-y-6">
                     <NumberControl
                       label="Margin X"
@@ -166,7 +167,7 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
                       min={0}
                       max={200}
                       slider
-                      labelClassName="w-14 text-[9px]"
+                      labelClassName="w-14 text-xs"
                     />
                     <NumberControl
                       label="Margin Y"
@@ -175,7 +176,7 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
                       min={0}
                       max={200}
                       slider
-                      labelClassName="w-14 text-[9px]"
+                      labelClassName="w-14 text-xs"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-6">
@@ -186,7 +187,7 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
                       min={0}
                       max={100}
                       slider
-                      labelClassName="w-14 text-[9px]"
+                      labelClassName="w-14 text-xs"
                     />
                     <NumberControl
                       label="Cell Gap Y"
@@ -195,18 +196,18 @@ const SlicerTools: React.FC<SlicerToolsProps> = (props) => {
                       min={0}
                       max={100}
                       slider
-                      labelClassName="w-14 text-[9px]"
+                      labelClassName="w-14 text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="pt-2">
-                  <button
+                  <Button variant="secondary"
                     onClick={props.onSyncGridConfig}
-                    className="w-full py-2 bg-surface hover:bg-tool border border-white/5 rounded-lg text-[10px] font-bold text-textMuted hover:text-textMain transition-all"
+                    className="w-full py-2 text-xs"
                   >
                     Sync Grids
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

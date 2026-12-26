@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import {
   useCallback,
   useEffect,
@@ -489,34 +490,34 @@ export function ComposeCanvasWorkspace(
 
   return (
     <div
-      className={`flex h-full min-h-0 w-full flex-col ${transparentBackground ? "bg-transparent" : "bg-workspace"} ${className}`}
+      className={`flex h-full min-h-0 w-full flex-col ${transparentBackground ? "bg-transparent" : "bg-background"} ${className}`}
       style={style}
     >
       {errorMessage && !hideDiagnostics ? (
         <div
           role="alert"
-          className="m-2 flex items-start gap-2 rounded border border-border/20 bg-surface px-3 py-2 text-sm text-textMain"
+          className="m-2 flex items-start gap-2 rounded border border-border/20 bg-secondary px-3 py-2 text-sm text-foreground"
         >
           <AlertCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-textMuted"
+            className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
             aria-hidden
           />
           <div className="min-w-0 flex-1">
-            <p className="text-textMain">{errorMessage}</p>
-            <button
+            <p className="text-foreground">{errorMessage}</p>
+            <Button variant="ghost"
               type="button"
               onClick={handleRetry}
-              className="mt-2 inline-flex items-center gap-1.5 rounded border border-border/20 bg-workspace px-2 py-1 text-xs text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="mt-2 inline-flex items-center gap-1.5 px-2 py-1 text-xs"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden />
               Retry render
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
       <div
         ref={containerRef}
-        className="relative min-h-[240px] flex-1 overflow-hidden border border-border/20 bg-workspace"
+        className="relative min-h-[240px] flex-1 overflow-hidden border border-border/20 bg-background"
       >
         <canvas
           ref={canvasRef}

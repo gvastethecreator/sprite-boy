@@ -62,15 +62,17 @@ describe("StudioHeader", () => {
     expect(onExecute).toHaveBeenCalledTimes(1);
   });
 
-  it("routes the real project menu and utility commands", () => {
+  it("routes the real project menu and utility commands", async () => {
     const { onExecute } = renderHeader();
 
     fireEvent.click(screen.getByRole("button", { name: /Project/ }));
-    const menu = screen.getByRole("menu", { name: "Project actions" });
+    const menu = await screen.findByRole("menu", { name: "Project actions" });
     fireEvent.click(within(menu).getByRole("menuitem", { name: "New project" }));
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Project" }));
-    fireEvent.click(within(screen.getByRole("menu", { name: "Project actions" })).getByRole("menuitem", { name: "Import image" }));
+    fireEvent.click(within(await screen.findByRole("menu", { name: "Project actions" })).getByRole("menuitem", { name: "Import image" }));
 
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     fireEvent.click(screen.getByRole("button", { name: "Redo" }));
     fireEvent.click(screen.getByRole("button", { name: "Help and shortcuts" }));
@@ -86,7 +88,7 @@ describe("StudioHeader", () => {
     ]);
   });
 
-  it("does not dispatch disabled commands and exposes the registry reason", () => {
+  it("does not dispatch disabled commands and exposes the registry reason", async () => {
     const { registry } = makeRegistry();
     const onExecute = vi.fn();
     const unavailable: StudioCommandContext = {
@@ -105,8 +107,8 @@ describe("StudioHeader", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Project/ }));
-    const save = within(screen.getByRole("menu", { name: "Project actions" })).getByRole("menuitem", { name: "Save project" });
-    expect(save).toBeDisabled();
+    const save = within(await screen.findByRole("menu", { name: "Project actions" })).getByRole("menuitem", { name: "Save project" });
+    expect(save).toHaveAttribute("aria-disabled", "true");
     expect(save).toHaveAttribute("title", "Open or create a project first.");
     fireEvent.click(save);
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -131,7 +133,7 @@ describe("StudioHeader", () => {
     const trigger = screen.getByRole("button", { name: "Project" });
     expect(trigger).toHaveTextContent("Nebula");
     fireEvent.click(trigger);
-    const menu = screen.getByRole("menu", { name: "Project actions" });
+    const menu = await screen.findByRole("menu", { name: "Project actions" });
     expect(within(menu).getByRole("status")).toHaveTextContent("Saving");
     const rename = within(menu).getByRole("menuitem", { name: /Rename project/ });
     await waitFor(() => expect(rename).toHaveFocus());
@@ -146,7 +148,7 @@ describe("StudioHeader", () => {
     fireEvent.keyDown(input, { key: "Tab" });
     await waitFor(() => expect(screen.queryByRole("menu", { name: "Project actions" })).not.toBeInTheDocument());
     fireEvent.click(trigger);
-    const reopenedMenu = screen.getByRole("menu", { name: "Project actions" });
+    const reopenedMenu = await screen.findByRole("menu", { name: "Project actions" });
     const reopenedRename = within(reopenedMenu).getByRole("menuitem", { name: /Rename project/ });
     await waitFor(() => expect(reopenedRename).toHaveFocus());
     fireEvent.click(reopenedRename);
@@ -163,7 +165,7 @@ describe("StudioHeader", () => {
     expect(within(reopenedMenu).queryByRole("textbox", { name: "Project name" })).not.toBeInTheDocument();
   });
 
-  it("exposes Job Center activity without changing command routing", () => {
+  it("exposes Job Center activity without changing command routing", async () => {
     const { registry } = makeRegistry();
     const onOpenJobCenter = vi.fn();
     render(
@@ -184,9 +186,9 @@ describe("StudioHeader", () => {
     expect(trigger).toHaveAttribute("title", "3 active · 7 visible jobs");
     expect(trigger).toHaveTextContent("3/7");
     fireEvent.click(screen.getByRole("button", { name: /Project/ }));
-    expect(screen.getByRole("menu", { name: "Project actions" })).toBeInTheDocument();
+    expect(await screen.findByRole("menu", { name: "Project actions" })).toBeInTheDocument();
     fireEvent.click(trigger);
-    expect(screen.queryByRole("menu", { name: "Project actions" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("menu", { name: "Project actions" })).not.toBeInTheDocument());
     expect(onOpenJobCenter).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,3 +1,7 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { Checkbox } from "@/the-kit/components/ui/checkbox";
+import { ChoiceField } from "@/components/common/ChoiceField";
+import { Input } from "@/the-kit/components/ui/input";
 import React, { useEffect, useId, useState } from "react";
 import { Grid3X3, Palette, RotateCcw } from "lucide-react";
 import { SliderControl } from "../../../components/toolcraft";
@@ -98,7 +102,7 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
 
   return (
     <fieldset
-      className="space-y-3 border-t border-white/6 pt-3"
+      className="space-y-3 border-t border-foreground/6 pt-3"
       disabled={disabled}
       data-slice-pixel-controls=""
       data-pixel-enabled={draft.enabled ? "true" : "false"}
@@ -109,51 +113,51 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
       <legend className="sr-only">Pixel processing</legend>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Grid3X3 size={13} className="shrink-0 text-textMuted" aria-hidden="true" />
+          <Grid3X3 size={13} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <h3 className="studio-section-label">Pixel</h3>
         </div>
-        <button
+        <Button variant="secondary"
           type="button"
           disabled={disabled || !canReset}
           aria-label="Reset pixel settings"
           onClick={() => {
             if (controller.resetPixel()) setDraft(DEFAULT_PIXEL);
           }}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2.5 text-[9px] font-semibold text-textMuted transition-colors hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-35"
+          className="inline-flex min-h-8 items-center gap-1.5 px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-35"
         >
           <RotateCcw size={11} aria-hidden="true" /> Reset
-        </button>
+        </Button>
       </div>
 
-      <label className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-black/20 px-3 py-2.5 text-[10px] font-bold text-textMuted">
+      <label className="flex items-center justify-between gap-3 rounded-lg border border-foreground/5 bg-background/20 px-3 py-2.5 text-xs font-bold text-muted-foreground">
         <span>Enable pixel stage</span>
-        <input
-          type="checkbox"
+        <Checkbox
+
           aria-label="Enable pixel stage"
           checked={draft.enabled}
-          onChange={(event) => commit("enabled", event.currentTarget.checked)}
-          className="size-4 accent-accent"
+          onCheckedChange={(checked) => commit("enabled", checked)}
+
         />
       </label>
 
-      <label className="block space-y-2 text-[10px] font-bold text-textMuted" htmlFor={`${id}-size`}>
+      <label className="block space-y-2 text-xs font-bold text-muted-foreground" htmlFor={`${id}-size`}>
         <span className="flex items-center justify-between gap-3">
           <span>Target size</span>
-          <span className="font-mono text-textMain" aria-hidden="true">{draft.size}px</span>
+          <span className="font-mono text-foreground" aria-hidden="true">{draft.size}px</span>
         </span>
-        <select
+        <ChoiceField
           id={`${id}-size`}
           aria-label="Pixel target size"
           value={String(draft.size)}
-          onChange={(event) => commit("size", Number(event.currentTarget.value))}
-          className="w-full rounded-lg border border-white/10 bg-input px-3 py-2 font-mono text-xs text-textMain outline-none transition-colors focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
+          onValueChange={(nextValue) => commit("size", Number(nextValue))}
+
         >
           {TARGET_SIZES.map((size) => <option key={size} value={size}>{size}px</option>)}
           {!TARGET_SIZES.includes(draft.size as (typeof TARGET_SIZES)[number]) && (
             <option value={draft.size}>{draft.size}px custom</option>
           )}
-        </select>
-        <input
+        </ChoiceField>
+        <Input
           type="number"
           min={1}
           max={4096}
@@ -171,18 +175,18 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
             }
             setDraft((current) => ({ ...current, size: value }));
           }}
-          className="w-full rounded-lg border border-white/10 bg-input px-3 py-2 font-mono text-xs text-textMain outline-none transition-colors focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
+          className="min-w-0 w-full"
         />
       </label>
 
       <div className="space-y-2">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-textMuted">Palette mode</span>
-        <div role="radiogroup" aria-label="Pixel palette mode" className="grid grid-cols-2 gap-2 rounded-xl border border-white/5 bg-black/20 p-1.5">
+        <span className="text-ui font-medium text-muted-foreground">Palette mode</span>
+        <div role="radiogroup" aria-label="Pixel palette mode" className="grid grid-cols-2 gap-2 rounded-xl border border-foreground/5 bg-background/20 p-1.5">
           {(["auto", "fixed"] as const).map((mode) => (
             <label
               key={mode}
-              className={`cursor-pointer rounded-lg px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wider transition-colors focus-within:ring-2 focus-within:ring-accent ${
-                paletteMode === mode ? "bg-accent text-white shadow-glow-sm" : "text-textMuted hover:bg-white/5 hover:text-textMain"
+              className={`cursor-pointer rounded-lg px-3 py-2 text-center text-ui font-medium transition-colors focus-within:ring-2 focus-within:ring-signal ${
+                paletteMode === mode ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
               }`}
             >
               <input
@@ -200,33 +204,33 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
       </div>
 
       {paletteMode === "fixed" ? (
-        <label className="block space-y-2 text-[10px] font-bold text-textMuted" htmlFor={`${id}-preset`}>
+        <label className="block space-y-2 text-xs font-bold text-muted-foreground" htmlFor={`${id}-preset`}>
           <span className="flex items-center gap-2"><Palette size={12} aria-hidden="true" /> Fixed palette preset</span>
-          <select
+          <ChoiceField
             id={`${id}-preset`}
             aria-label="Fixed palette preset"
             value={fixedPreset?.id ?? ""}
-            onChange={(event) => selectPreset(event.currentTarget.value)}
-            className="w-full rounded-lg border border-white/10 bg-input px-3 py-2 text-xs text-textMain outline-none transition-colors focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
+            onValueChange={(nextValue) => selectPreset(nextValue)}
+
           >
             {fixedPreset === null && <option value="">Custom palette</option>}
             {GRID_PALETTE_PRESETS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
-          </select>
+          </ChoiceField>
           <span className="flex flex-wrap gap-1.5" aria-label="Active palette colors">
             {draft.palette?.map((color) => (
-              <span key={color} className="size-5 rounded border border-white/20" title={color} style={{ backgroundColor: color }} />
+              <span key={color} className="size-5 rounded border border-foreground/20" title={color} style={{ backgroundColor: color }} />
             ))}
           </span>
         </label>
       ) : (
-        <label className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-black/20 px-3 py-2.5 text-[10px] font-bold text-textMuted">
+        <label className="flex items-center justify-between gap-3 rounded-lg border border-foreground/5 bg-background/20 px-3 py-2.5 text-xs font-bold text-muted-foreground">
           <span>Quantize to auto palette</span>
-          <input
-            type="checkbox"
+          <Checkbox
+
             aria-label="Quantize to auto palette"
             checked={draft.quantize}
-            onChange={(event) => commit("quantize", event.currentTarget.checked)}
-            className="size-4 accent-accent"
+            onCheckedChange={(checked) => commit("quantize", checked)}
+
           />
         </label>
       )}
@@ -248,7 +252,7 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
         />
       )}
 
-      <div id={`${id}-summary`} aria-label="Pixel processing summary" aria-live="polite" aria-atomic="true" className="rounded-md border border-white/6 bg-black/20 px-2.5 py-2 font-mono text-[10px] text-textMuted">
+      <div id={`${id}-summary`} aria-label="Pixel processing summary" aria-live="polite" aria-atomic="true" className="rounded-md border border-foreground/6 bg-background/20 px-2.5 py-2 font-mono text-xs text-muted-foreground">
         {disabled ? "No source" : summary}
       </div>
     </fieldset>

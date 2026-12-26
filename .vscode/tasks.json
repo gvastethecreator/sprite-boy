@@ -1,0 +1,151 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "process",
+      "label": "Start Sprite Boy",
+      "command": "bun",
+      "args": [
+        "run",
+        "dev"
+      ],
+      "icon": {
+        "id": "play"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "type": "process",
+      "label": "Check types and lint",
+      "command": "bun",
+      "args": [
+        "run",
+        "check"
+      ],
+      "icon": {
+        "id": "check"
+      },
+      "problemMatcher": [
+        "$tsc"
+      ],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "type": "process",
+      "label": "Run tests",
+      "command": "bun",
+      "args": [
+        "run",
+        "test",
+        "--maxWorkers=1"
+      ],
+      "icon": {
+        "id": "beaker"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "type": "process",
+      "label": "Build editor",
+      "command": "bun",
+      "args": [
+        "run",
+        "build"
+      ],
+      "icon": {
+        "id": "package"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "type": "process",
+      "label": "Preview build",
+      "command": "bun",
+      "args": [
+        "run",
+        "preview"
+      ],
+      "icon": {
+        "id": "eye"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "type": "process",
+      "label": "Open TrayServe",
+      "command": "bun",
+      "args": [
+        "run",
+        "tray"
+      ],
+      "icon": {
+        "id": "window"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "type": "process",
+      "label": "Check local models",
+      "command": "bun",
+      "args": [
+        "run",
+        "models:status"
+      ],
+      "icon": {
+        "id": "database"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "type": "process",
+      "label": "Audit dependencies",
+      "command": "bun",
+      "args": [
+        "audit"
+      ],
+      "icon": {
+        "id": "shield"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Slice an image or video, or draw an animation one frame at a time. Both views ed
 
 ## Start
 
-Use Bun 1.4.5 and Node 26. From the project folder run
+Use Bun 1.5.0 and Node 26. From the project folder run
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -17,7 +17,7 @@ Open [localhost:20068](http://localhost:20068). Keep using the same browser prof
 
 Choose **Animate by hand**. Use **New empty canvas** for pixel drawing, or **Import images** for one frame per file. Pick the pencil, an ink color and a brush size. Drawing over a slice adds a paint layer. The eraser works on an unlocked paint layer at its original size and position.
 
-- **Frame** controls timing, position, scale, opacity, rotation, reflections and the pivot in pixels. Drag a label or type a value. In **Layers**, the controls affect just the selected layer.
+- **Frame** controls timing, position, scale, opacity, rotation, reflections and the pivot in pixels. Drag the number or its label, or type a value. Double-click its label to reset. In **Layers**, the controls affect just the selected layer.
 - **Library** adds slices, images and compositions as frames or overlays. Open an entry to edit its source. Browser library contains reusable images saved locally.
 - **Onion** shows earlier and later poses while paused. Set their counts separately. Turn on the grid and magnet to align poses. Hold Alt to bypass snapping.
 - **Playback** sets the animation name, speed and loop. Use the buttons above it to add, copy or delete animations. Switch between them in the list.
@@ -49,4 +49,6 @@ Use **Save full project** in Export for a portable `.spriteboy` file with assets
 
 Use Tab to move and Enter to choose. Try P for pencil, V for move, E for erase, G for guides and O for onion skin. Ctrl or Cmd with A, D, C or V selects all, duplicates, copies or pastes. Use Ctrl+Z and Ctrl+Y to undo and redo. The arrow keys step through frames, Space toggles playback outside controls and Escape pauses. On a phone, swipe the frame strip and scroll below the picture for settings. The project menu, help and preferences are in the top bar.
 
-See [the local guide](docs/index.html) for the sample and [AGENTS.md](AGENTS.md) for the engine and checks. [MIT license](LICENSE).
+See [the local guide](docs/index.html) for the sample and [AGENTS.md](AGENTS.md) for the engine and checks. Sprite Boy is [MIT licensed](LICENSE). The bundled UI has a separate [license](the-kit/LICENSE.md) and [third-party notices](the-kit/THIRD_PARTY_NOTICES.md).
+
+Built with the-kit by GVASTE (https://github.com/gvastethecreator/the-kit)

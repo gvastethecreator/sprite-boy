@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { SpriteAnimation } from "../../../types";
 import { Film, Plus, Copy, Trash2, Clapperboard, ChevronRight } from "lucide-react";
@@ -14,7 +15,7 @@ interface AnimationListProps {
 const SectionHeader = ({
   title,
   icon: Icon,
-  colorClass = "text-accent",
+  colorClass = "text-signal-text",
   action,
 }: {
   title: string;
@@ -22,10 +23,10 @@ const SectionHeader = ({
   colorClass?: string;
   action?: React.ReactNode;
 }) => (
-  <div className="h-11 bg-panelHeader/50 flex items-center justify-between px-4 shrink-0 select-none border-b border-border/30">
+  <div className="h-11 bg-surface-elevated/50 flex items-center justify-between px-4 shrink-0 select-none border-b border-border/30">
     <div className="flex items-center gap-2">
       {Icon && <Icon size={18} className={colorClass} />}
-      <span className="text-sm font-semibold text-textMain tracking-wide">{title}</span>
+      <span className="text-sm font-semibold text-foreground tracking-wide">{title}</span>
     </div>
     {action}
   </div>
@@ -43,14 +44,14 @@ const AnimationList: React.FC<AnimationListProps> = ({
     <SectionHeader
       title="Animations"
       icon={Film}
-      colorClass="text-purple-400"
+      colorClass="text-signal-text"
       action={
-        <button
+        <Button variant="ghost"
           onClick={onAddAnimation}
-          className="p-2 hover:bg-tool rounded text-textMuted hover:text-textMain transition-colors"
+          className="p-2"
         >
           <Plus size={18} />
-        </button>
+        </Button>
       }
     />
     <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2">
@@ -63,14 +64,14 @@ const AnimationList: React.FC<AnimationListProps> = ({
                             flex items-center justify-between px-3 py-3 cursor-pointer group select-none rounded-lg transition-all border
                             ${
                               activeAnimationId === anim.id
-                                ? "bg-accent/10 border-accent/30 text-textMain shadow-sm"
-                                : "bg-transparent border-transparent text-textMuted hover:bg-surface hover:text-textMain hover:border-border/50"
+                                ? "bg-signal/10 border-signal/30 text-foreground shadow-sm"
+                                : "bg-transparent border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-border/50"
                             }
                         `}
           >
             <div className="flex items-center gap-3 truncate min-w-0">
               <div
-                className={`p-1.5 rounded-md ${activeAnimationId === anim.id ? "bg-accent text-white" : "bg-surface text-textMuted group-hover:text-textMain"}`}
+                className={`p-1.5 rounded-md ${activeAnimationId === anim.id ? "bg-signal text-signal-foreground" : "bg-secondary text-muted-foreground group-hover:text-foreground"}`}
               >
                 <Film size={14} />
               </div>
@@ -78,35 +79,35 @@ const AnimationList: React.FC<AnimationListProps> = ({
             </div>
 
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button
+              <Button variant="ghost"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDuplicateAnimation?.(anim.id);
                 }}
-                className="hover:text-textMain hover:bg-white/10 p-1.5 rounded"
+                className="p-1.5"
               >
                 <Copy size={14} />
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDeleteAnimation?.(anim.id);
                 }}
-                className="hover:text-red-400 hover:bg-red-500/10 p-1.5 rounded"
+                className="hover:text-destructive-text p-1.5"
               >
                 <Trash2 size={14} />
-              </button>
+              </Button>
             </div>
 
             {activeAnimationId === anim.id && (
-              <ChevronRight size={16} className="text-accent opacity-50 group-hover:opacity-0" />
+              <ChevronRight size={16} className="text-signal-text opacity-50 group-hover:opacity-0" />
             )}
           </div>
         ))
       ) : (
-        <div className="h-full flex flex-col items-center justify-center p-6 text-center text-textMuted opacity-40">
+        <div className="h-full flex flex-col items-center justify-center p-6 text-center text-muted-foreground opacity-40">
           <Clapperboard size={40} className="mb-4 stroke-1" />
-          <p className="text-sm font-medium text-textMain">No animations</p>
+          <p className="text-sm font-medium text-foreground">No animations</p>
         </div>
       )}
     </div>

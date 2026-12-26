@@ -38,7 +38,7 @@ export interface UserPreferences {
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "dark",
-  accentColor: "255 190 57",
+  accentColor: "graphite",
   uiDensity: "comfortable",
   autoSaveGrid: true,
   showTooltips: true,

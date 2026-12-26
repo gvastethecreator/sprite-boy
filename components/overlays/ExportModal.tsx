@@ -1,3 +1,6 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { Checkbox } from "@/the-kit/components/ui/checkbox";
+import { Textarea } from "@/the-kit/components/ui/textarea";
 import React, { useState, useEffect } from "react";
 import {
   X,
@@ -87,45 +90,45 @@ const ExportModal: React.FC<ExportModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       labelledBy="studio-export-title"
-      backdropClassName="items-center bg-black/80 pt-4"
-      panelClassName="max-h-[90vh] max-w-2xl border-border shadow-modal"
+      backdropClassName="items-center bg-background/80 pt-4"
+      panelClassName="max-h-[90vh] max-w-2xl border-border shadow-sm"
     >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-border bg-panelHeader px-4 py-3 sm:px-6 sm:py-4">
-          <h2 id="studio-export-title" className="flex min-w-0 items-center gap-3 text-sm font-bold text-white">
-            <div className="shrink-0 rounded-lg bg-accent/20 p-1.5 text-accent">
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-surface-elevated px-4 py-3 sm:px-6 sm:py-4">
+          <h2 id="studio-export-title" className="flex min-w-0 items-center gap-3 text-sm font-bold text-foreground">
+            <div className="shrink-0 rounded-lg bg-signal/20 p-1.5 text-signal-text">
               <Icon size={18} aria-hidden="true" />
             </div>
             <span className="truncate">{titles[type]}</span>
           </h2>
-          <button
+          <Button variant="ghost"
             type="button"
             aria-label="Close export"
             onClick={onClose}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-textMuted transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center"
           >
             <X size={20} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="custom-scrollbar overflow-y-auto bg-app p-4 sm:p-8">
+        <div className="custom-scrollbar overflow-y-auto bg-background p-4 sm:p-8">
           {/* PNG Mode */}
           {type === "png" && (
             <div className="space-y-6">
-              <div className="rounded-xl border border-border/50 bg-surface/30 p-4 sm:p-6">
+              <div className="rounded-xl border border-border/50 bg-secondary/30 p-4 sm:p-6">
                 <label className="flex items-center gap-4 cursor-pointer">
-                  <input
-                    type="checkbox"
+                  <Checkbox
+
                     checked={pngGrid}
-                    onChange={(e) => setPngGrid(e.target.checked)}
-                    className="w-5 h-5 rounded border-border bg-input text-accent"
+                    onCheckedChange={(checked) => setPngGrid(checked)}
+
                   />
                   <div>
-                    <span className="text-sm font-bold text-textMain block">
+                    <span className="text-sm font-bold text-foreground block">
                       Include Grid Lines
                     </span>
-                    <span className="text-xs text-textMuted block mt-0.5">
+                    <span className="text-xs text-muted-foreground block mt-0.5">
                       Recommended for manual slicing or debugging.
                     </span>
                   </div>
@@ -133,23 +136,23 @@ const ExportModal: React.FC<ExportModalProps> = ({
               </div>
 
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={onClose}
-                  className="min-h-10 rounded-md px-5 py-2.5 text-xs font-bold text-textMuted transition-colors hover:bg-white/5 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="min-h-10 px-5 py-2.5 text-xs"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button variant="default" size="sm"
                   type="button"
                   onClick={() => {
                     onExportPng(pngGrid);
                     onClose();
                   }}
-                  className="btn-primary flex min-h-10 items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-xs font-bold shadow-glow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-app active:scale-95"
+                  className=" flex min-h-10 items-center justify-center gap-2 px-6 py-2.5 text-xs "
                 >
                   <Download size={16} aria-hidden="true" /> Download Spritesheet
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -157,26 +160,26 @@ const ExportModal: React.FC<ExportModalProps> = ({
           {/* ZIP Mode */}
           {type === "zip" && (
             <div className="space-y-6 text-center">
-              <div className="w-20 h-20 bg-accent/10 rounded-3xl flex items-center justify-center border border-accent/20 mx-auto mb-4">
-                <Layers size={40} className="text-accent" aria-hidden="true" />
+              <div className="w-20 h-20 bg-signal/10 rounded-3xl flex items-center justify-center border border-signal/20 mx-auto mb-4">
+                <Layers size={40} className="text-signal-text" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-textMain">PNG sequence (ZIP)</h3>
+                <h3 className="text-lg font-bold text-foreground">PNG sequence (ZIP)</h3>
               </div>
               <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-center sm:gap-3">
-                <button type="button" onClick={onClose} className="min-h-10 rounded-md px-5 py-2.5 text-xs font-bold text-textMuted hover:bg-white/5 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <Button variant="ghost" type="button" onClick={onClose} className="min-h-10 px-5 py-2.5 text-xs">
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button variant="default" size="sm"
                   type="button"
                   onClick={() => {
                     onExportZip();
                     onClose();
                   }}
-                  className="btn-primary flex min-h-10 items-center justify-center gap-2 rounded-lg px-8 py-3 text-xs font-bold shadow-glow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95"
+                  className=" flex min-h-10 items-center justify-center gap-2 px-8 py-3 text-xs "
                 >
                   <Layers size={16} aria-hidden="true" /> Generate & Download ZIP
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -196,25 +199,25 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   onValueChange={setSelectedAnimId}
                 />
                 {animations.length === 0 ? (
-                  <p className="text-xs text-textMuted">Create a sequence before exporting a GIF.</p>
+                  <p className="text-xs text-muted-foreground">Create a sequence before exporting a GIF.</p>
                 ) : null}
               </div>
 
               {exportError ? (
-                <p role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs text-red-200">
+                <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive-text">
                   {exportError}
                 </p>
               ) : null}
 
               <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end sm:gap-3">
-                <button type="button" onClick={onClose} className="min-h-10 rounded-md px-5 py-2.5 text-xs font-bold text-textMuted hover:bg-white/5 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <Button variant="ghost" type="button" onClick={onClose} className="min-h-10 px-5 py-2.5 text-xs">
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost" size="sm"
                   type="button"
                   onClick={handleExportGifAction}
                   disabled={isProcessing || !resolvedAnimationId}
-                  className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-purple-600 px-8 py-3 text-xs font-bold text-white shadow-glow-sm hover:bg-purple-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 disabled:cursor-not-allowed disabled:opacity-50 active:scale-95"
+                  className="flex min-h-10 items-center justify-center gap-2 px-8 py-3 text-xs disabled:cursor-not-allowed disabled:opacity-50 "
                 >
                   {isProcessing ? (
                     <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -222,7 +225,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                     <Film size={16} aria-hidden="true" />
                   )}
                   {isProcessing ? "Encoding…" : "Export GIF"}
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -264,29 +267,29 @@ const ExportModal: React.FC<ExportModalProps> = ({
               </div>
 
               {animations.length === 0 ? (
-                <p className="text-xs text-textMuted">
+                <p className="text-xs text-muted-foreground">
                   Create a sequence before exporting animation data.
                 </p>
               ) : null}
 
               <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-accent/20 to-purple-500/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <textarea
+                <div className="absolute -inset-1 bg-gradient-to-r from-signal/20 to-signal/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <Textarea
                   aria-label="Generated animation data"
                   readOnly
                   value={generatedSnippet}
-                  className="relative w-full h-64 bg-input border border-border rounded-lg p-4 text-[11px] font-mono text-textMain/80 resize-none outline-none focus:border-accent custom-scrollbar"
+                  className="w-full min-w-0"
                 />
                 <div className="absolute top-3 right-3 flex gap-2">
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     aria-label="Copy generated animation data"
                     disabled={!generatedSnippet}
                     onClick={() => onCopyCode(generatedSnippet)}
-                    className="rounded-lg border border-border bg-panel p-2 text-textMuted transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+                    className="p-2 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Copy size={14} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

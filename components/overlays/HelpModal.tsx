@@ -1,3 +1,7 @@
+import { Kbd } from "@/the-kit/components/ui/kbd";
+import { Button } from "@/the-kit/components/ui/button";
+import kitLicense from "@/the-kit/LICENSE.md?raw";
+import kitNotices from "@/the-kit/THIRD_PARTY_NOTICES.md?raw";
 import React from "react";
 import { X, Keyboard, Command } from "lucide-react";
 import { STUDIO_COMMANDS } from "../../core/studio";
@@ -11,15 +15,15 @@ interface HelpModalProps {
 
 const ShortcutRow = ({ keys, desc }: { keys: readonly string[]; desc: string }) => (
   <div className="flex items-center justify-between gap-3 border-b border-border/50 py-2 last:border-0">
-    <span className="min-w-0 text-sm leading-5 text-textMain">{desc}</span>
+    <span className="min-w-0 text-sm leading-5 text-foreground">{desc}</span>
     <div className="flex max-w-[64%] shrink-0 flex-nowrap justify-end gap-1">
       {keys.map((k, i) => (
-        <kbd
+        <Kbd
           key={i}
-          className="px-2 py-0.5 bg-white/10 rounded text-xs font-mono border border-white/20 text-white min-w-[24px] text-center"
+
         >
           {k}
-        </kbd>
+        </Kbd>
       ))}
     </div>
   </div>
@@ -42,23 +46,23 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
       backdropClassName="items-center pt-4"
       panelClassName="max-w-md border-border"
     >
-        <div className="flex items-center justify-between gap-3 border-b border-border bg-panelHeader px-4 py-3 sm:px-6 sm:py-4">
-          <h2 id="studio-help-title" className="flex min-w-0 items-center gap-2 text-base font-semibold text-textMain sm:text-lg">
-            <Keyboard size={20} className="shrink-0 text-accent" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-surface-elevated px-4 py-3 sm:px-6 sm:py-4">
+          <h2 id="studio-help-title" className="flex min-w-0 items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
+            <Keyboard size={20} className="shrink-0 text-signal-text" aria-hidden="true" />
             <span className="truncate">Keyboard Shortcuts</span>
           </h2>
-          <button
+          <Button variant="ghost"
             type="button"
             aria-label="Close keyboard shortcuts"
             onClick={onClose}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-textMuted transition-colors hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center"
           >
             <X size={20} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
-        <div className="custom-scrollbar max-h-[70vh] overflow-y-auto bg-app p-4 sm:p-6">
-          <h3 className="text-xs font-bold text-textMuted uppercase tracking-wider mb-3 flex items-center gap-2">
+        <div className="custom-scrollbar max-h-[70vh] overflow-y-auto bg-background p-4 sm:p-6">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
             <Command size={12} aria-hidden="true" /> Studio commands
           </h3>
           <div className="mb-6 space-y-1">
@@ -67,7 +71,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             ))}
           </div>
 
-          <h3 className="text-xs font-bold text-textMuted uppercase tracking-wider mb-3 flex items-center gap-2">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
             <Command size={12} aria-hidden="true" /> Canvas & Navigation
           </h3>
           <div className="mb-6 space-y-1">
@@ -76,7 +80,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             <ShortcutRow keys={["Ctrl/Cmd", "Wheel"]} desc="Zoom In / Out" />
           </div>
 
-          <h3 className="text-xs font-bold text-textMuted uppercase tracking-wider mb-3 flex items-center gap-2">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
             <Command size={12} aria-hidden="true" /> Editing
           </h3>
           <div className="mb-6 space-y-1">
@@ -85,7 +89,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             <ShortcutRow keys={["Shift", "Arrows"]} desc="Nudge Selection (10px)" />
           </div>
 
-          <h3 className="text-xs font-bold text-textMuted uppercase tracking-wider mb-3 flex items-center gap-2">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
             <Command size={12} aria-hidden="true" /> Animation
           </h3>
           <div className="mb-6 space-y-1">
@@ -98,10 +102,15 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             <ShortcutRow keys={["←", "→"]} desc="Prev / Next Frame" />
           </div>
 
+          <details className="mt-4 text-ui">
+            <summary>Built with the-kit by GVASTE</summary>
+            <a href="https://github.com/gvastethecreator/the-kit" className="underline">the-kit</a>
+            <pre className="mt-2 whitespace-pre-wrap text-xs">{kitLicense + "\n" + kitNotices}</pre>
+          </details>
         </div>
 
-        <div className="flex justify-center border-t border-border bg-panel px-4 py-3 text-[11px] text-textMuted">
-          Press <kbd className="mx-1 rounded bg-white/10 px-1.5 py-0.5">Esc</kbd> to close
+        <div className="flex justify-center border-t border-border bg-surface-panel px-4 py-3 text-xs text-muted-foreground">
+          Press <Kbd >Esc</Kbd> to close
         </div>
     </StudioDialog>
   );

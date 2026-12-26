@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { X } from "lucide-react";
 import type { HTMLAttributes, ReactNode } from "react";
 
@@ -19,11 +20,11 @@ export interface StudioPanelProps
 }
 
 const VARIANT_CLASS_NAMES: Record<StudioPanelVariant, string> = {
-  default: "flex min-h-0 flex-col overflow-hidden border border-white/8 bg-panel",
+  default: "flex min-h-0 flex-col overflow-hidden border border-foreground/8 bg-surface-panel",
   sidebar:
-    "flex min-h-0 flex-col overflow-hidden border border-white/8 bg-panel",
+    "flex min-h-0 flex-col overflow-hidden border border-foreground/8 bg-surface-panel",
   drawer:
-    "flex min-h-0 flex-col overflow-hidden border border-white/8 bg-panel shadow-modal",
+    "flex min-h-0 flex-col overflow-hidden border border-foreground/8 bg-surface-panel shadow-sm",
 };
 
 /** A stateless semantic sidebar/drawer surface for Studio workspaces. */
@@ -47,19 +48,19 @@ export function StudioPanel({
         .filter(Boolean)
         .join(" ")}
     >
-      <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-white/8 bg-panelHeader/95 px-3">
-        <h2 className="min-w-0 truncate text-[11px] font-semibold tracking-wide text-textMain">
+      <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-foreground/8 bg-surface-elevated/95 px-3">
+        <h2 className="min-w-0 truncate text-xs font-semibold tracking-wide text-foreground">
           {label}
         </h2>
         {onClose ? (
-          <button
+          <Button variant="ghost"
             type="button"
             aria-label={closeLabel ?? `Close ${label}`}
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-textMuted transition-colors hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center"
             onClick={onClose}
           >
             <X size={14} strokeWidth={1.8} aria-hidden="true" />
-          </button>
+          </Button>
         ) : null}
       </header>
       <div className="custom-scrollbar min-h-0 flex-1 overflow-auto">{children}</div>

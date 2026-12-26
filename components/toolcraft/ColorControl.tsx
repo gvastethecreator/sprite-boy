@@ -1,3 +1,4 @@
+import { Input } from "@/the-kit/components/ui/input";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   createControlHistoryGroupId,
@@ -125,11 +126,11 @@ export function ColorControl({
       data-toolcraft-control="color"
     >
       {showLabel ? (
-        <span className="block text-[10px] font-bold uppercase tracking-wider text-textMuted">
+        <span className="block text-ui font-medium text-muted-foreground">
           {name}
         </span>
       ) : null}
-      <div className="grid min-w-0 grid-cols-[2.75rem_1fr] overflow-hidden rounded-lg border border-white/10 bg-input focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/40">
+      <div className="grid min-w-0 grid-cols-[2.75rem_1fr] overflow-hidden rounded-lg border border-foreground/10 bg-well focus-within:border-signal focus-within:ring-2 focus-within:ring-signal/40">
         <ColorPickerPopover
           color={preview}
           disabled={disabled}
@@ -138,7 +139,7 @@ export function ColorControl({
           onColorChange={(color) => emitLive(color)}
           onCommit={finish}
         />
-        <input
+        <Input
           type="text"
           aria-label={`${name} hex`}
           aria-invalid={draftValid === null ? "true" : undefined}
@@ -148,7 +149,7 @@ export function ColorControl({
           disabled={disabled}
           autoComplete="off"
           spellCheck={false}
-          className="min-w-0 bg-transparent px-2.5 font-mono text-xs uppercase text-textMain outline-none disabled:cursor-not-allowed disabled:opacity-45"
+          className="min-w-0 w-full"
           onChange={(event) => {
             if (disabled) return;
             const nextDraft = event.currentTarget.value.toUpperCase();
@@ -176,7 +177,7 @@ export function ColorControl({
         <p
           id={errorId}
           role="alert"
-          className="text-[10px] leading-4 text-red-300"
+          className="text-xs leading-4 text-destructive-text"
         >
           {error}
         </p>

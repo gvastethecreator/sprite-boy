@@ -1,3 +1,5 @@
+import { Input } from "@/the-kit/components/ui/input";
+import { Button } from "@/the-kit/components/ui/button";
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -92,7 +94,7 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
 
   return (
     <aside
-      className="flex h-full min-h-0 flex-col overflow-hidden bg-panel-gradient"
+      className="flex h-full min-h-0 flex-col overflow-hidden bg-surface-panel"
       aria-label="Slice grid inspector"
       data-slice-grid-inspector=""
       data-grid-inference-origin={controller.detectedLayout?.origin ?? "none"}
@@ -105,9 +107,9 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
       data-grid-crop-padding={cropDraft.padding}
       data-grid-crop-enabled={cropDraft.threshold > 0 ? "true" : "false"}
     >
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-white/8 bg-panelHeader/95 px-3">
-        <Grid3X3 size={14} className="text-textMuted" aria-hidden="true" />
-        <h2 className="text-[11px] font-semibold tracking-wide text-textMain">Grid</h2>
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-foreground/8 bg-surface-elevated/95 px-3">
+        <Grid3X3 size={14} className="text-muted-foreground" aria-hidden="true" />
+        <h2 className="text-xs font-semibold tracking-wide text-foreground">Grid</h2>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto p-3 custom-scrollbar">
@@ -116,15 +118,15 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
           <div
             role="radiogroup"
             aria-label="Grid layout mode"
-            className="grid grid-cols-2 gap-1 rounded-md border border-white/8 bg-black/20 p-0.5"
+            className="grid grid-cols-2 gap-1 rounded-md border border-foreground/8 bg-background/20 p-0.5"
           >
             {(["auto", "manual"] as const).map((mode) => (
               <label
                 key={mode}
-                className={`cursor-pointer rounded px-3 py-1.5 text-center text-[10px] font-semibold transition-colors focus-within:ring-2 focus-within:ring-accent ${
+                className={`cursor-pointer rounded px-3 py-1.5 text-center text-xs font-semibold transition-colors focus-within:ring-2 focus-within:ring-signal ${
                   controller.draft.mode === mode
-                    ? "bg-accent text-white shadow-glow-sm"
-                    : "text-textMuted hover:bg-white/5 hover:text-textMain"
+                    ? "bg-signal text-signal-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
                 }`}
               >
                 <input
@@ -141,19 +143,19 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
           </div>
         </fieldset>
 
-        <div className="space-y-2 border-t border-white/6 pt-3">
+        <div className="space-y-2 border-t border-foreground/6 pt-3">
           <div className="flex items-center justify-between gap-3">
             <h3 className="studio-section-label">Manual</h3>
             {controller.sourceDimensions && (
-              <span className="font-mono text-[9px] text-textMuted/70">
+              <span className="font-mono text-xs text-muted-foreground/70">
                 {controller.sourceDimensions.width} × {controller.sourceDimensions.height}px
               </span>
             )}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1.5 text-[10px] font-bold text-textMuted" htmlFor={`${id}-rows`}>
+            <label className="space-y-1.5 text-xs font-bold text-muted-foreground" htmlFor={`${id}-rows`}>
               Rows
-              <input
+              <Input
                 id={`${id}-rows`}
                 type="number"
                 inputMode="numeric"
@@ -164,17 +166,17 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
                 aria-invalid={rowsError ? "true" : undefined}
                 aria-describedby={rowsError ? `${id}-rows-error` : undefined}
                 onChange={(event) => controller.setManualRowsInput(event.currentTarget.value)}
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-input px-3 py-2 font-mono text-xs text-textMain outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-45 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:border-red-400"
+                className="min-w-0 w-full"
               />
               {rowsError && (
-                <span id={`${id}-rows-error`} className="block font-normal leading-snug text-red-300">
+                <span id={`${id}-rows-error`} className="block font-normal leading-snug text-destructive-text">
                   {rowsError.message}
                 </span>
               )}
             </label>
-            <label className="space-y-1.5 text-[10px] font-bold text-textMuted" htmlFor={`${id}-cols`}>
+            <label className="space-y-1.5 text-xs font-bold text-muted-foreground" htmlFor={`${id}-cols`}>
               Columns
-              <input
+              <Input
                 id={`${id}-cols`}
                 type="number"
                 inputMode="numeric"
@@ -185,10 +187,10 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
                 aria-invalid={colsError ? "true" : undefined}
                 aria-describedby={colsError ? `${id}-cols-error` : undefined}
                 onChange={(event) => controller.setManualColsInput(event.currentTarget.value)}
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-input px-3 py-2 font-mono text-xs text-textMain outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-45 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:border-red-400"
+                className="min-w-0 w-full"
               />
               {colsError && (
-                <span id={`${id}-cols-error`} className="block font-normal leading-snug text-red-300">
+                <span id={`${id}-cols-error`} className="block font-normal leading-snug text-destructive-text">
                   {colsError.message}
                 </span>
               )}
@@ -196,14 +198,14 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
           </div>
         </div>
 
-        <fieldset className="space-y-3 border-t border-white/6 pt-3" disabled={cropDisabled}>
+        <fieldset className="space-y-3 border-t border-foreground/6 pt-3" disabled={cropDisabled}>
           <legend className="sr-only">Crop</legend>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Scissors size={13} className="shrink-0 text-textMuted" aria-hidden="true" />
+              <Scissors size={13} className="shrink-0 text-muted-foreground" aria-hidden="true" />
               <h3 className="studio-section-label">Crop</h3>
             </div>
-            <button
+            <Button variant="secondary"
               type="button"
               disabled={cropDisabled || !cropCanReset}
               onClick={() => {
@@ -214,10 +216,10 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
                       padding: controller.cropPreview.padding,
                     });
               }}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2.5 text-[9px] font-semibold text-textMuted transition-colors hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex min-h-8 items-center gap-1.5 px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-35"
             >
               <RotateCcw size={11} aria-hidden="true" /> Reset
-            </button>
+            </Button>
           </div>
 
           <SliderControl
@@ -256,7 +258,7 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
             aria-label="Crop preview summary"
             aria-live="polite"
             aria-atomic="true"
-            className="rounded-md border border-white/6 bg-black/20 px-2.5 py-2 font-mono text-[10px] text-textMuted"
+            className="rounded-md border border-foreground/6 bg-background/20 px-2.5 py-2 font-mono text-xs text-muted-foreground"
           >
             {controller.cropPreview.cellCount === 0
               ? "Crop waits until the source grid is ready."
@@ -284,53 +286,53 @@ export const SliceGridInspector: React.FC<SliceGridInspectorProps> = ({
           aria-live={controller.status === "error" ? "assertive" : "polite"}
           aria-atomic="true"
           data-grid-inference-origin={controller.detectedLayout?.origin ?? "none"}
-          className={`rounded-xl border p-3 outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`rounded-xl border p-3 outline-none focus-visible:ring-2 focus-visible:ring-signal ${
             controller.status === "error"
-              ? "space-y-3 border-red-400/30 bg-red-500/10"
+              ? "space-y-3 border-destructive/30 bg-destructive/10"
               : controller.status === "fallback"
-                ? "border-amber-300/25 bg-amber-400/10"
-                : "border-white/5 bg-black/20"
+                ? "border-warning/25 bg-warning/10"
+                : "border-foreground/5 bg-background/20"
           }`}
         >
           {controller.status === "error" ? (
             <>
             <div className="flex gap-2">
-              <AlertTriangle size={15} className="mt-0.5 shrink-0 text-red-300" aria-hidden="true" />
-              <p className="text-[10px] leading-relaxed text-red-100">{controller.errorMessage}</p>
+              <AlertTriangle size={15} className="mt-0.5 shrink-0 text-destructive-text" aria-hidden="true" />
+              <p className="text-xs leading-relaxed text-destructive-text">{controller.errorMessage}</p>
             </div>
-            <button
+            <Button variant="ghost"
               ref={retryRef}
               type="button"
               onClick={() => {
                 restoreRetryFocusRef.current = true;
                 controller.retry();
               }}
-              className="inline-flex items-center gap-2 rounded-lg border border-red-200/20 bg-white/5 px-3 py-2 text-[10px] font-bold text-red-100 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              className="inline-flex items-center gap-2 px-3 py-2 text-xs text-destructive-text"
             >
               <RefreshCw size={12} aria-hidden="true" /> Retry detection
-            </button>
+            </Button>
             </>
           ) : (
             <>
             {controller.status === "detecting" ? (
-              <div className="flex items-center gap-2 text-[10px] text-textMuted">
-                <LoaderCircle size={14} className="animate-spin text-accent" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <LoaderCircle size={14} className="animate-spin text-signal-text" aria-hidden="true" />
                 Detecting grid…
               </div>
             ) : controller.status === "fallback" ? (
-              <div className="flex items-center gap-2 text-[10px] text-amber-100">
-                <AlertTriangle size={14} className="shrink-0 text-amber-300" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs text-warning-text">
+                <AlertTriangle size={14} className="shrink-0 text-warning-text" aria-hidden="true" />
                 Safe 1 × 1 fallback
               </div>
             ) : controller.status === "detected" && detected ? (
-              <div className="flex items-center gap-2 text-[10px] text-textMain">
-                <CheckCircle2 size={14} className="shrink-0 text-emerald-400" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs text-foreground">
+                <CheckCircle2 size={14} className="shrink-0 text-success-text" aria-hidden="true" />
                 <span>
                   Detected {detected.rows} rows × {detected.cols} columns ({cells} cells)
                 </span>
               </div>
             ) : (
-              <p className="text-[10px] text-textMuted">No source</p>
+              <p className="text-xs text-muted-foreground">No source</p>
             )}
             </>
           )}

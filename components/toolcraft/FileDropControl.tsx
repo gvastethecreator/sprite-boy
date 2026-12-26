@@ -106,7 +106,7 @@ export function FileDropControl({
         aria-disabled={disabled ? "true" : undefined}
         tabIndex={disabled ? -1 : 0}
         data-drag-over={dragOver ? "true" : undefined}
-        className="flex min-h-20 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-white/15 bg-black/20 px-3 py-3 text-center text-xs text-textMuted transition-colors hover:border-white/30 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[drag-over=true]:border-accent data-[drag-over=true]:bg-accent/10 aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
+        className="flex min-h-20 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-foreground/15 bg-background/20 px-3 py-3 text-center text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal data-[drag-over=true]:border-signal data-[drag-over=true]:bg-signal/10 aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         onDragEnter={(event) => {
@@ -125,7 +125,7 @@ export function FileDropControl({
       >
         <Upload className="size-5" aria-hidden="true" />
         <span>{multiple ? "Choose files or drop them here" : "Choose a file or drop it here"}</span>
-        {normalizedAccept ? <span className="font-mono text-[9px] opacity-70">{normalizedAccept}</span> : null}
+        {normalizedAccept ? <span className="font-mono text-xs opacity-70">{normalizedAccept}</span> : null}
       </div>
     </div>
   );

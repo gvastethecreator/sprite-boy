@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Ban, CheckCircle2, Download, LoaderCircle, Play, RefreshCw, Save, X } from "lucide-react";
 import { SegmentedControl, SelectControl } from "../../../components/toolcraft";
@@ -425,18 +426,18 @@ export function LocalModelPanel({ assets, onCleanupDebtChange, store }: LocalMod
   };
 
   return (
-    <section aria-label="Local background removal models" className="flex h-full min-h-0 flex-col bg-panel-gradient text-textMain">
-      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-white/8 bg-panelHeader/95 px-3">
-        <h2 className="text-[11px] font-semibold tracking-wide">Background removal</h2>
-        <button type="button" aria-label="Refresh local model status" disabled={!connected || loading} className="rounded p-1.5 text-textMuted hover:bg-white/10 hover:text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35" onClick={() => void refresh()}>
+    <section aria-label="Local background removal models" className="flex h-full min-h-0 flex-col bg-surface-panel text-foreground">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-foreground/8 bg-surface-elevated/95 px-3">
+        <h2 className="text-xs font-semibold tracking-wide">Background removal</h2>
+        <Button variant="ghost" type="button" aria-label="Refresh local model status" disabled={!connected || loading} className="p-1.5 disabled:opacity-35" onClick={() => void refresh()}>
           <RefreshCw size={13} className={loading ? "animate-spin" : ""} aria-hidden="true" />
-        </button>
+        </Button>
       </div>
       <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-3">
         {!connected ? (
-          <div className="space-y-2 rounded-lg border border-amber-300/20 bg-amber-300/5 p-3 text-[10px] leading-relaxed text-amber-100">
+          <div className="space-y-2 rounded-lg border border-warning/20 bg-warning/5 p-3 text-xs leading-relaxed text-warning-text">
             <p className="flex items-start gap-2"><AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />Connect the local bridge in Settings to inspect or prepare models.</p>
-            <code className="block overflow-x-auto rounded bg-black/25 px-2 py-1.5 text-[9px] text-textMuted">bun run control:bridge</code>
+            <code className="block overflow-x-auto rounded bg-background/25 px-2 py-1.5 text-xs text-muted-foreground">bun run control:bridge</code>
           </div>
         ) : (
           <>
@@ -453,70 +454,70 @@ export function LocalModelPanel({ assets, onCleanupDebtChange, store }: LocalMod
             />
 
             {selected ? (
-              <div className="space-y-2 rounded-lg border border-white/10 bg-black/15 p-3 text-[10px]">
+              <div className="space-y-2 rounded-lg border border-foreground/10 bg-background/15 p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold">{selected.label}</span>
-                  <span data-model-state={selected.status.state} className={`rounded px-1.5 py-0.5 font-mono ${selected.status.state === "ready" ? "bg-emerald-400/10 text-emerald-200" : selected.status.state === "license-required" || selected.status.state === "error" ? "bg-amber-400/10 text-amber-200" : "bg-white/5 text-textMuted"}`}>{selected.status.state}</span>
+                  <span data-model-state={selected.status.state} className={`rounded px-1.5 py-0.5 font-mono ${selected.status.state === "ready" ? "bg-success/10 text-success-text" : selected.status.state === "license-required" || selected.status.state === "error" ? "bg-warning/10 text-warning-text" : "bg-foreground/5 text-muted-foreground"}`}>{selected.status.state}</span>
                 </div>
-                <dl className="grid grid-cols-2 gap-1 text-textMuted">
-                  <div><dt>Input</dt><dd className="text-textMain">{selected.runtime.inputWidth} × {selected.runtime.inputHeight}</dd></div>
-                  <div><dt>Download</dt><dd className="text-textMain">{formatBytes(selected.status.totalBytes)}</dd></div>
-                  <div><dt>Type</dt><dd className="text-textMain">{selected.runtime.dtype}</dd></div>
-                  <div><dt>License</dt><dd className="text-textMain">{selected.license.name}</dd></div>
+                <dl className="grid grid-cols-2 gap-1 text-muted-foreground">
+                  <div><dt>Input</dt><dd className="text-foreground">{selected.runtime.inputWidth} × {selected.runtime.inputHeight}</dd></div>
+                  <div><dt>Download</dt><dd className="text-foreground">{formatBytes(selected.status.totalBytes)}</dd></div>
+                  <div><dt>Type</dt><dd className="text-foreground">{selected.runtime.dtype}</dd></div>
+                  <div><dt>License</dt><dd className="text-foreground">{selected.license.name}</dd></div>
                 </dl>
                 {selected.status.problems.length > 0 ? (
-                  <p className="break-words text-amber-200">{selected.status.problems.join(", ")}</p>
+                  <p className="break-words text-warning-text">{selected.status.problems.join(", ")}</p>
                 ) : null}
                 {selected.gated ? (
-                  <a href={selected.license.acceptanceUrl ?? selected.license.url} target="_blank" rel="noreferrer" className="inline-flex text-accent underline underline-offset-2">Review exact license</a>
+                  <a href={selected.license.acceptanceUrl ?? selected.license.url} target="_blank" rel="noreferrer" className="inline-flex text-signal-text underline underline-offset-2">Review exact license</a>
                 ) : null}
               </div>
             ) : null}
 
             {job ? (
-              <div aria-live="polite" className="space-y-2 rounded-lg border border-white/10 bg-surface/50 p-3 text-[10px]">
-                <div className="flex items-center justify-between gap-2"><span className="font-semibold">{job.label}</span><span className="font-mono text-textMuted">{Math.round(job.progress.ratio * 100)}%</span></div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-black/30"><div className="h-full bg-accent transition-[width]" style={{ width: `${job.progress.ratio * 100}%` }} /></div>
-                <p className="text-textMuted">{job.progress.message ?? job.progress.phase}</p>
-                {job.error ? <p role="alert" className="text-amber-200">{job.error.message}</p> : null}
+              <div aria-live="polite" className="space-y-2 rounded-lg border border-foreground/10 bg-secondary/50 p-3 text-xs">
+                <div className="flex items-center justify-between gap-2"><span className="font-semibold">{job.label}</span><span className="font-mono text-muted-foreground">{Math.round(job.progress.ratio * 100)}%</span></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-background/30"><div className="h-full bg-signal transition-[width]" style={{ width: `${job.progress.ratio * 100}%` }} /></div>
+                <p className="text-muted-foreground">{job.progress.message ?? job.progress.phase}</p>
+                {job.error ? <p role="alert" className="text-warning-text">{job.error.message}</p> : null}
               </div>
             ) : null}
 
-            {error ? <p role="alert" className="flex items-start gap-2 rounded-lg border border-red-300/20 bg-red-300/5 p-3 text-[10px] text-red-100"><AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />{error}</p> : null}
-            {notice ? <p aria-live="polite" className="rounded-lg border border-emerald-300/20 bg-emerald-300/5 p-3 text-[10px] text-emerald-100">{notice}</p> : null}
+            {error ? <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive-text"><AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />{error}</p> : null}
+            {notice ? <p aria-live="polite" className="rounded-lg border border-success/20 bg-success/5 p-3 text-xs text-success-text">{notice}</p> : null}
 
             <div className="flex flex-wrap gap-2">
               {setupRunning ? (
-                <button type="button" disabled={loading} className="inline-flex min-h-9 items-center gap-2 rounded-md border border-amber-300/25 px-3 text-[10px] font-semibold text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:opacity-40" onClick={() => void cancel()}><Ban size={13} aria-hidden="true" />Cancel setup</button>
+                <Button variant="ghost" type="button" disabled={loading} className="inline-flex min-h-9 items-center gap-2 px-3 text-xs text-warning-text disabled:opacity-40" onClick={() => void cancel()}><Ban size={13} aria-hidden="true" />Cancel setup</Button>
               ) : (
-                <button
+                <Button variant="default"
                   type="button"
                   disabled={loading || !selected || selected.status.state === "ready" || selected.status.state === "license-required"}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md bg-accent px-3 text-[10px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
+                  className="inline-flex min-h-9 items-center gap-2 px-3 text-xs disabled:opacity-40"
                   onClick={() => void startSetup()}
                 >
                   {loading ? <LoaderCircle size={13} className="animate-spin" aria-hidden="true" /> : selected?.status.state === "ready" ? <CheckCircle2 size={13} aria-hidden="true" /> : <Download size={13} aria-hidden="true" />}
                   {selected?.status.state === "ready" ? "Ready" : "Prepare model"}
-                </button>
+                </Button>
               )}
             </div>
 
-            <div className="space-y-3 border-t border-white/8 pt-3">
-              <div className="rounded-lg border border-white/10 bg-black/15 p-3 text-[10px]">
+            <div className="space-y-3 border-t border-foreground/8 pt-3">
+              <div className="rounded-lg border border-foreground/10 bg-background/15 p-3 text-xs">
                 <p className="font-semibold">Selected source</p>
-                <p className="mt-1 break-words text-textMuted">
+                <p className="mt-1 break-words text-muted-foreground">
                   {sourceReady && selectedAsset
                     ? `${selectedAsset.name} · ${selectedAsset.width} × ${selectedAsset.height}`
                     : "Select an image asset in Slice."}
                 </p>
                 {selectedId === "rmbg-2.0" ? (
-                  <p className="mt-2 text-amber-200">RMBG execution stays locked until its exact license and WebGPU smoke are complete.</p>
+                  <p className="mt-2 text-warning-text">RMBG execution stays locked until its exact license and WebGPU smoke are complete.</p>
                 ) : null}
                 {selectedId === "ben2-base" ? (
-                  <p className="mt-2 text-textMuted">Experimental 1024 WebGPU model. BiRefNet Lite remains the default.</p>
+                  <p className="mt-2 text-muted-foreground">Experimental 1024 WebGPU model. BiRefNet Lite remains the default.</p>
                 ) : null}
                 {isRunnableBackgroundRemovalModelId(selectedId) && (!browserRuntimeReady || capacityBlocksInference) ? (
-                  <p role="alert" className="mt-2 text-amber-200">This browser cannot run the verified local model with its current runtime or memory.</p>
+                  <p role="alert" className="mt-2 text-warning-text">This browser cannot run the verified local model with its current runtime or memory.</p>
                 ) : null}
               </div>
 
@@ -529,17 +530,17 @@ export function LocalModelPanel({ assets, onCleanupDebtChange, store }: LocalMod
                   aria-valuenow={Math.round(inferenceProgress.ratio * 100)}
                   aria-live="polite"
                   data-background-removal-running="true"
-                  className="space-y-2 rounded-lg border border-accent/20 bg-accent/5 p-3 text-[10px]"
+                  className="space-y-2 rounded-lg border border-signal/20 bg-signal/5 p-3 text-xs"
                 >
-                  <div className="flex items-center justify-between gap-2"><span className="font-semibold">Local inference</span><span className="font-mono text-textMuted">{Math.round(inferenceProgress.ratio * 100)}%</span></div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-black/30"><div className="h-full bg-accent transition-[width] motion-reduce:transition-none" style={{ width: `${inferenceProgress.ratio * 100}%` }} /></div>
-                  <p className="text-textMuted">{inferenceProgress.message}</p>
+                  <div className="flex items-center justify-between gap-2"><span className="font-semibold">Local inference</span><span className="font-mono text-muted-foreground">{Math.round(inferenceProgress.ratio * 100)}%</span></div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-background/30"><div className="h-full bg-signal transition-[width] motion-reduce:transition-none" style={{ width: `${inferenceProgress.ratio * 100}%` }} /></div>
+                  <p className="text-muted-foreground">{inferenceProgress.message}</p>
                 </div>
               ) : null}
 
               {preview ? (
-                <div data-background-removal-review="true" className="space-y-3 rounded-lg border border-white/10 bg-surface/50 p-3">
-                  <p className="text-[10px] font-semibold">Review result</p>
+                <div data-background-removal-review="true" className="space-y-3 rounded-lg border border-foreground/10 bg-secondary/50 p-3">
+                  <p className="text-xs font-semibold">Review result</p>
                   <SegmentedControl
                     ariaLabel="Background removal preview"
                     name="Preview"
@@ -548,31 +549,31 @@ export function LocalModelPanel({ assets, onCleanupDebtChange, store }: LocalMod
                     onValueChange={(value) => setReviewView(value as BackgroundRemovalReviewView)}
                   />
                   <figure className="space-y-1">
-                    <figcaption className="text-[9px] uppercase tracking-wide text-textMuted">{REVIEW_VIEW_LABELS[reviewView]}</figcaption>
-                    <div className={reviewView === "output" ? "rounded border border-white/10 bg-[linear-gradient(45deg,#20232a_25%,transparent_25%),linear-gradient(-45deg,#20232a_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#20232a_75%),linear-gradient(-45deg,transparent_75%,#20232a_75%)] bg-[length:12px_12px] bg-[position:0_0,0_6px,6px_-6px,-6px_0px] p-1" : "rounded border border-white/10 bg-black/20 p-1"}>
+                    <figcaption className="text-ui font-medium text-muted-foreground">{REVIEW_VIEW_LABELS[reviewView]}</figcaption>
+                    <div className={reviewView === "output" ? "rounded border border-foreground/10 bg-checkered p-1" : "rounded border border-foreground/10 bg-background/20 p-1"}>
                       <img src={preview.urls[reviewView]} alt={`${REVIEW_VIEW_LABELS[reviewView]} preview for ${preview.sourceName}`} className="max-h-40 w-full object-contain [image-rendering:auto]" />
                     </div>
                   </figure>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={accepting} className="inline-flex min-h-9 items-center gap-2 rounded-md bg-accent px-3 text-[10px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40" onClick={() => void acceptPreview()}>
+                    <Button variant="default" type="button" disabled={accepting} className="inline-flex min-h-9 items-center gap-2 px-3 text-xs disabled:opacity-40" onClick={() => void acceptPreview()}>
                       {accepting ? <LoaderCircle size={13} className="animate-spin" aria-hidden="true" /> : <Save size={13} aria-hidden="true" />}Save result
-                    </button>
-                    <button type="button" disabled={accepting} className="inline-flex min-h-9 items-center gap-2 rounded-md border border-white/15 px-3 text-[10px] font-semibold text-textMain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40" onClick={rejectPreview}><X size={13} aria-hidden="true" />Reject</button>
+                    </Button>
+                    <Button variant="secondary" type="button" disabled={accepting} className="inline-flex min-h-9 items-center gap-2 px-3 text-xs disabled:opacity-40" onClick={rejectPreview}><X size={13} aria-hidden="true" />Reject</Button>
                   </div>
                 </div>
               ) : null}
 
               {inferenceRunning ? (
-                <button type="button" className="inline-flex min-h-9 items-center gap-2 rounded-md border border-amber-300/25 px-3 text-[10px] font-semibold text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300" onClick={cancelInference}><Ban size={13} aria-hidden="true" />Cancel inference</button>
+                <Button variant="ghost" type="button" className="inline-flex min-h-9 items-center gap-2 px-3 text-xs text-warning-text" onClick={cancelInference}><Ban size={13} aria-hidden="true" />Cancel inference</Button>
               ) : (
-                <button
+                <Button variant="default"
                   type="button"
                   disabled={!inferenceReady || accepting || preview !== null}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md bg-accent px-3 text-[10px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
+                  className="inline-flex min-h-9 items-center gap-2 px-3 text-xs disabled:opacity-40"
                   onClick={() => void startInference()}
                 >
                   <Play size={13} aria-hidden="true" />Remove background
-                </button>
+                </Button>
               )}
             </div>
           </>

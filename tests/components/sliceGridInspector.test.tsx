@@ -281,7 +281,7 @@ describe("SliceGridInspector (G2-03)", () => {
     expect(screen.getByRole("status", { name: "" })).toHaveTextContent(/Press Escape to cancel/i);
   });
 
-  it("edits pixel stage, auto/fixed palette mode and preset controls", () => {
+  it("edits pixel stage, auto/fixed palette mode and preset controls", async () => {
     const setPixelEnabled = vi.fn(() => true);
     const setPixelSize = vi.fn(() => true);
     const setPixelColors = vi.fn(() => true);
@@ -299,7 +299,8 @@ describe("SliceGridInspector (G2-03)", () => {
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Enable pixel stage" }));
     expect(setPixelEnabled).toHaveBeenCalledWith(true);
-    fireEvent.change(screen.getByRole("combobox", { name: "Pixel target size" }), { target: { value: "64" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Pixel target size" }));
+    fireEvent.click(await screen.findByRole("option", { name: "64px" }));
     expect(setPixelSize).toHaveBeenCalledWith(64);
     const customSize = screen.getByRole("spinbutton", { name: "Custom pixel target size" });
     fireEvent.change(customSize, { target: { value: "37" } });
@@ -307,7 +308,8 @@ describe("SliceGridInspector (G2-03)", () => {
     expect(setPixelSize).toHaveBeenCalledWith(37);
     fireEvent.click(screen.getByRole("radio", { name: "Fixed palette" }));
     expect(setPixelFixedPalette).toHaveBeenCalledWith(["#0f380f", "#306230", "#8bac0f", "#9bbc0f"]);
-    fireEvent.change(screen.getByRole("combobox", { name: "Fixed palette preset" }), { target: { value: "pico-8" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Fixed palette preset" }));
+    fireEvent.click(await screen.findByRole("option", { name: "PICO-8" }));
     expect(setPixelFixedPalette).toHaveBeenCalledWith([
       "#000000", "#1d2b53", "#7e2553", "#008751", "#ab5236", "#5f574f", "#c2c3c7", "#fff1e8",
     ]);
@@ -358,7 +360,7 @@ describe("SliceGridInspector (G2-03)", () => {
     const view = render(<SliceGridInspector controller={controller({ pixel: fixedPixel })} />);
     expect(screen.getByRole("checkbox", { name: "Enable pixel stage" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Fixed palette" })).toBeChecked();
-    expect(screen.getByRole("combobox", { name: "Fixed palette preset" })).toHaveValue("pico-8");
+    expect(screen.getByRole("combobox", { name: "Fixed palette preset" })).toHaveTextContent("PICO-8");
 
     view.rerender(<SliceGridInspector controller={controller()} />);
     expect(screen.getByRole("checkbox", { name: "Enable pixel stage" })).not.toBeChecked();

@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useRef, useState, type DragEvent, type RefObject } from "react";
 import { AlertTriangle, FileImage, LoaderCircle, UploadCloud } from "lucide-react";
 
@@ -136,7 +137,7 @@ export function SliceSourceDropzone({
         setDragDepth((depth) => Math.max(0, depth - 1));
       }}
       onDrop={handleDrop}
-      className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-workspace p-4 sm:p-6"
+      className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-background p-4 sm:p-6"
     >
       <div
         onClick={(event) => {
@@ -145,19 +146,19 @@ export function SliceSourceDropzone({
           invokeBrowse();
         }}
         className={[
-          "studio-empty-card max-w-lg cursor-pointer transition-colors hover:border-white/16",
+          "studio-empty-card max-w-lg cursor-pointer transition-colors hover:border-foreground/16",
           dragActive
-            ? "border-accent bg-accent/10 shadow-glow"
+            ? "border-signal bg-signal/10 shadow-sm"
             : snapshot.status === "error"
-              ? "border-amber-400/45"
+              ? "border-warning/45"
               : "",
         ].join(" ")}
       >
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-white/10 bg-surface text-textMain">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-foreground/10 bg-secondary text-foreground">
           {busy ? (
-            <LoaderCircle className="motion-safe:animate-spin text-textMuted" size={24} aria-hidden="true" />
+            <LoaderCircle className="motion-safe:animate-spin text-muted-foreground" size={24} aria-hidden="true" />
           ) : snapshot.status === "error" ? (
-            <AlertTriangle className="text-amber-400" size={24} aria-hidden="true" />
+            <AlertTriangle className="text-warning-text" size={24} aria-hidden="true" />
           ) : dragActive ? (
             <FileImage size={24} aria-hidden="true" />
           ) : (
@@ -165,12 +166,12 @@ export function SliceSourceDropzone({
           )}
         </div>
 
-        <h1 id={titleId} className="text-lg font-semibold tracking-tight text-textMain sm:text-xl">
+        <h1 id={titleId} className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
           {dragActive ? "Drop the image or video here" : "Bring in an image or video"}
         </h1>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-          <button
+          <Button variant="default" size="sm"
             ref={(node) => {
               localBrowseButtonRef.current = node;
               if (browseButtonRef) browseButtonRef.current = node;
@@ -178,21 +179,21 @@ export function SliceSourceDropzone({
             type="button"
             disabled={inactive}
             onClick={invokeBrowse}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white shadow-glow hover:bg-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-45"
           >
             <FileImage size={14} aria-hidden="true" />
             Choose image or video
-          </button>
+          </Button>
           {snapshot.status === "error" && snapshot.error.retryable && onRetry ? (
-            <button
+            <Button variant="secondary"
               ref={retryButtonRef}
               type="button"
               disabled={inactive}
               onClick={invokeRetry}
-              className="min-h-10 rounded-md border border-white/10 bg-surface px-4 py-2 text-xs font-semibold text-textMain hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-45"
+              className="min-h-10 px-4 py-2 text-xs disabled:opacity-45"
             >
               Try again
-            </button>
+            </Button>
           ) : null}
         </div>
 
@@ -201,8 +202,8 @@ export function SliceSourceDropzone({
           role={snapshot.status === "error" || boundaryError ? "alert" : "status"}
           aria-live={snapshot.status === "error" || boundaryError ? "assertive" : "polite"}
           className={[
-            "mx-auto mt-4 min-h-5 max-w-sm text-[11px]",
-            snapshot.status === "error" || boundaryError ? "text-amber-300" : "text-textMuted",
+            "mx-auto mt-4 min-h-5 max-w-sm text-xs",
+            snapshot.status === "error" || boundaryError ? "text-warning-text" : "text-muted-foreground",
           ].join(" ")}
         >
           {boundaryError ?? statusCopy(snapshot, committing)}

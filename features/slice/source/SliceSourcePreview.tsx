@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { AlertTriangle, FileImage, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -116,28 +117,28 @@ export function SliceSourceMetadataBar({
       aria-label="Slice source metadata"
       data-slice-source-metadata=""
       className={[
-        "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/8 bg-panel/90 px-3",
+        "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-foreground/8 bg-surface-panel/90 px-3",
         compact ? "py-1.5" : "py-2",
       ].join(" ")}
     >
       <div className="min-w-0">
-        <p className="truncate text-xs font-semibold text-textMain">{metadata?.name ?? "Slice source"}</p>
+        <p className="truncate text-xs font-semibold text-foreground">{metadata?.name ?? "Slice source"}</p>
       </div>
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-3">
         {metadata ? (
-          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-textMuted">
+          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
             <div className="flex gap-1">
               <dt className="sr-only">Dimensions</dt>
-              <dd className="font-semibold text-textMain">{metadata.width} × {metadata.height}</dd>
+              <dd className="font-semibold text-foreground">{metadata.width} × {metadata.height}</dd>
             </div>
             <div className="flex gap-1">
               <dt className="sr-only">Size</dt>
-              <dd className="font-semibold text-textMain">{formatSourceByteSize(metadata.size)}</dd>
+              <dd className="font-semibold text-foreground">{formatSourceByteSize(metadata.size)}</dd>
             </div>
             <div className="flex gap-1">
               <dt className="sr-only">Format</dt>
               <dd
-                className="font-semibold text-textMain"
+                className="font-semibold text-foreground"
                 data-format-confidence={metadata.formatConfidence}
               >
                 {metadata.formatLabel}
@@ -198,18 +199,18 @@ export function SliceSourcePreview({
       aria-label={`Source preview: ${metadata.name}`}
       aria-busy={committing || undefined}
       data-slice-source-preview=""
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-workspace"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background"
     >
       <SliceSourceMetadataBar snapshot={snapshot} />
       {committing ? (
-        <p role="status" className="border-b border-white/10 bg-accent/10 px-4 py-2 text-center text-xs text-textMuted">
+        <p role="status" className="border-b border-foreground/10 bg-signal/10 px-4 py-2 text-center text-xs text-muted-foreground">
           Opening the validated source in Slice…
         </p>
       ) : null}
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-auto p-5 sm:p-8">
         <div
-          className="relative flex min-h-48 min-w-48 max-w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[conic-gradient(from_90deg_at_1px_1px,#20232b_90deg,#171920_0)] bg-[length:18px_18px] shadow-modal"
+          className="relative flex min-h-48 min-w-48 max-w-full items-center justify-center overflow-hidden rounded-xl border border-foreground/10 bg-checkered shadow-sm"
         >
           {preview.url ? (
             <img
@@ -219,20 +220,20 @@ export function SliceSourcePreview({
               className="block max-h-[min(68vh,760px)] max-w-full object-contain [image-rendering:auto]"
             />
           ) : preview.error ? (
-            <div role="alert" className="max-w-sm p-7 text-center text-amber-300">
+            <div role="alert" className="max-w-sm p-7 text-center text-warning-text">
               <AlertTriangle className="mx-auto mb-3" size={28} aria-hidden="true" />
               <p className="text-sm font-semibold">{preview.error.message}</p>
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={preview.retry}
-                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-surface px-4 py-2 text-xs font-bold text-textMain hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 px-4 py-2 text-xs"
               >
                 <RefreshCw size={14} aria-hidden="true" />
                 Retry preview
-              </button>
+              </Button>
             </div>
           ) : (
-            <div role="status" className="flex items-center gap-2 p-7 text-xs text-textMuted">
+            <div role="status" className="flex items-center gap-2 p-7 text-xs text-muted-foreground">
               <FileImage size={18} aria-hidden="true" />
               Preparing preview…
             </div>

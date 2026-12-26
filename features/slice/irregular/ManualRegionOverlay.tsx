@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React, { useEffect, useRef, useState } from "react";
 
 import type { EntityId, Rect } from "../../../core/project";
@@ -179,7 +180,7 @@ export function ManualRegionOverlay({
               height: bounds.height * transform.scale,
             }}
           >
-            <button
+            <Button variant="ghost"
               type="button"
               aria-label={`${label}, x ${bounds.x}, y ${bounds.y}, width ${bounds.width}, height ${bounds.height}`}
               aria-pressed={selected}
@@ -191,15 +192,15 @@ export function ManualRegionOverlay({
               onPointerUp={(event) => finishInteraction(event, true)}
               onPointerCancel={(event) => finishInteraction(event, false)}
               onKeyDown={(event) => handleKeyboard(event, region, "move")}
-              className={`pointer-events-auto absolute inset-0 overflow-hidden border-2 text-left outline-none transition-colors ${selected ? "border-amber-300 bg-amber-300/10 shadow-[0_0_0_1px_rgba(0,0,0,0.75),0_0_12px_rgba(252,211,77,0.35)]" : "border-cyan-300/85 bg-cyan-300/5 hover:bg-cyan-300/10"} ${region.hidden ? "border-dashed opacity-50" : ""}`}
+              className={`pointer-events-auto absolute inset-0 overflow-hidden border-2 text-left outline-none transition-colors ${selected ? "border-warning bg-warning/10 shadow-[0_0_0_1px_rgba(0,0,0,0.75),0_0_12px_color-mix(in_oklab,var(--warning)_35%,transparent)]" : "border-signal/85 bg-signal/5 hover:bg-signal/10"} ${region.hidden ? "border-dashed opacity-50" : ""}`}
               style={{ cursor: "move", touchAction: "none" }}
             >
-              <span className={`absolute left-0 top-0 max-w-full truncate px-1 py-0.5 font-mono text-[9px] font-bold ${selected ? "bg-amber-300 text-black" : "bg-cyan-300 text-black"}`}>
+              <span className={`absolute left-0 top-0 max-w-full truncate px-1 py-0.5 font-mono text-xs font-bold ${selected ? "bg-warning text-background" : "bg-signal text-background"}`}>
                 {index + 1} · {bounds.width}×{bounds.height}
               </span>
-            </button>
+            </Button>
             {selected ? RESIZE_HANDLES.map((handle) => (
-              <button
+              <Button variant="ghost"
                 key={handle}
                 type="button"
                 aria-label={`Resize ${label} from ${handle}`}
@@ -210,7 +211,7 @@ export function ManualRegionOverlay({
                 onPointerUp={(event) => finishInteraction(event, true)}
                 onPointerCancel={(event) => finishInteraction(event, false)}
                 onKeyDown={(event) => handleKeyboard(event, region, handle)}
-                className="pointer-events-auto absolute z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-sm border border-black bg-amber-300 shadow-[0_0_0_1px_rgba(252,211,77,0.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="pointer-events-auto absolute z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2"
                 style={{ ...HANDLE_STYLE[handle], touchAction: "none" }}
               />
             )) : null}

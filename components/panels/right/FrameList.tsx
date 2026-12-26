@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { FrameData, ImageMeta, DND_FRAME_TYPE, SlotData, BuilderAsset } from "../../../types";
 import { Layers, Trash2, Eye, EyeOff } from "lucide-react";
@@ -30,24 +31,24 @@ const FrameList: React.FC<FrameListProps> = ({
 
     const dragPreview = document.createElement("div");
     dragPreview.className =
-      "w-12 h-12 bg-accent/50 border-2 border-accent rounded-lg fixed -top-40";
+      "w-12 h-12 bg-signal/50 border-2 border-signal rounded-lg fixed -top-40";
     document.body.appendChild(dragPreview);
     e.dataTransfer.setDragImage(dragPreview, 24, 24);
     setTimeout(() => document.body.removeChild(dragPreview), 0);
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-panel-gradient">
-      <div className="h-10 bg-white/5 flex items-center px-4 border-b border-white/5">
-        <Layers size={14} className="text-accent mr-2" />
-        <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider">
+    <div className="flex-1 flex flex-col min-h-0 bg-surface-panel">
+      <div className="h-10 bg-foreground/5 flex items-center px-4 border-b border-foreground/5">
+        <Layers size={14} className="text-signal-text mr-2" />
+        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
           Workspace Resources ({frames.length})
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2">
         {frames.length === 0 ? (
-          <div className="py-10 text-center text-[10px] text-textMuted opacity-50 uppercase tracking-widest italic">
+          <div className="py-10 text-center text-xs text-muted-foreground opacity-50 uppercase tracking-widest italic">
             Empty Workspace
           </div>
         ) : (
@@ -65,12 +66,12 @@ const FrameList: React.FC<FrameListProps> = ({
                 onDragStart={(e) => handleDragStart(e, frame.id)}
                 className={`
                                     group flex items-center gap-3 p-2 rounded-xl border transition-all cursor-grab active:cursor-grabbing
-                                    ${isSelected ? "bg-accent/10 border-accent shadow-glow-sm" : "bg-black/20 border-white/5 hover:bg-white/5 hover:border-white/10"}
+                                    ${isSelected ? "bg-signal/10 border-signal shadow-sm" : "bg-background/20 border-foreground/5 hover:bg-foreground/5 hover:border-foreground/10"}
                                     ${isHidden ? "opacity-50 grayscale-[0.5]" : "opacity-100"}
                                 `}
               >
                 {/* Unificado: Thumbnail de Frame o de Asset en Slot */}
-                <div className="w-12 h-12 bg-checkered rounded-lg border border-white/10 flex items-center justify-center overflow-hidden shrink-0 relative">
+                <div className="w-12 h-12 bg-checkered rounded-lg border border-foreground/10 flex items-center justify-center overflow-hidden shrink-0 relative">
                   {asset ? (
                     <img
                       src={asset.src}
@@ -95,43 +96,43 @@ const FrameList: React.FC<FrameListProps> = ({
                       <img src={imageMeta.src} className="w-full h-full block" alt="" />
                     </div>
                   ) : (
-                    <div className="text-[10px] font-mono text-textMuted opacity-20">EMPTY</div>
+                    <div className="text-xs font-mono text-muted-foreground opacity-20">EMPTY</div>
                   )}
                 </div>
 
                 {/* Label */}
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] font-bold text-textMain truncate">
+                  <div className="text-xs font-bold text-foreground truncate">
                     Frame #{frame.id}{" "}
                     {asset && (
-                      <span className="text-[9px] text-accent font-normal">(Occupied)</span>
+                      <span className="text-xs text-signal-text font-normal">(Occupied)</span>
                     )}
                   </div>
-                  <div className="text-[9px] text-textMuted font-mono uppercase tracking-tighter opacity-60">
+                  <div className="text-xs text-muted-foreground font-mono uppercase tracking-tighter opacity-60">
                     {asset ? asset.name : `Geometry: ${frame.w}×${frame.h}`}
                   </div>
                 </div>
 
                 {/* Actions */}
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
+                  <Button variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       onToggleVisibility?.(frame.id);
                     }}
-                    className={`p-1.5 rounded-md transition-colors ${isHidden ? "text-accent hover:bg-accent/10" : "text-textMuted hover:text-white hover:bg-white/10"}`}
+                    className={`p-1.5 rounded-md transition-colors ${isHidden ? "text-signal-text hover:bg-signal/10" : "text-muted-foreground hover:text-foreground hover:bg-foreground/10"}`}
                   >
                     {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteFrame(idx);
                     }}
-                    className="p-1.5 hover:bg-red-500/10 rounded-md text-textMuted hover:text-red-400 transition-colors"
+                    className="p-1.5 hover:text-destructive-text"
                   >
                     <Trash2 size={14} />
-                  </button>
+                  </Button>
                 </div>
               </div>
             );

@@ -1,3 +1,5 @@
+import { ChoiceField } from "@/components/common/ChoiceField";
+import { Input } from "@/the-kit/components/ui/input";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { clampColorChannel, hexToHsv, hexToRgb, hsvToHex, rgbToHex, type HsvColor } from "./colorValue";
@@ -93,12 +95,12 @@ export function ColorPickerPopover({
         type="button"
         disabled={disabled}
         aria-label={`${name} swatch`}
-        className="group relative min-h-9 cursor-pointer border-r border-white/10 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:cursor-not-allowed"
+        className="group relative min-h-9 cursor-pointer border-r border-foreground/10 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal disabled:cursor-not-allowed"
       >
         <span
           aria-hidden="true"
           data-color={color}
-          className="absolute inset-1 rounded border border-white/10"
+          className="absolute inset-1 rounded border border-foreground/10"
           style={{ backgroundColor: color }}
         />
       </BasePopover.Trigger>
@@ -107,7 +109,7 @@ export function ColorPickerPopover({
           <BasePopover.Popup
             aria-label={`${name} color picker`}
             data-toolcraft-color-picker={name}
-            className="w-[236px] overflow-hidden rounded-lg border border-white/15 bg-panel text-textMain shadow-2xl outline-none"
+            className="w-[236px] overflow-hidden rounded-lg border border-foreground/15 bg-surface-panel text-foreground shadow-2xl outline-none"
           >
             <div
               ref={surfaceRef}
@@ -115,7 +117,7 @@ export function ColorPickerPopover({
               tabIndex={disabled ? -1 : 0}
               aria-label={`${name} saturation and brightness`}
               aria-describedby={instructionsId}
-              className="relative aspect-square w-full touch-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+              className="relative aspect-square w-full touch-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
               style={{ backgroundColor: hsvToHex({ h: draft.h, s: 1, v: 1 }) }}
               onKeyDown={handleSurfaceKey}
               onPointerDown={(event) => {
@@ -138,11 +140,11 @@ export function ColorPickerPopover({
                 onCancel();
               }}
             >
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-white to-transparent" />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-foreground to-transparent" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md"
+                className="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground shadow-md"
                 style={{ left: `${draft.s * 100}%`, top: `${(1 - draft.v) * 100}%`, backgroundColor: color }}
               />
             </div>
@@ -150,8 +152,8 @@ export function ColorPickerPopover({
               Arrow keys change saturation and brightness. Hold Shift for larger steps.
             </p>
 
-            <div className="space-y-2 border-t border-white/8 px-3 py-2.5">
-              <span className="text-[10px] font-semibold text-textMuted">Hue</span>
+            <div className="space-y-2 border-t border-foreground/8 px-3 py-2.5">
+              <span className="text-xs font-semibold text-muted-foreground">Hue</span>
               <div className="rounded-full bg-[linear-gradient(to_right,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] px-0">
                 <ToolcraftSliderPrimitive
                   min={0}
@@ -167,19 +169,19 @@ export function ColorPickerPopover({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 border-t border-white/8 px-2 py-3">
-              <select
+            <div className="flex items-center gap-1.5 border-t border-foreground/8 px-2 py-3">
+              <ChoiceField
                 aria-label={`${name} color format`}
                 value={format}
-                onChange={(event) => setFormat(event.currentTarget.value as ColorFormat)}
-                className="h-7 rounded border border-white/10 bg-input px-1.5 text-[10px] text-textMain outline-none focus:border-accent"
+                onValueChange={(nextValue) => setFormat(nextValue as ColorFormat)}
+
               >
                 <option value="hex">Hex</option>
                 <option value="rgb">RGB</option>
                 <option value="hsb">HSB</option>
-              </select>
+              </ChoiceField>
               {format === "hex" ? (
-                <input
+                <Input
                   type="text"
                   aria-label={`${name} picker hex`}
                   value={hexDraft}
@@ -200,10 +202,10 @@ export function ColorPickerPopover({
                       event.currentTarget.blur();
                     }
                   }}
-                  className="h-7 min-w-0 flex-1 rounded border border-white/10 bg-input px-2 font-mono text-xs text-textMain outline-none focus:border-accent"
+                  className="min-w-0 w-full"
                 />
               ) : channels.map((value, index) => (
-                <input
+                <Input
                   key={index}
                   type="number"
                   aria-label={`${name} ${format.toUpperCase()} channel ${index + 1}`}
@@ -220,7 +222,7 @@ export function ColorPickerPopover({
                     onColorChange(nextHex);
                   }}
                   onBlur={onCommit}
-                  className="h-7 min-w-0 flex-1 rounded border border-white/10 bg-input px-1 text-center font-mono text-[10px] text-textMain outline-none focus:border-accent"
+                  className="min-w-0 w-full"
                 />
               ))}
             </div>

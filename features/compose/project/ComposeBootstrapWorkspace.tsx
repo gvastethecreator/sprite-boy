@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -285,7 +286,7 @@ export function ComposeBootstrapWorkspace({
   return (
     <section
       aria-labelledby="compose-canvas-title"
-      className="flex h-full min-h-0 flex-col overflow-y-auto bg-workspace p-2 sm:p-3 md:overflow-hidden"
+      className="flex h-full min-h-0 flex-col overflow-y-auto bg-background p-2 sm:p-3 md:overflow-hidden"
       data-compose-canvas-first
       onDragEnter={(event) => {
         if (interactionDisabled || !event.dataTransfer.types.includes("Files")) return;
@@ -311,18 +312,18 @@ export function ComposeBootstrapWorkspace({
         if (!interactionDisabled) void importFiles(files, cell);
       }}
     >
-      <div className="mx-auto flex min-h-0 w-full max-w-[1800px] flex-1 flex-col overflow-hidden rounded-lg border border-white/10 bg-panel/70 shadow-xl">
-        <header className="flex min-h-12 shrink-0 items-center gap-3 border-b border-white/10 px-3">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1800px] flex-1 flex-col overflow-hidden rounded-lg border border-foreground/10 bg-surface-panel/70 shadow-xl">
+        <header className="flex min-h-12 shrink-0 items-center gap-3 border-b border-foreground/10 px-3">
           <div className="min-w-0">
-            <h1 id="compose-canvas-title" className="truncate text-sm font-semibold tracking-tight text-textMain">
+            <h1 id="compose-canvas-title" className="truncate text-sm font-semibold tracking-tight text-foreground">
               {composition?.name ?? "Preparing canvas…"}
             </h1>
-            <p className="font-mono text-[9px] text-textMuted">
+            <p className="font-mono text-xs text-muted-foreground">
               {composition ? `${composition.layerIds.length} ${composition.layerIds.length === 1 ? "layer" : "layers"}` : "Local project"}
             </p>
           </div>
-          <span className="ml-auto hidden text-[10px] text-textMuted sm:block">Drop images anywhere on the canvas</span>
-          {interactionDisabled ? <LoaderCircle size={14} className="animate-spin text-textMuted" aria-label="Importing image" /> : null}
+          <span className="ml-auto hidden text-xs text-muted-foreground sm:block">Drop images anywhere on the canvas</span>
+          {interactionDisabled ? <LoaderCircle size={14} className="animate-spin text-muted-foreground" aria-label="Importing image" /> : null}
         </header>
 
         {composition ? (
@@ -344,29 +345,29 @@ export function ComposeBootstrapWorkspace({
             role={feedback.kind === "error" ? "alert" : "status"}
             aria-live={feedback.kind === "error" ? "assertive" : "polite"}
             aria-label={feedback.message}
-            className={`flex shrink-0 items-center gap-2 border-b px-3 py-2 text-[10px] ${feedback.kind === "error" ? "border-red-400/25 bg-red-400/10 text-red-100" : "border-emerald-400/25 bg-emerald-400/10 text-emerald-100"}`}
+            className={`flex shrink-0 items-center gap-2 border-b px-3 py-2 text-xs ${feedback.kind === "error" ? "border-destructive/25 bg-destructive/10 text-destructive-text" : "border-success/25 bg-success/10 text-success-text"}`}
           >
             {feedback.kind === "error" ? <AlertTriangle size={13} aria-hidden="true" /> : <CheckCircle2 size={13} aria-hidden="true" />}
             <span className="min-w-0 flex-1">{feedback.message}</span>
             {feedback.cleanupAssetId ? (
-              <button
+              <Button variant="ghost"
                 type="button"
                 disabled={interactionDisabled}
                 onClick={() => void retryCleanup(feedback.cleanupAssetId as EntityId)}
-                className="rounded-md border border-current/30 px-2 py-1 font-semibold hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current disabled:opacity-50"
+                className="px-2 py-1 disabled:opacity-50"
               >
                 Retry cleanup
-              </button>
+              </Button>
             ) : null}
             {feedback.kind === "error" ? (
-              <button
+              <Button variant="ghost"
                 type="button"
                 disabled={interactionDisabled}
                 onClick={() => openPicker(selectedCell)}
-                className="rounded-md border border-current/30 px-2 py-1 font-semibold hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current disabled:opacity-50"
+                className="px-2 py-1 disabled:opacity-50"
               >
                 Choose another
-              </button>
+              </Button>
             ) : null}
           </div>
         ) : null}
@@ -398,7 +399,7 @@ export function ComposeBootstrapWorkspace({
             <ComposeLayersPanel store={store} disabled={interactionDisabled} />
           </div>
         ) : (
-          <div className="flex flex-1 items-center justify-center text-xs text-textMuted" role="status">Preparing blank canvas…</div>
+          <div className="flex flex-1 items-center justify-center text-xs text-muted-foreground" role="status">Preparing blank canvas…</div>
         )}
       </div>
     </section>

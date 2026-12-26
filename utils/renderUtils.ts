@@ -74,6 +74,11 @@ export function calculateGeometry(width: number, height: number, grid: GridConfi
 }
 
 let cachedPattern: CanvasPattern | null = null;
+let cachedColors = "";
+
+function themeColor(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+}
 
 /** Stateful renderer that draws the sprite-sheet canvas (checkerboard, grid, frames, overlays, rulers). */
 export class CanvasRenderer {
@@ -100,7 +105,7 @@ export class CanvasRenderer {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.restore();
-      ctx.fillStyle = "#050505";
+      ctx.fillStyle = themeColor("background");
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
       if (currentMode === AppMode.ANIMATION && activeAnimation) {
         this.renderDualView(state, canvasWidth, canvasHeight);
@@ -108,7 +113,8 @@ export class CanvasRenderer {
         ctx.save();
         ctx.translate(offset.x, offset.y);
         ctx.scale(scale, scale);
-        if (templateConfig?.backgroundColor && templateConfig.backgroundColor !== "transparent") {
+        // Slice previews the source alpha independently of the sheet export background.
+        if (!state.canonicalSliceOverlayActive && templateConfig?.backgroundColor && templateConfig.backgroundColor !== "transparent") {
           ctx.fillStyle = templateConfig.backgroundColor;
           ctx.fillRect(0, 0, width, height);
         } else {
@@ -123,10 +129,10 @@ export class CanvasRenderer {
           }
         }
         if (isDragOverCanvas && currentMode === AppMode.BUILDER) {
-          ctx.strokeStyle = "#3b82f6";
+          ctx.strokeStyle = themeColor("signal");
           ctx.lineWidth = 4 / scale;
           ctx.strokeRect(0, 0, width, height);
-          ctx.fillStyle = "rgba(59, 130, 246, 0.1)";
+          ctx.fillStyle = `color-mix(in srgb, ${themeColor("signal")} 10%, transparent)`;
           ctx.fillRect(0, 0, width, height);
         }
         if (scale > 12 && !state.canonicalSliceOverlayActive) {
@@ -230,9 +236,9 @@ export class CanvasRenderer {
         const y = marginY + r * (cellH + paddingY);
 
         if (isHovered) {
-          ctx.fillStyle = "rgba(59, 130, 246, 0.15)";
+          ctx.fillStyle = `color-mix(in srgb, ${themeColor("signal")} 15%, transparent)`;
           ctx.fillRect(x, y, cellW, cellH);
-          ctx.strokeStyle = "#3b82f6";
+          ctx.strokeStyle = themeColor("signal");
           ctx.lineWidth = 2 / scale;
           ctx.strokeRect(x, y, cellW, cellH);
         }
@@ -278,7 +284,7 @@ export class CanvasRenderer {
         }
 
         if (isSelected) {
-          ctx.strokeStyle = "#3b82f6";
+          ctx.strokeStyle = themeColor("signal");
           ctx.lineWidth = 2 / scale;
           ctx.strokeRect(x, y, cellW, cellH);
           this.drawFrameLabel(ctx, idx, x, y, cellW, cellH, scale, labelConfig);
@@ -317,7 +323,7 @@ export class CanvasRenderer {
       );
       if (rows * cols < 5000) {
         ctx.save();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+        ctx.strokeStyle = `color-mix(in srgb, ${themeColor("foreground")} 40%, transparent)`;
         ctx.lineWidth = 1 / scale;
         ctx.beginPath();
         for (let r = 0; r < rows; r++) {
@@ -335,7 +341,7 @@ export class CanvasRenderer {
     if (selectedFrameIndex !== null && frames[selectedFrameIndex]) {
       const f = frames[selectedFrameIndex];
       if (f.hidden && !isExport) return;
-      ctx.strokeStyle = "#3b82f6";
+      ctx.strokeStyle = themeColor("signal");
       ctx.lineWidth = 2 / scale;
       ctx.strokeRect(f.x, f.y, f.w, f.h);
       this.drawFrameLabel(ctx, f.id, f.x, f.y, f.w, f.h, scale, labelConfig);
@@ -377,7 +383,7 @@ export class CanvasRenderer {
     ctx.lineWidth = 2 / scale;
     frames.forEach((f) => {
       if (!f.hidden && usedFrameIds.has(f.id)) {
-        ctx.strokeStyle = "#fbbf24";
+        ctx.strokeStyle = themeColor("warning");
         ctx.strokeRect(f.x, f.y, f.w, f.h);
       }
     });
@@ -386,7 +392,7 @@ export class CanvasRenderer {
     if (currentKf) {
       const f = frames.find((fr) => fr.id === currentKf.sourceIndex);
       if (f && !f.hidden) {
-        ctx.strokeStyle = "#3b82f6";
+        ctx.strokeStyle = themeColor("signal");
         ctx.lineWidth = 3 / scale;
         ctx.strokeRect(f.x, f.y, f.w, f.h);
         this.drawFrameLabel(ctx, f.id, f.x, f.y, f.w, f.h, scale, labelConfig);
@@ -401,9 +407,9 @@ export class CanvasRenderer {
     ctx.rect(midX, 0, cw - midX, ch);
     ctx.clip();
 
-    ctx.fillStyle = "#0a0a0c";
+    ctx.fillStyle = themeColor("well-solid");
     ctx.fillRect(midX, 0, cw - midX, ch);
-    ctx.strokeStyle = "#27272a";
+    ctx.strokeStyle = themeColor("border");
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(midX, 0);
@@ -421,7 +427,7 @@ export class CanvasRenderer {
     this.drawCheckerboard(ctx, previewSize, previewSize);
     ctx.restore();
 
-    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    ctx.strokeStyle = `color-mix(in srgb, ${themeColor("foreground")} 5%, transparent)`;
     ctx.strokeRect(0, 0, previewSize, previewSize);
 
     if (currentKf) {
@@ -472,7 +478,7 @@ export class CanvasRenderer {
       }
     }
 
-    ctx.fillStyle = "white";
+    ctx.fillStyle = themeColor("foreground");
     ctx.font = "bold 11px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`${activeAnimation.name.toUpperCase()}`, previewSize / 2, previewSize + 30);
@@ -488,7 +494,7 @@ export class CanvasRenderer {
     py: number,
     curScale: number,
   ) {
-    ctx.strokeStyle = "#ef4444";
+    ctx.strokeStyle = themeColor("destructive");
     ctx.lineWidth = 1.5 / curScale;
     ctx.beginPath();
     const pl = 8 / curScale;
@@ -502,17 +508,21 @@ export class CanvasRenderer {
   }
 
   private static drawCheckerboard(ctx: CanvasRenderingContext2D, w: number, h: number) {
-    if (!cachedPattern) {
+    const base = themeColor("well-solid");
+    const tile = themeColor("muted");
+    const colors = base + "/" + tile;
+    if (!cachedPattern || cachedColors !== colors) {
       const pC = document.createElement("canvas");
       pC.width = 32;
       pC.height = 32;
       const pX = pC.getContext("2d");
       if (pX) {
-        pX.fillStyle = "#141418";
+        pX.fillStyle = base;
         pX.fillRect(0, 0, 32, 32);
-        pX.fillStyle = "#1c1c22";
+        pX.fillStyle = tile;
         pX.fillRect(0, 0, 16, 16);
         pX.fillRect(16, 16, 16, 16);
+        cachedColors = colors;
         cachedPattern = ctx.createPattern(pC, "repeat");
       }
     }
@@ -537,7 +547,7 @@ export class CanvasRenderer {
     const startY = Math.max(0, Math.floor(-off.y / sc));
     const endY = Math.min(h, Math.ceil((ch - off.y) / sc));
     const op = Math.min(0.15, (sc - 12) / 60);
-    ctx.strokeStyle = `rgba(255, 255, 255, ${op})`;
+    ctx.strokeStyle = `color-mix(in srgb, ${themeColor("foreground")} ${op * 100}%, transparent)`;
     ctx.lineWidth = 1 / sc;
     ctx.beginPath();
     for (let x = startX; x <= endX; x++) {

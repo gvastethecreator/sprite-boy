@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React, { useRef, useState, useEffect, useMemo } from "react";
 import {
   Grid,
@@ -182,7 +183,7 @@ const Timeline: React.FC = () => {
       );
     } else {
       const f = source.frameData;
-      if (!source.src || !imageMeta) return <div className="text-[8px] opacity-20">EMPTY</div>;
+      if (!source.src || !imageMeta) return <div className="text-xs opacity-20">EMPTY</div>;
       return (
         <div className="w-full h-full flex items-center justify-center">
           <div
@@ -216,15 +217,15 @@ const Timeline: React.FC = () => {
   };
 
   return (
-    <div className="h-full flex flex-col relative bg-panel z-10 shadow-3d-hover border-t border-white/5 timeline-area">
-      <div className="h-10 bg-surface border-b border-white/5 flex items-center justify-between px-4 shrink-0 select-none">
-        <div className="flex items-center gap-3 text-textMuted">
-          {isAnimationMode ? <Clock size={16} className="text-accent" /> : <Grid size={16} />}
-          <span className="text-xs font-bold uppercase tracking-widest text-textMain">
+    <div className="h-full flex flex-col relative bg-surface-panel z-10 shadow-sm border-t border-foreground/5 timeline-area">
+      <div className="h-10 bg-secondary border-b border-foreground/5 flex items-center justify-between px-4 shrink-0 select-none">
+        <div className="flex items-center gap-3 text-muted-foreground">
+          {isAnimationMode ? <Clock size={16} className="text-signal-text" /> : <Grid size={16} />}
+          <span className="text-ui font-medium text-foreground">
             {isAnimationMode && activeAnimation ? activeAnimation.name : "Frame Selection"}
           </span>
           {isAnimationMode && activeAnimation && (
-            <span className="text-textMain font-mono text-sm px-2">
+            <span className="text-foreground font-mono text-sm px-2">
               {(playbackFrameIndex! + 1).toString().padStart(2, "0")}
               <span className="opacity-50">/</span>
               {activeAnimation.keyframes.length.toString().padStart(2, "0")}
@@ -233,62 +234,62 @@ const Timeline: React.FC = () => {
         </div>
 
         {isAnimationMode && (
-          <div className="flex items-center gap-2 bg-input p-1 rounded-md border border-white/5">
-            <button
+          <div className="flex items-center gap-2 bg-well p-1 rounded-md border border-foreground/5">
+            <Button variant="ghost"
               onClick={() => onStepFrame?.(-1)}
-              className="p-1.5 hover:bg-white/10 rounded-sm text-textMuted hover:text-white transition-all active:scale-90"
+              className="p-1.5 active:scale-90"
             >
               <SkipBack size={12} />
-            </button>
-            <button
+            </Button>
+            <Button variant="default"
               onClick={() => setIsPlaying?.(!isPlaying)}
-              className={`w-6 h-6 rounded-sm flex items-center justify-center transition-all ${isPlaying ? "bg-accent text-white" : "text-textMain hover:bg-white/10"}`}
+              className={`w-6 h-6 rounded-sm flex items-center justify-center transition-all ${isPlaying ? "bg-signal text-signal-foreground" : "text-foreground hover:bg-foreground/10"}`}
             >
               {isPlaying ? (
                 <Pause size={12} fill="currentColor" />
               ) : (
                 <Play size={12} fill="currentColor" className="ml-0.5" />
               )}
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => {
                 setIsPlaying?.(false);
                 onStepFrame?.(-9999);
               }}
-              className="p-1.5 hover:bg-white/10 rounded-sm text-textMuted hover:text-white transition-all active:scale-90"
+              className="p-1.5 active:scale-90"
             >
               <Square size={10} fill="currentColor" />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => onStepFrame?.(1)}
-              className="p-1.5 hover:bg-white/10 rounded-sm text-textMuted hover:text-white transition-all active:scale-90"
+              className="p-1.5 active:scale-90"
             >
               <SkipForward size={12} />
-            </button>
+            </Button>
           </div>
         )}
 
         {isAnimationMode && (
-          <button
+          <Button variant="ghost"
             onClick={() => setShowTray(!showTray)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all duration-200 border ${showTray ? "border-accent text-accent bg-accent/10" : "border-transparent text-textMuted hover:bg-white/5"}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-ui font-medium transition-all duration-200 border ${showTray ? "border-signal text-signal-text bg-signal/10" : "border-transparent text-muted-foreground hover:bg-foreground/5"}`}
           >
             {showTray ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
             Add Frames
-          </button>
+          </Button>
         )}
       </div>
 
       <div
         ref={scrollContainerRef}
-        className={`flex-1 bg-input overflow-x-auto p-4 flex items-center relative transition-colors duration-200 ${isDragOverTimeline ? "bg-accent/5" : ""}`}
+        className={`flex-1 bg-well overflow-x-auto p-4 flex items-center relative transition-colors duration-200 ${isDragOverTimeline ? "bg-signal/5" : ""}`}
         onDragOver={handleContainerDragOver}
         onDragLeave={() => setIsDragOverTimeline(false)}
         onDrop={handleContainerDrop}
       >
         {isDragOverTimeline && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-            <div className="bg-accent text-white px-6 py-4 rounded-xl shadow-lg font-bold text-sm flex items-center gap-3 border border-white/20">
+            <div className="bg-signal text-signal-foreground px-6 py-4 rounded-xl shadow-lg font-bold text-sm flex items-center gap-3 border border-foreground/20">
               <PlusCircle size={24} /> Drop to Add Keyframe
             </div>
           </div>
@@ -298,17 +299,17 @@ const Timeline: React.FC = () => {
           {isAnimationMode && activeAnimation ? (
             activeAnimation.keyframes.length === 0 ? (
               <div
-                className="w-full h-32 flex flex-col items-center justify-center border border-dashed border-white/10 rounded-lg bg-white/5 hover:bg-white/10 hover:border-accent/50 group cursor-pointer transition-all select-none"
+                className="w-full h-32 flex flex-col items-center justify-center border border-dashed border-foreground/10 rounded-lg bg-foreground/5 hover:bg-foreground/10 hover:border-signal/50 group cursor-pointer transition-all select-none"
                 onClick={() => setShowTray(true)}
               >
-                <div className="p-4 rounded-full bg-surface mb-3">
+                <div className="p-4 rounded-full bg-secondary mb-3">
                   <Layers
                     size={24}
-                    className="text-textMuted group-hover:text-accent transition-colors"
+                    className="text-muted-foreground group-hover:text-signal-text transition-colors"
                   />
                 </div>
-                <span className="text-sm font-medium text-textMain">Timeline is Empty</span>
-                <div className="flex items-center gap-1 text-xs text-textMuted mt-1">
+                <span className="text-sm font-medium text-foreground">Timeline is Empty</span>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
                   <span>Drag frames/assets here or click "Add Frames"</span>
                 </div>
               </div>
@@ -335,22 +336,22 @@ const Timeline: React.FC = () => {
                     <div
                       className={`absolute -top-3 left-1/2 -translate-x-1/2 transition-opacity duration-200 ${isPlayingFrame ? "opacity-100" : "opacity-0"}`}
                     >
-                      <div className="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-accent"></div>
+                      <div className="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-signal"></div>
                     </div>
                     <div
-                      className={`flex-1 rounded-lg flex flex-col overflow-hidden transition-all duration-200 border ${isPlayingFrame ? "bg-surface border-accent ring-1 ring-accent" : isSelected ? "bg-panel border-white/40" : "bg-panel border-white/10 hover:border-white/30"}`}
+                      className={`flex-1 rounded-lg flex flex-col overflow-hidden transition-all duration-200 border ${isPlayingFrame ? "bg-secondary border-signal ring-1 ring-signal" : isSelected ? "bg-surface-panel border-foreground/40" : "bg-surface-panel border-foreground/10 hover:border-foreground/30"}`}
                     >
                       <div className="flex-1 relative p-2 bg-checkered">
                         {source ? (
                           renderSourceThumbnail(source)
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-red-500 text-xs">
+                          <div className="w-full h-full flex items-center justify-center text-destructive-text text-xs">
                             !
                           </div>
                         )}
                       </div>
                       <div
-                        className={`h-6 text-[10px] font-mono flex items-center justify-center border-t border-white/5 font-bold ${isPlayingFrame ? "bg-accent text-white" : "bg-surface text-textMuted"}`}
+                        className={`h-6 text-xs font-mono flex items-center justify-center border-t border-foreground/5 font-bold ${isPlayingFrame ? "bg-signal text-signal-foreground" : "bg-secondary text-muted-foreground"}`}
                       >
                         {idx + 1}
                       </div>
@@ -360,7 +361,7 @@ const Timeline: React.FC = () => {
               })
             )
           ) : slicerSources.length === 0 ? (
-            <div className="w-full h-full flex flex-col items-center justify-center text-sm text-textMuted opacity-50 select-none">
+            <div className="w-full h-full flex flex-col items-center justify-center text-sm text-muted-foreground opacity-50 select-none">
               <Layers size={36} className="mb-2 opacity-50" />
               <span className="italic">Workspace grid is not initialized.</span>
             </div>
@@ -372,13 +373,13 @@ const Timeline: React.FC = () => {
                 className="relative group flex-shrink-0 w-[72px] h-[90px] cursor-pointer select-none flex flex-col"
               >
                 <div
-                  className={`flex-1 rounded-lg flex flex-col overflow-hidden transition-all duration-200 border ${selectedFrameIndex === source.id ? "bg-panel border-accent ring-1 ring-accent shadow-sm" : "bg-panel border-white/10 hover:border-white/30"}`}
+                  className={`flex-1 rounded-lg flex flex-col overflow-hidden transition-all duration-200 border ${selectedFrameIndex === source.id ? "bg-surface-panel border-signal ring-1 ring-signal shadow-sm" : "bg-surface-panel border-foreground/10 hover:border-foreground/30"}`}
                 >
                   <div className="flex-1 relative p-1.5 bg-checkered">
                     {renderSourceThumbnail(source)}
                   </div>
                   <div
-                    className={`h-5 text-[10px] font-mono flex items-center justify-center border-t border-white/5 ${selectedFrameIndex === source.id ? "bg-accent text-white" : "bg-surface text-textMuted"}`}
+                    className={`h-5 text-xs font-mono flex items-center justify-center border-t border-foreground/5 ${selectedFrameIndex === source.id ? "bg-signal text-signal-foreground" : "bg-secondary text-muted-foreground"}`}
                   >
                     {source.id}
                   </div>
@@ -390,37 +391,37 @@ const Timeline: React.FC = () => {
       </div>
 
       {isAnimationMode && showTray && (
-        <div className="absolute bottom-full left-2 right-2 h-[210px] bg-panel border border-white/10 shadow-xl z-30 flex flex-col rounded-t-xl animate-slide-up origin-bottom">
-          <div className="h-10 bg-surface px-4 flex items-center justify-between border-b border-white/5 rounded-t-xl select-none">
+        <div className="absolute bottom-full left-2 right-2 h-[210px] bg-surface-panel border border-foreground/10 shadow-xl z-30 flex flex-col rounded-t-xl animate-slide-up origin-bottom">
+          <div className="h-10 bg-secondary px-4 flex items-center justify-between border-b border-foreground/5 rounded-t-xl select-none">
             <div className="flex items-center gap-4">
-              <span className="text-xs font-bold text-textMain uppercase tracking-wider flex items-center gap-2">
-                <Grid size={14} className="text-accent" /> Frame Picker
+              <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                <Grid size={14} className="text-signal-text" /> Frame Picker
               </span>
-              <div className="flex bg-black/40 rounded-lg p-0.5 border border-white/5">
-                <button
+              <div className="flex bg-background/40 rounded-lg p-0.5 border border-foreground/5">
+                <Button variant="default"
                   onClick={() => setSourceType("slicer")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[10px] font-bold uppercase transition-all ${sourceType === "slicer" ? "bg-accent text-white shadow-sm" : "text-textMuted hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase transition-all ${sourceType === "slicer" ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Scissors size={12} /> Slicer / Grid
-                </button>
-                <button
+                </Button>
+                <Button variant="default"
                   onClick={() => setSourceType("builder")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[10px] font-bold uppercase transition-all ${sourceType === "builder" ? "bg-accent text-white shadow-sm" : "text-textMuted hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase transition-all ${sourceType === "builder" ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Box size={12} /> Builder Slots
-                </button>
+                </Button>
               </div>
             </div>
-            <button
+            <Button variant="ghost"
               onClick={() => setShowTray(false)}
-              className="hover:bg-white/10 p-1.5 rounded-full active:scale-90 transition-transform"
+              className="p-1.5 active:scale-90"
             >
-              <X size={14} className="text-textMuted hover:text-white" />
-            </button>
+              <X size={14} className="text-muted-foreground hover:text-foreground" />
+            </Button>
           </div>
-          <div className="flex-1 overflow-x-auto p-4 flex gap-3 bg-black/40 custom-scrollbar items-center">
+          <div className="flex-1 overflow-x-auto p-4 flex gap-3 bg-background/40 custom-scrollbar items-center">
             {availableSources.length === 0 ? (
-              <div className="w-full text-center text-xs text-textMuted py-8">
+              <div className="w-full text-center text-xs text-muted-foreground py-8">
                 No {sourceType === "slicer" ? "frames" : "builder slots"} found.
               </div>
             ) : (
@@ -428,15 +429,15 @@ const Timeline: React.FC = () => {
                 <div
                   key={source.id}
                   onClick={() => onAddKeyframe?.(source.id)}
-                  className="relative group flex-shrink-0 w-[64px] h-[64px] bg-panel border border-white/10 hover:border-accent hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer rounded-md overflow-hidden animate-fade-in"
+                  className="relative group flex-shrink-0 w-[64px] h-[64px] bg-surface-panel border border-foreground/10 hover:border-signal hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer rounded-md overflow-hidden animate-fade-in"
                   style={{ animationDelay: `${i * 20}ms` }}
                 >
                   <div className="absolute inset-0 bg-checkered opacity-50"></div>
                   <div className="absolute inset-0 p-1 z-10">{renderSourceThumbnail(source)}</div>
-                  <div className="absolute inset-0 bg-accent/80 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity z-20 font-bold text-lg backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-signal/80 flex items-center justify-center text-foreground opacity-0 group-hover:opacity-100 transition-opacity z-20 font-bold text-lg backdrop-blur-sm">
                     <PlusCircle size={24} />
                   </div>
-                  <div className="absolute bottom-0 right-0 px-1 bg-black/60 text-[8px] text-white font-mono z-30">
+                  <div className="absolute bottom-0 right-0 px-1 bg-background/60 text-xs text-foreground font-mono z-30">
                     #{source.id}
                   </div>
                 </div>

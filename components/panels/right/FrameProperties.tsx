@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { FrameData } from "../../../types";
 import { Grid, Scissors, Copy } from "lucide-react";
@@ -54,25 +55,25 @@ const FrameProperties: React.FC<FramePropertiesProps> = ({
       </div>
 
       <div className="flex gap-2 pt-2">
-        <button
+        <Button variant="ghost"
           onClick={() => onDuplicate?.(frame.id)}
-          className="flex-1 py-2 btn-3d rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5"
+          className="flex-1 py-2 btn-3d text-xs flex items-center justify-center gap-1.5"
         >
           <Copy size={12} /> Duplicate
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost"
           onClick={() => onToAsset?.(frame.id)}
-          className="flex-1 py-2 bg-accent/10 hover:bg-accent/20 border border-accent/30 text-accent rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5 transition-colors"
+          className="flex-1 py-2 text-xs flex items-center justify-center gap-1.5"
         >
           <Scissors size={12} /> To Library
-        </button>
+        </Button>
       </div>
 
-      <div className="flex justify-between items-center bg-black/30 px-4 py-3 rounded-lg border border-white/5 mt-2 shadow-inner-depth">
-        <span className="text-[10px] text-textMuted font-bold uppercase tracking-wider">
+      <div className="flex justify-between items-center bg-background/30 px-4 py-3 rounded-lg border border-foreground/5 mt-2 shadow-sm">
+        <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
           Reference
         </span>
-        <span className="text-lg font-mono text-accent drop-shadow-md">#{frame.id}</span>
+        <span className="text-lg font-mono text-signal-text drop-shadow-md">#{frame.id}</span>
       </div>
     </Section>
   </>

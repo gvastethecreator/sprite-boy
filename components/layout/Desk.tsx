@@ -1,8 +1,10 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { NumberField } from "@/the-kit/components/ui/number-field";
 import { applyCompositionLayout } from "../../features/compose/layout/compositionLayoutEditor";
 import { Field } from "./Fields";
 import { spacedCells, stamps } from "../../core/engine/timeline";
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileImage, PencilLine, PlayCircle, Upload, Pause, Play } from "lucide-react";
 import { useCanonicalProject } from "../../contexts/CanonicalProjectContext";
 import { useProject } from "../../contexts/ProjectContext";
 
@@ -147,12 +149,12 @@ export function Desk({
         e.ctrlKey ||
         e.altKey ||
         e.metaKey ||
-        document.querySelector("[role=dialog],[role=menu]")
+        document.querySelector("[role=dialog],[role=menu],[role=listbox]")
       )
         return;
       if (
         e.target instanceof Element &&
-        e.target.closest("input,select,textarea,[contenteditable=true]")
+        e.target.closest("input,select,textarea,[contenteditable=true],[role=tab],[role=combobox],[role=spinbutton],[role=slider],[role=option]")
       )
         return;
       if (e.key === "Escape") play(false);
@@ -218,6 +220,29 @@ export function Desk({
         }}
       >
         <section className="sb-intro">
+          <div className="sb-welcome">
+            <h1>Make a sprite animation</h1>
+            <p>Drop a sheet or video here, or draw your first frame.</p>
+          </div>
+          <div className="sb-modes">
+            <section className="sb-mode surface-card">
+              <FileImage aria-hidden />
+              <h2>Slice a sheet</h2>
+              <p>Cut an image into frames or take them from a video.</p>
+            <Button variant="default" className={primary} disabled={locked} onClick={browse}>
+              <Upload aria-hidden />Choose a file
+            </Button>
+            </section>
+            <section className="sb-mode surface-card">
+              <PencilLine aria-hidden />
+              <h2>Draw frame by frame</h2>
+              <p>Start with a blank canvas or import a sequence of images.</p>
+              <Button variant="secondary" className={btn} onClick={() => navigate("animate")}>
+                <PencilLine aria-hidden />Animate by hand
+              </Button>
+            </section>
+          </div>
+          <div className="sb-demo">
           <div className="sb-sample" aria-hidden>
             {[0, 1, 2, 3].map((i) => (
               <span
@@ -229,13 +254,7 @@ export function Desk({
               />
             ))}
           </div>
-          <h1>Start with a sprite sheet.</h1>
-          <p>Drop an image or video here, or try the eight-frame run.</p>
-          <div className="sb-line">
-            <button className={primary} disabled={locked} onClick={browse}>
-              Choose a file
-            </button>
-            <button
+            <Button variant="secondary"
               className={btn}
               disabled={locked}
               onClick={() =>
@@ -248,13 +267,10 @@ export function Desk({
                 })
               }
             >
-              Try the sample
-            </button>
+              <PlayCircle aria-hidden />Try the sample
+            </Button>
           </div>
-          <button className={btn + " sb-hand"} onClick={() => navigate("animate")}>
-            Animate by hand
-          </button>
-          <p>Start with a blank canvas or import several images.</p>
+
           {feedback}
         </section>
       </main>
@@ -299,7 +315,7 @@ export function Desk({
           <p>Check the grid, then preview your frames.</p>
           <div className="sb-line">
             {(["auto", "manual"] as const).map((m) => (
-              <button
+              <Button variant={grid.draft.mode === m ? "default" : "secondary"}
                 key={m}
                 disabled={locked}
                 className={btn}
@@ -307,30 +323,21 @@ export function Desk({
                 onClick={() => grid.setMode(m)}
               >
                 {m === "auto" ? "Auto" : "Manual"}
-              </button>
+              </Button>
             ))}
           </div>
           <div className="sb-line">
             {(["Columns", "Rows"] as const).map((label, i) => (
-              <label key={label}>
-                {label}
-                <input
-                  type="number"
-                  min={1}
-                  className="sb-field"
+              <div className="ed-field" key={label}>
+                <span>{label}</span>
+                <NumberField aria-label={label} min={1} scrub meter="none"
                   disabled={locked || grid.draft.mode === "auto"}
-                  value={
-                    grid.draft.mode === "auto"
-                      ? ((i ? grid.effectiveLayout?.rows : grid.effectiveLayout?.cols) ?? "")
-                      : i
-                        ? grid.manualRowsInput
-                        : grid.manualColsInput
-                  }
-                  onChange={(e) =>
-                    (i ? grid.setManualRowsInput : grid.setManualColsInput)(e.target.value)
-                  }
+                  value={grid.draft.mode === "auto"
+                    ? (i ? grid.effectiveLayout?.rows : grid.effectiveLayout?.cols)
+                    : Number(i ? grid.manualRowsInput : grid.manualColsInput)}
+                  onValueChange={(n) => (i ? grid.setManualRowsInput : grid.setManualColsInput)(String(n))}
                 />
-              </label>
+              </div>
             ))}
           </div>
           {grid.draft.mode === "manual" && (
@@ -349,13 +356,13 @@ export function Desk({
                   />
                 ))}
               </div>
-              <button
+              <Button variant="secondary"
                 className={btn}
                 disabled={locked || !count}
                 onClick={() => run("Swapping grids…", swapGrids)}
               >
                 Swap grids with Compose
-              </button>
+              </Button>
               <p>Swap rows, columns and a shared gap. Margins stay on the sheet.</p>
               {custom && (
                 <p>Use the outlined cells directly, without trimming or pixel processing.</p>
@@ -368,32 +375,32 @@ export function Desk({
             <p role="alert">Use whole numbers that fit the sheet.</p>
           )}
           {custom ? (
-            <button
+            <Button variant="default"
               className={primary}
               disabled={locked || !count || !!grid.validationIssues.length}
               onClick={() => run("Saving frames…", cutSpaced)}
             >
               Use {count} spaced frames
-            </button>
+            </Button>
           ) : processing ? (
-            <button className={btn} onClick={results.cancel}>
+            <Button variant="secondary" className={btn} onClick={results.cancel}>
               Cancel slicing
-            </button>
+            </Button>
           ) : ready ? (
             <>
-              <button
+              <Button variant="default"
                 className={primary}
                 disabled={locked}
                 onClick={() => run("Saving frames…", accept)}
               >
                 Use these frames
-              </button>
-              <button className={btn} disabled={locked} onClick={results.clear}>
+              </Button>
+              <Button variant="secondary" className={btn} disabled={locked} onClick={results.clear}>
                 Adjust grid
-              </button>
+              </Button>
             </>
           ) : (
-            <button
+            <Button variant="default"
               className={primary}
               disabled={
                 locked ||
@@ -405,33 +412,33 @@ export function Desk({
               onClick={() => void results.process()}
             >
               Slice {count} {count === 1 ? "frame" : "frames"}
-            </button>
+            </Button>
           )}
-          <button className={btn} onClick={more}>
+          <Button variant="secondary" className={btn} onClick={more}>
             More tools
-          </button>
+          </Button>
           <p>Wand, free regions, sprites, crop, background and palette.</p>
           <hr />
-          <button className={btn} disabled={locked} onClick={browse}>
+          <Button variant="secondary" className={btn} disabled={locked} onClick={browse}>
             Replace sheet
-          </button>
-          <button className={btn} disabled={locked} onClick={reset}>
+          </Button>
+          <Button variant="secondary" className={btn} disabled={locked} onClick={reset}>
             Reset source
-          </button>
+          </Button>
         </>
       </aside>
       <section className="sb-tray" aria-label="Frames">
         <div className="sb-tools">
           <div className="sb-line">
-            <button
+            <Button variant="secondary"
               className={btn}
               disabled={count < 2}
               aria-label="Previous frame"
               onClick={() => jump(current - 1)}
             >
               <ArrowLeft />
-            </button>
-            <button
+            </Button>
+            <Button variant="default"
               className={primary}
               disabled={count < 2}
               onClick={() => {
@@ -440,15 +447,15 @@ export function Desk({
             >
               {playing ? <Pause /> : <Play />}
               {playing ? "Pause" : "Play"}
-            </button>
-            <button
+            </Button>
+            <Button variant="secondary"
               className={btn}
               disabled={count < 2}
               aria-label="Next frame"
               onClick={() => jump(current + 1)}
             >
               <ArrowRight />
-            </button>
+            </Button>
           </div>
           <span className="sb-count">
             {num(count ? current + 1 : 0)} / {num(count)}

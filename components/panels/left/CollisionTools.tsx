@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { FrameData } from "../../../types";
 import { Target, Plus, ClipboardCopy, ClipboardPaste, MousePointer2 } from "lucide-react";
@@ -13,7 +14,7 @@ interface CollisionToolsProps {
 const SectionHeader = ({
   title,
   icon: Icon,
-  colorClass = "text-accent",
+  colorClass = "text-signal-text",
   action,
 }: {
   title: string;
@@ -21,56 +22,56 @@ const SectionHeader = ({
   colorClass?: string;
   action?: React.ReactNode;
 }) => (
-  <div className="h-9 bg-panelHeader/50 flex items-center justify-between px-3 shrink-0 select-none border-b border-border/30">
+  <div className="h-9 bg-surface-elevated/50 flex items-center justify-between px-3 shrink-0 select-none border-b border-border/30">
     <div className="flex items-center gap-2">
       {Icon && <Icon size={14} className={colorClass} />}
-      <span className="text-[11px] font-semibold text-textMain">{title}</span>
+      <span className="text-xs font-semibold text-foreground">{title}</span>
     </div>
     {action}
   </div>
 );
 
 const CollisionTools: React.FC<CollisionToolsProps> = (props) => (
-  <aside className="h-full flex flex-col bg-panel">
+  <aside className="h-full flex flex-col bg-surface-panel">
     <SectionHeader title="Collision" icon={Target} />
     <div className="p-3 space-y-3">
       {props.selectedFrame ? (
         <>
-          <div className="p-3 rounded bg-surface/30 border border-border/50 text-center">
-            <div className="text-[11px] font-bold text-textMain mb-1">
+          <div className="p-3 rounded bg-secondary/30 border border-border/50 text-center">
+            <div className="text-xs font-bold text-foreground mb-1">
               Frame #{props.selectedFrame.id}
             </div>
-            <div className="text-[10px] text-textMuted">Edit Hitboxes</div>
+            <div className="text-xs text-muted-foreground">Edit Hitboxes</div>
           </div>
-          <button
+          <Button variant="default"
             onClick={() => props.onAddHitbox?.(props.selectedFrame!.id)}
-            className="w-full py-2 bg-accent hover:bg-accentHover text-white rounded text-xs font-semibold btn-tactile flex items-center justify-center gap-2"
+            className="w-full py-2 text-xs btn-tactile flex items-center justify-center gap-2"
           >
             <Plus size={14} /> Add Hitbox
-          </button>
+          </Button>
           <div className="grid grid-cols-2 gap-2">
-            <button
+            <Button variant="secondary"
               onClick={() => props.onCopyHitboxes?.(props.selectedFrame!.id)}
-              className="py-1.5 bg-surface hover:bg-tool border border-border/50 rounded text-[10px] text-textMain btn-tactile flex items-center justify-center gap-1"
+              className="py-1.5 text-xs btn-tactile flex items-center justify-center gap-1"
             >
               <ClipboardCopy size={12} /> Copy
-            </button>
-            <button
+            </Button>
+            <Button variant="secondary"
               onClick={() => props.onPasteHitboxes?.(props.selectedFrame!.id)}
-              className="py-1.5 bg-surface hover:bg-tool border border-border/50 rounded text-[10px] text-textMain btn-tactile flex items-center justify-center gap-1"
+              className="py-1.5 text-xs btn-tactile flex items-center justify-center gap-1"
             >
               <ClipboardPaste size={12} /> Paste
-            </button>
+            </Button>
           </div>
-          <button
+          <Button variant="secondary"
             onClick={() => props.onFlipHitboxes?.(props.selectedFrame!.id)}
-            className="w-full py-1.5 bg-surface hover:bg-tool border border-border/50 rounded text-[10px] text-textMain btn-tactile"
+            className="w-full py-1.5 text-xs btn-tactile"
           >
             Flip Horizontal
-          </button>
+          </Button>
         </>
       ) : (
-        <div className="text-center py-10 text-textMuted opacity-50 flex flex-col items-center">
+        <div className="text-center py-10 text-muted-foreground opacity-50 flex flex-col items-center">
           <MousePointer2 size={32} className="mb-2" />
           <p className="text-xs">Select a frame</p>
         </div>

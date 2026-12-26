@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode, useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -165,7 +165,7 @@ describe("Slice source replace/reset controls (G0-04)", () => {
     expect(screen.getByRole("button", { name: "Reset source" })).toHaveFocus();
   });
 
-  it("requires an accessible confirmation and cancel restores the trigger", () => {
+  it("requires an accessible confirmation and cancel restores the trigger", async () => {
     const onConfirm = vi.fn();
     render(<ResetHarness onConfirm={onConfirm} />);
     const trigger = screen.getByRole("button", { name: "Open reset" });
@@ -173,10 +173,10 @@ describe("Slice source replace/reset controls (G0-04)", () => {
 
     expect(screen.getByRole("dialog", { name: "Reset the Slice source?" })).toBeInTheDocument();
     expect(screen.getByText(/preferences and the asset library stay intact/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Keep source" })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Keep source" })).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Keep source" }));
     expect(onConfirm).not.toHaveBeenCalled();
-    expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it("invokes destructive reset only from the explicit confirmation", () => {

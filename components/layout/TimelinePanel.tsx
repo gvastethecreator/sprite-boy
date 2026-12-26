@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React, { memo, useCallback, useEffect, useRef } from "react";
 import { GripHorizontal } from "lucide-react";
 import Timeline from "../common/Timeline";
@@ -78,9 +79,9 @@ const TimelinePanel = memo(function TimelinePanel({ hidden }: TimelinePanelProps
       data-testid="timeline-panel"
       hidden={hidden}
       style={{ height }}
-      className="bg-panel rounded-panel shrink-0 flex flex-col border border-border/20 overflow-hidden animate-slide-up relative"
+      className="bg-surface-panel rounded-surface shrink-0 flex flex-col border border-border/20 overflow-hidden animate-slide-up relative"
     >
-      <button
+      <Button variant="ghost" size="sm"
         type="button"
         role="separator"
         aria-label="Resize timeline"
@@ -90,14 +91,14 @@ const TimelinePanel = memo(function TimelinePanel({ hidden }: TimelinePanelProps
         aria-valuenow={height}
         onMouseDown={startResize}
         onKeyDown={handleResizeKey}
-        className="absolute top-0 left-0 right-0 h-1.5 cursor-row-resize hover:bg-accent/20 z-20 group flex justify-center items-center"
+        className="absolute top-0 left-0 right-0 h-1.5 cursor-row-resize z-20 group flex justify-center items-center"
       >
         <GripHorizontal
           size={10}
           aria-hidden="true"
-          className="text-transparent group-hover:text-textMuted opacity-50"
+          className="text-transparent group-hover:text-muted-foreground opacity-50"
         />
-      </button>
+      </Button>
       <Timeline />
     </div>
   );

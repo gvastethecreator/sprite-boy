@@ -33,7 +33,7 @@ const EXPECTED_INSTALL_ARGV = [
   "--ignore-scripts",
 ];
 const EXPECTED_TIMEOUT_MS = 120_000;
-const PINNED_BUN_RUNTIME = { runtimeVersion: "1.4.5", execPath: "C:/bun.exe" };
+const PINNED_BUN_RUNTIME = { runtimeVersion: "1.5.0", execPath: "C:/bun.exe" };
 const EXPECTED_OVERRIDES: Record<string, string> = {};
 const roots: string[] = [];
 const managedReproRoots: string[] = [];
@@ -71,7 +71,7 @@ function makeRoot() {
   roots.push(root);
   writeFileSync(join(root, "package.json"), JSON.stringify({
     name: "fixture",
-    packageManager: "bun@1.4.5",
+    packageManager: "bun@1.5.0",
     engines: { node: ">=26.0.0" },
     dependencies: { react: "^19.2.7" },
     devDependencies: {},
@@ -105,7 +105,7 @@ function workflowDocument(): WorkflowFixture {
         "timeout-minutes": 30,
         steps: [
           { name: "Check out source", uses: ACTIONS[0], with: { "persist-credentials": false } },
-          { name: "Set up Bun", uses: ACTIONS[1], with: { "bun-version": "1.4.5" } },
+          { name: "Set up Bun", uses: ACTIONS[1], with: { "bun-version": "1.5.0" } },
           { name: "Set up Node.js", uses: ACTIONS[2], with: { "node-version": "26.15.0" } },
           { name: "Verify Chrome executable", shell: "bash", run: "command -v google-chrome\nSTUDIO_CHROME_PATH" },
           { name: "Install frozen dependencies", run: "bun install --frozen-lockfile --ignore-scripts" },
@@ -128,7 +128,7 @@ afterEach(() => {
 describe("reproducibility contract evaluators", () => {
   it("accepts the pinned package manager and a Node 26-compatible engine", () => {
     expect(evaluatePackageContract({
-      packageManager: "bun@1.4.5",
+      packageManager: "bun@1.5.0",
       engines: { node: ">=26.0.0" },
       overrides: EXPECTED_OVERRIDES,
     })).toMatchObject({ valid: true, errors: [] });
@@ -137,7 +137,7 @@ describe("reproducibility contract evaluators", () => {
       errors: expect.arrayContaining(["package-manager-mismatch", "node-engine-mismatch", "overrides-mismatch"]),
     });
     expect(evaluatePackageContract({
-      packageManager: "bun@1.4.5",
+      packageManager: "bun@1.5.0",
       engines: { node: ">=26.999" },
       overrides: EXPECTED_OVERRIDES,
     })).toMatchObject({ valid: false, errors: expect.arrayContaining(["node-engine-mismatch"]) });
@@ -160,7 +160,7 @@ describe("reproducibility contract evaluators", () => {
 
   it("compares lock root metadata exactly, including old-compatible, missing and extra entries", () => {
     const packageDocument = {
-      packageManager: "bun@1.4.5",
+      packageManager: "bun@1.5.0",
       engines: { node: ">=26.0.0" },
       dependencies: { react: "^19.2.7" },
       devDependencies: { vitest: "^4.1.10" },

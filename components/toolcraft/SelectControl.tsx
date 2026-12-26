@@ -1,3 +1,4 @@
+import { ChoiceField } from "@/components/common/ChoiceField";
 import { useId } from "react";
 import type { ControlOption } from "./controlTypes";
 
@@ -33,18 +34,18 @@ export function SelectControl({
   return (
     <div className={`min-w-0 space-y-2 ${className}`} data-disabled={disabled ? "true" : undefined}>
       {showLabel ? (
-        <label htmlFor={id} className="block text-[10px] font-bold uppercase tracking-wider text-textMuted">
+        <label htmlFor={id} className="block text-ui font-medium text-muted-foreground">
           {name}
         </label>
       ) : null}
-      <select
+      <ChoiceField
         id={id}
         aria-label={showLabel ? undefined : name}
         disabled={disabled}
         value={selectedValue}
-        className="min-h-9 w-full rounded-lg border border-white/10 bg-input px-2.5 text-xs text-textMain outline-none transition-colors focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-45"
-        onChange={(event) => {
-          if (!disabled) onValueChange?.(event.currentTarget.value);
+
+        onValueChange={(nextValue) => {
+          if (!disabled) onValueChange?.(nextValue);
         }}
       >
         {options.length === 0 ? <option value="" disabled>No options</option> : null}
@@ -53,7 +54,7 @@ export function SelectControl({
             {option.label}
           </option>
         ))}
-      </select>
+      </ChoiceField>
     </div>
   );
 }

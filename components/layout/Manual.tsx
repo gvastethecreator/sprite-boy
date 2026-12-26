@@ -1,3 +1,9 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { ChoiceField } from "@/components/common/ChoiceField";
+import { Checkbox } from "@/the-kit/components/ui/checkbox";
+import { Textarea } from "@/the-kit/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger } from "@/the-kit/components/ui/tabs";
+import { Slider } from "@/the-kit/components/ui/slider";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -82,7 +88,7 @@ const icon = (
   disabled = false,
   pressed?: boolean,
 ) => (
-  <button
+  <Button variant={pressed ? "default" : "secondary"}
     className={btn}
     type="button"
     title={label}
@@ -92,7 +98,7 @@ const icon = (
     aria-pressed={pressed}
   >
     {child}
-  </button>
+  </Button>
 );
 
 function useImages(project: Snapshot, cels: readonly Cel[], page: number, current: number) {
@@ -442,8 +448,8 @@ export default function Manual({
     function key(e: KeyboardEvent) {
       if (
         (e.target instanceof Element &&
-          e.target.closest("input,textarea,select,[contenteditable=true]")) ||
-        document.querySelector("[role=dialog],[role=menu]")
+          e.target.closest("input,textarea,select,[contenteditable=true],[role=tab],[role=combobox],[role=spinbutton],[role=slider],[role=option]")) ||
+        document.querySelector("[role=dialog],[role=menu],[role=listbox]")
       )
         return;
       const mod = e.ctrlKey || e.metaKey;
@@ -732,11 +738,12 @@ export default function Manual({
   const ratio = (
     <label>
       Canvas ratio
-      <select
+      <ChoiceField
+        aria-label="Aspect ratio"
         className="sb-field"
         value=""
-        onChange={(e) => {
-          const [a, b] = e.target.value.split(":").map(Number);
+        onValueChange={(nextValue) => {
+          const [a, b] = nextValue.split(":").map(Number);
           setSize({ ...size, height: Math.max(1, Math.round((size.width * b) / a)) });
         }}
       >
@@ -746,23 +753,23 @@ export default function Manual({
         {["1:1", "4:3", "3:2", "21:9", "16:9", "3:4", "4:5", "2:3", "9:16", "5:4"].map((r) => (
           <option key={r}>{r}</option>
         ))}
-      </select>
+      </ChoiceField>
     </label>
   );
   const chooseSequence = (
     <div className="ed-row" inert={painting}>
-      <select
+      <ChoiceField
         className="sb-field"
         aria-label="Sequence"
         value={seq?.id ?? ""}
-        onChange={(e) => select(store, { selectedSequenceId: e.target.value, selectedCelIds: [] })}
+        onValueChange={(nextValue) => select(store, { selectedSequenceId: nextValue, selectedCelIds: [] })}
       >
         {sequenceIds.map((id) => (
           <option key={id} value={id}>
             {p.sequences[id].name}
           </option>
         ))}
-      </select>
+      </ChoiceField>
       {icon("New animation", <Plus />, () => insert([], true))}
       {icon(
         "Duplicate animation",
@@ -820,7 +827,7 @@ export default function Manual({
     />
   );
   const useSlices = (
-    <button
+    <Button variant="secondary"
       className={btn}
       disabled={!sources.length}
       onClick={() =>
@@ -828,15 +835,15 @@ export default function Manual({
       }
     >
       Use all slices ({sources.length})
-    </button>
+    </Button>
   );
   if (!cel)
     return (
       <main className="sb-work ed-empty" data-studio-workspace-content={mode} {...dropImages}>
         {fileInput}
         <section className="sb-stage">
-          <div className="sb-intro">
-            <h1>Animate by hand.</h1>
+          <div className="sb-intro surface-card">
+            <h1>Animate by hand</h1>
             <p>Start with an empty canvas or drop one image per frame.</p>
             <div className="ed-size">
               {ratio}
@@ -858,7 +865,7 @@ export default function Manual({
               </div>
             </div>
             <div className="sb-line">
-              <button
+              <Button variant="default"
                 className={primary}
                 disabled={working}
                 onClick={() => {
@@ -866,10 +873,10 @@ export default function Manual({
                 }}
               >
                 New empty canvas
-              </button>
-              <button className={btn} onClick={() => input.current?.click()}>
+              </Button>
+              <Button variant="secondary" className={btn} onClick={() => input.current?.click()}>
                 Import images
-              </button>
+              </Button>
             </div>
             {feedback}
           </div>
@@ -882,9 +889,9 @@ export default function Manual({
             </>
           )}
           {useSlices}
-          <button className={btn} onClick={() => navigate("slice")}>
+          <Button variant="secondary" className={btn} onClick={() => navigate("slice")}>
             Go to Slice
-          </button>
+          </Button>
           {library}
         </aside>
       </main>
@@ -1088,9 +1095,9 @@ export default function Manual({
         )}
         <div className="ed-zoom">
           {icon("Zoom out", <ZoomOut />, () => zoomBy(-0.25))}
-          <button className={btn} onClick={reset} title="Reset view · Ctrl+0">
+          <Button variant="secondary" className={btn} onClick={reset} title="Reset view · Ctrl+0">
             {Math.round(zoom * 100)}%
-          </button>
+          </Button>
           {icon("Zoom in", <ZoomIn />, () => zoomBy(0.25))}
         </div>
       </section>
@@ -1118,7 +1125,7 @@ export default function Manual({
             </p>
             <div className="ed-grid ed-pair">
               {(["PNG", "ZIP", "GIF", "JSON", "Phaser 3", "Godot"] as const).map((format) => (
-                <button
+                <Button variant={format === "GIF" ? "default" : "secondary"}
                   className={format === "GIF" ? primary : btn}
                   disabled={pending}
                   key={format}
@@ -1126,31 +1133,31 @@ export default function Manual({
                 >
                   <Download />
                   {format}
-                </button>
+                </Button>
               ))}
             </div>
-            <button className={btn} onClick={() => run(() => saveFull(p, assets))}>
+            <Button variant="secondary" className={btn} onClick={() => run(() => saveFull(p, assets))}>
               Save full project
-            </button>
+            </Button>
             <details open={track.baked}>
               <summary>Spritesheet PNG</summary>
               <div className="ed-stack">
-                <select
+                <ChoiceField
                   className="sb-field"
                   aria-label="Layout"
                   value={sheet.style}
-                  onChange={(e) =>
+                  onValueChange={(nextValue) =>
                     setSheet({
                       ...sheet,
-                      style: e.target.value as SheetSettings["style"],
-                      line: e.target.value === "Grid only" ? Math.max(sheet.line, 1) : sheet.line,
+                      style: nextValue as SheetSettings["style"],
+                      line: nextValue === "Grid only" ? Math.max(sheet.line, 1) : sheet.line,
                     })
                   }
                 >
                   {["Full sheet", "Grid only", "Numbered"].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
-                </select>
+                </ChoiceField>
                 <div className="ed-grid ed-pair">
                   {(["columns", "line", "marginX", "marginY", "gapX", "gapY"] as const).map(
                     (k, i) => (
@@ -1178,16 +1185,16 @@ export default function Manual({
                   ))}
                 </div>
                 <label>
-                  <input
-                    type="checkbox"
+                  <Checkbox
+
                     checked={!sheet.background}
-                    onChange={() =>
+                    onCheckedChange={() =>
                       setSheet({ ...sheet, background: sheet.background ? "" : "#111111" })
                     }
                   />{" "}
                   Transparent
                 </label>
-                <button
+                <Button variant="secondary"
                   className={btn}
                   onClick={() =>
                     preview
@@ -1198,8 +1205,8 @@ export default function Manual({
                   }
                 >
                   {preview ? "Back to frame" : "Preview sheet"}
-                </button>
-                <button
+                </Button>
+                <Button variant="secondary"
                   className={btn}
                   onClick={() =>
                     run(async () =>
@@ -1211,7 +1218,7 @@ export default function Manual({
                   }
                 >
                   Download snapshot
-                </button>
+                </Button>
               </div>
             </details>
             <details>
@@ -1219,70 +1226,65 @@ export default function Manual({
               <div className="ed-stack">
                 <label>
                   Format
-                  <select
+                  <ChoiceField
                     className="sb-field"
                     value={code}
-                    onChange={(e) => setCode(e.target.value as TextFormat)}
+                    onValueChange={(nextValue) => setCode(nextValue as TextFormat)}
                   >
                     {["JSON", "Phaser 3", "Godot", "Unity JSON"].map((f) => (
                       <option key={f}>{f}</option>
                     ))}
-                  </select>
+                  </ChoiceField>
                 </label>
                 <label>
                   Scale
-                  <select
+                  <ChoiceField
                     className="sb-field"
                     value={scale}
-                    onChange={(e) => setScale(+e.target.value)}
+                    onValueChange={(nextValue) => setScale(+nextValue)}
                   >
                     {[1, 2, 4].map((n) => (
                       <option key={n} value={n}>
                         {n}×
                       </option>
                     ))}
-                  </select>
+                  </ChoiceField>
                 </label>
-                <textarea readOnly rows={6} aria-label="Animation code" value={data} />
-                <button
+                <Textarea readOnly rows={6} aria-label="Animation code" value={data} />
+                <Button variant="secondary"
                   className={btn}
                   onClick={() => run(() => navigator.clipboard.writeText(data))}
                 >
                   Copy code
-                </button>
-                <button className={btn} onClick={() => exportFile(code)}>
+                </Button>
+                <Button variant="secondary" className={btn} onClick={() => exportFile(code)}>
                   Download code
-                </button>
+                </Button>
               </div>
             </details>
-            <button className={btn} onClick={toCompose}>
+            <Button variant="secondary" className={btn} onClick={toCompose}>
               Open in Compose
-            </button>
+            </Button>
             {slicerImage && (
-              <button className={btn} onClick={handleSaveProject}>
+              <Button variant="secondary" className={btn} onClick={handleSaveProject}>
                 Save original sheet JSON
-              </button>
+              </Button>
             )}
             {!!sources.length && (
-              <button className={btn} onClick={more}>
+              <Button variant="secondary" className={btn} onClick={more}>
                 More tools
-              </button>
+              </Button>
             )}
           </>
         ) : (
           <>
-            <div className="ed-tabs">
-              {(["Frame", "Layers", "Onion", "Library", "Playback"] as const).map((n) => (
-                <button
-                  className={btn}
-                  key={n}
-                  aria-pressed={panel === n}
-                  onClick={() => setPanel(n)}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+            <Tabs value={panel} onValueChange={(value) => setPanel(value as Mode)} appearance="underline">
+              <TabsList className="ed-tabs" aria-label="Properties">
+                {(["Frame", "Layers", "Onion", "Library", "Playback"] as const).map((n) =>
+                  <TabsTrigger key={n} value={n}>{n}</TabsTrigger>
+                )}
+              </TabsList>
+            </Tabs>
             {panel === "Frame" ? (
               <>
                 <div className="ed-header">
@@ -1331,12 +1333,12 @@ export default function Manual({
                     onPivot={(pivot) => apply(...patches(() => ({ pivot })))}
                   />
                 </fieldset>
-                <button className={btn} onClick={more}>
+                <Button variant="secondary" className={btn} onClick={more}>
                   Align frames
-                </button>
-                <button className={btn} onClick={toCompose}>
+                </Button>
+                <Button variant="secondary" className={btn} onClick={toCompose}>
                   Open in Compose
-                </button>
+                </Button>
               </>
             ) : panel === "Playback" ? (
               <>
@@ -1357,41 +1359,34 @@ export default function Manual({
                   onChange={(fps) => run(() => setPlayback(store, seq, fps, seq.loop))}
                 />
                 <label>
-                  <input
-                    type="checkbox"
+                  <Checkbox
+
                     checked={seq.loop}
-                    onChange={() => run(() => setPlayback(store, seq, seq.fps, !seq.loop))}
+                    onCheckedChange={() => run(() => setPlayback(store, seq, seq.fps, !seq.loop))}
                   />{" "}
                   Loop
                 </label>
                 <label>
                   Timeline size · {thumb}%
-                  <input
-                    className="w-full"
-                    type="range"
-                    min={70}
-                    max={150}
-                    step={10}
-                    value={thumb}
-                    onChange={(e) => setThumb(e.target.valueAsNumber)}
-                  />
+                  <Slider aria-label="Timeline size" min={70} max={150} step={10}
+                    value={thumb} onValueChange={(n) => setThumb(Number(n))} />
                 </label>
-                <button className={primary} onClick={() => navigate("export")}>
+                <Button variant="default" className={primary} onClick={() => navigate("export")}>
                   Export animation
-                </button>
-                <button className={btn} onClick={more}>
+                </Button>
+                <Button variant="secondary" className={btn} onClick={more}>
                   Align frames
-                </button>
+                </Button>
                 {useSlices}
               </>
             ) : panel === "Onion" ? (
               <>
                 <h2>Onion skin</h2>
                 <label>
-                  <input
-                    type="checkbox"
+                  <Checkbox
+
                     checked={onion.enabled}
-                    onChange={() => setOnion({ ...onion, enabled: !onion.enabled })}
+                    onCheckedChange={() => setOnion({ ...onion, enabled: !onion.enabled })}
                   />{" "}
                   Show neighbors · O
                 </label>
@@ -1416,11 +1411,11 @@ export default function Manual({
                 />
                 <p>Neighbors fade with distance. Play hides them until you pause.</p>
                 <label>
-                  <input type="checkbox" checked={guides} onChange={() => setGuides(!guides)} />{" "}
+                  <Checkbox  checked={guides} onCheckedChange={() => setGuides(!guides)} />{" "}
                   Center and thirds · G
                 </label>
                 <label>
-                  <input type="checkbox" checked={snap} onChange={() => setSnap(!snap)} /> Snap to
+                  <Checkbox  checked={snap} onCheckedChange={() => setSnap(!snap)} /> Snap to
                   guides
                 </label>
                 <p>Hold Alt to bypass snapping. Drag on the canvas to move the frame.</p>
@@ -1443,9 +1438,9 @@ export default function Manual({
                       }}
                     />
                   </label>
-                  <button className={btn} onClick={() => setPanel("Library")}>
+                  <Button variant="secondary" className={btn} onClick={() => setPanel("Library")}>
                     Library
-                  </button>
+                  </Button>
                 </div>
                 {cel.source.type === "region" && (
                   <p>Sheet slice · Add a layer or draw over the original.</p>
@@ -1455,7 +1450,7 @@ export default function Manual({
                     const l = p.layers[id];
                     return (
                       <div className="ed-row" key={id}>
-                        <button
+                        <Button variant="secondary"
                           className={btn}
                           aria-pressed={layer?.id === id}
                           onClick={() => {
@@ -1464,8 +1459,8 @@ export default function Manual({
                           }}
                         >
                           {l.name || "Layer"}
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="secondary"
                           className={btn}
                           onClick={() =>
                             apply({
@@ -1476,7 +1471,7 @@ export default function Manual({
                           }
                         >
                           {l.visible === false ? "Show" : "Hide"}
-                        </button>
+                        </Button>
                         {icon(
                           l.locked ? "Unlock layer" : "Lock layer",
                           l.locked ? <Unlock /> : <Lock />,
@@ -1503,7 +1498,7 @@ export default function Manual({
                       {[-1, 1].map((delta) => {
                         const toIndex = comp.layerIds.indexOf(layer.id) + delta;
                         return (
-                          <button
+                          <Button variant="secondary"
                             key={delta}
                             className={btn}
                             disabled={toIndex < 0 || toIndex >= comp.layerIds.length}
@@ -1512,7 +1507,7 @@ export default function Manual({
                             }
                           >
                             {delta < 0 ? "Down" : "Up"}
-                          </button>
+                          </Button>
                         );
                       })}
                       {icon("Duplicate layer", <Files />, () =>
@@ -1525,9 +1520,9 @@ export default function Manual({
                     <Transform value={t} change={change} size={sizes[current]} source={layerSize} />
                   </fieldset>
                 )}
-                <button className={btn} onClick={toCompose}>
+                <Button variant="secondary" className={btn} onClick={toCompose}>
                   Open in Compose
-                </button>
+                </Button>
               </>
             )}
           </>
@@ -1538,13 +1533,13 @@ export default function Manual({
         <div className="sb-tools">
           <div className="sb-line">
             {icon("Previous frame", <ArrowLeft />, () => jump(current - 1), count < 2)}
-            <button className={primary} disabled={count < 2} onClick={play} title="Space">
+            <Button variant="default" className={primary} disabled={count < 2} onClick={play} title="Space">
               {playing ? <Pause /> : <Play />}
               {playing ? "Pause" : "Play"}
-            </button>
+            </Button>
             {icon("Stop", <Square />, () => jump(0))}
             {icon("Next frame", <ArrowRight />, () => jump(current + 1), count < 2)}
-            <button
+            <Button variant="secondary"
               className={btn}
               title="Playback settings"
               onClick={() => {
@@ -1553,16 +1548,16 @@ export default function Manual({
               }}
             >
               {seq.fps} fps
-            </button>
+            </Button>
           </div>
           {!exporting && !collision && (
             <div className="sb-line">
-              <button className={btn} onClick={() => blank()}>
+              <Button variant="secondary" className={btn} onClick={() => blank()}>
                 <Plus />
                 Frame
-              </button>
+              </Button>
               {icon("Import images", <ImagePlus />, () => input.current?.click())}
-              <button
+              <Button variant="secondary"
                 className={btn}
                 aria-pressed={multi}
                 aria-label="Select multiple"
@@ -1571,7 +1566,7 @@ export default function Manual({
               >
                 <CheckCheck />
                 Select
-              </button>
+              </Button>
               {icon("Earlier", <ChevronLeft />, () => shift(current - 1), current === 0)}
               {icon(
                 "Later",
@@ -1613,7 +1608,7 @@ export default function Manual({
           ref={strip}
           style={{ "--ed-size": thumb / 100 } as React.CSSProperties}
         >
-          {page > 0 && <button onClick={() => jump(page - 1)}>Previous</button>}
+          {page > 0 && <Button variant="ghost" onClick={() => jump(page - 1)}>Previous</Button>}
           {cels.slice(page, page + 48).map((c, j) => {
             const i = page + j;
             return (
@@ -1682,7 +1677,7 @@ export default function Manual({
               </button>
             );
           })}
-          {page + 48 < count && <button onClick={() => jump(page + 48)}>Next</button>}
+          {page + 48 < count && <Button variant="ghost" onClick={() => jump(page + 48)}>Next</Button>}
         </div>
         <div className="ed-hint">
           Space · Play &nbsp; ← → · Step &nbsp; Shift · Range &nbsp; Ctrl · Select &nbsp; Ctrl+D ·

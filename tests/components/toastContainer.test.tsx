@@ -1,30 +1,22 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ToastContainer from "../../components/overlays/ToastContainer";
 
-vi.mock("@gsap/react", () => ({
-  useGSAP: (callback: () => void) => callback(),
-}));
-
-vi.mock("gsap", () => ({
-  default: { fromTo: vi.fn(), set: vi.fn() },
-}));
-
 describe("ToastContainer", () => {
-  it("keeps compact notifications above bottom controls and exposes dismissal", () => {
+  it("keeps compact notifications above bottom controls and exposes dismissal", async () => {
     const onRemove = vi.fn();
-    const { container } = render(
+    render(
       <ToastContainer
         toasts={[{ id: "saved", msg: "Project saved", type: "success" }]}
         onRemove={onRemove}
       />,
     );
 
-    const region = container.firstElementChild;
+    const region = document.querySelector('[data-name="toaster"]');
     expect(region).toHaveClass("bottom-[calc(env(safe-area-inset-bottom)+4rem)]");
-    expect(region).toHaveClass("sm:top-20");
-    expect(screen.getByRole("status")).toHaveTextContent("Project saved");
+    expect(region).toHaveClass("sm:bottom-6");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Project saved"));
     fireEvent.click(screen.getByRole("button", { name: "Dismiss notification: Project saved" }));
-    expect(onRemove).toHaveBeenCalledWith("saved");
+    await waitFor(() => expect(onRemove).toHaveBeenCalledWith("saved"));
   });
 });

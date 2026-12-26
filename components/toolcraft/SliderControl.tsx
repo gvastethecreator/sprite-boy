@@ -1,3 +1,5 @@
+import { Input } from "@/the-kit/components/ui/input";
+import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import {
   createControlHistoryGroupId,
@@ -163,9 +165,9 @@ export function SliderControl({
     >
       {showHeader ? (
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-textMuted">{name}</span>
+          <span className="text-xs text-muted-foreground">{name}</span>
           {editing ? (
-            <input
+            <Input
               autoFocus
               type="text"
               inputMode="decimal"
@@ -190,18 +192,18 @@ export function SliderControl({
                   setEditorDraft(formatSliderValueWithUnit(next, range.step, unit));
                 }
               }}
-              className="h-5 w-16 rounded border border-accent/35 bg-input px-1.5 text-right font-mono text-xs tabular-nums text-textMain outline-none"
+              className="min-w-0 w-full"
             />
           ) : (
-            <button
+            <Button variant="ghost" size="sm"
               type="button"
               disabled={disabled}
               aria-label={`Edit ${name} value`}
               onClick={beginEditing}
-              className="h-5 min-w-10 cursor-text bg-transparent p-0 text-right font-mono text-xs tabular-nums text-textMuted transition-colors hover:text-textMain disabled:cursor-default"
+              className="h-5 min-w-10 cursor-text p-0 text-right font-mono text-xs tabular-nums disabled:cursor-default"
             >
               {displayText}
-            </button>
+            </Button>
           )}
         </div>
       ) : null}

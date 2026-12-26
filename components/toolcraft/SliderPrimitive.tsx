@@ -1,3 +1,4 @@
+import { trackVariants, thumbVariants } from "@/the-kit/components/ui/slider";
 import { useEffect, useRef, useState } from "react";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { snapSliderValue } from "./sliderValue";
@@ -105,17 +106,17 @@ export function ToolcraftSliderPrimitive({
       <BaseSlider.Control
         onPointerUp={() => emitCommit(latestValuesRef.current)}
         onPointerCancel={() => emitCommit(latestValuesRef.current)}
-        className="group relative flex h-[18px] w-full touch-none items-center select-none data-[disabled]:opacity-20"
+        className="group relative flex min-h-8 w-full touch-none items-center select-none data-[disabled]:opacity-20"
       >
-        <BaseSlider.Track data-slot="slider-track" className="relative h-px grow rounded-full bg-white/15">
+        <BaseSlider.Track data-slot="slider-track" className={trackVariants({ trackSize: "sm" })}>
           {showFill ? (
-            <BaseSlider.Indicator className="h-full rounded-full bg-accent transition-[width,left] duration-150 motion-reduce:transition-none" />
+            <BaseSlider.Indicator className="h-full rounded-full bg-signal transition-[width,left] duration-(--motion-duration-fast) motion-reduce:transition-none" />
           ) : null}
           {resolvedMarkerCount > 0 ? Array.from({ length: resolvedMarkerCount }, (_, index) => (
             <span
               key={index}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 size-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/35"
+              className="pointer-events-none absolute top-1/2 size-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/35"
               style={{ left: `${(index / (resolvedMarkerCount - 1)) * 100}%` }}
             />
           )) : null}
@@ -130,7 +131,7 @@ export function ToolcraftSliderPrimitive({
             getAriaLabel={() => names[index] ?? names[0] ?? "Slider"}
             getAriaValueText={() => valueTexts?.[index] ?? String(values[index] ?? "")}
             onDoubleClick={() => onReset?.(index)}
-            className="relative block size-[9px] shrink-0 cursor-pointer rounded-[2px] bg-accent shadow-[0_0_0_1px_rgb(255_255_255/0.18)] outline-none before:absolute before:left-1/2 before:top-1/2 before:size-[18px] before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] focus-visible:ring-2 focus-visible:ring-accent/45 data-[dragging]:transition-none disabled:pointer-events-none"
+            className={thumbVariants({ thumbVariant: "square" })}
           />
         ))}
       </BaseSlider.Control>

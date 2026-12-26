@@ -37,7 +37,8 @@ describe("CompositionCanvasSettingsInspector", () => {
         createCommandId={(revision) => `canvas-ui-${revision}`}
       />,
     );
-    fireEvent.change(screen.getByRole("combobox", { name: /Aspect ratio/i }), { target: { value: "16:9" } });
+    fireEvent.click(screen.getByRole("combobox", { name: /Aspect ratio/i }));
+    fireEvent.click(await screen.findByRole("option", { name: /16:9/ }));
     expect(screen.getByRole("textbox", { name: /Width/i })).toHaveValue("128");
     expect(screen.getByRole("textbox", { name: /Height/i })).toHaveValue("72");
     fireEvent.click(screen.getByRole("radio", { name: /Color/i }));

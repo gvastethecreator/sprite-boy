@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { AlertTriangle, RefreshCw, RotateCcw, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
@@ -109,7 +110,7 @@ export function SliceSourceActions({
   return (
     <div className="flex min-w-0 flex-col items-end gap-1.5">
       <div role="toolbar" aria-label="Slice source actions" className="flex flex-wrap justify-end gap-2">
-        <button
+        <Button variant="secondary"
           ref={(node) => {
             localReplaceButtonRef.current = node;
             if (replaceButtonRef) replaceButtonRef.current = node;
@@ -117,30 +118,30 @@ export function SliceSourceActions({
           type="button"
           disabled={busy}
           onClick={invokeReplace}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 bg-surface px-3 py-2 text-xs font-bold text-textMain hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait disabled:opacity-45"
+          className="inline-flex min-h-10 items-center gap-2 px-3 py-2 text-xs disabled:cursor-wait disabled:opacity-45"
         >
           <Upload size={14} aria-hidden="true" />
           {busy ? "Replacing…" : "Replace source"}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost"
           ref={(node) => {
             localResetButtonRef.current = node;
             if (resetButtonRef) resetButtonRef.current = node;
           }}
           type="button"
           onClick={invokeRequestReset}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-amber-400/25 bg-amber-400/5 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          className="inline-flex min-h-10 items-center gap-2 px-3 py-2 text-xs text-warning-text"
         >
           <RotateCcw size={14} aria-hidden="true" />
           Reset source
-        </button>
+        </Button>
       </div>
       {boundaryError || (!busy && error) ? (
-        <div role="alert" className="flex max-w-md flex-wrap items-center justify-end gap-2 text-right text-[10px] text-amber-300">
+        <div role="alert" className="flex max-w-md flex-wrap items-center justify-end gap-2 text-right text-xs text-warning-text">
           <AlertTriangle size={12} aria-hidden="true" />
           <span>{boundaryError ?? `${error?.message ?? "Source replacement failed."} The current source was kept.`}</span>
           {error?.retryable && onRetry ? (
-            <button
+            <Button variant="ghost"
               ref={(node) => {
                 localRetryButtonRef.current = node;
                 if (retryButtonRef) retryButtonRef.current = node;
@@ -148,15 +149,15 @@ export function SliceSourceActions({
               type="button"
               disabled={busy}
               onClick={invokeRetry}
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-amber-300/25 px-2 py-1 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="inline-flex min-h-8 items-center gap-1 px-2 py-1"
             >
               <RefreshCw size={11} aria-hidden="true" />
               Retry
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : busy ? (
-        <span role="status" className="text-[10px] text-textMuted">
+        <span role="status" className="text-xs text-muted-foreground">
           Validating the replacement while the current source stays active…
         </span>
       ) : null}

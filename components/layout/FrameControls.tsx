@@ -1,3 +1,6 @@
+import { Button } from "@/the-kit/components/ui/button";
+import { Checkbox } from "@/the-kit/components/ui/checkbox";
+import { ChoiceField } from "@/components/common/ChoiceField";
 import React from "react";
 import { FlipHorizontal, FlipVertical, RotateCcw, RotateCw } from "lucide-react";
 import type {
@@ -18,9 +21,9 @@ export function Anchors({ apply }: { apply: (u: number, v: number) => void }) {
   return (
     <div className="ed-grid">
       {labels.map((n, i) => (
-        <button key={n} className={btn} onClick={() => apply((i % 3) / 2, Math.floor(i / 3) / 2)}>
+        <Button variant="secondary" key={n} className={btn} onClick={() => apply((i % 3) / 2, Math.floor(i / 3) / 2)}>
           {n}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -73,7 +76,7 @@ export function Transform({
         />
       </div>
       <div className="ed-row">
-        <button
+        <Button variant="secondary"
           className={btn}
           aria-label="Flip X"
           title="Flip X"
@@ -81,8 +84,8 @@ export function Transform({
           onClick={() => change({ flipX: !t.flipX })}
         >
           <FlipHorizontal />
-        </button>
-        <button
+        </Button>
+        <Button variant="secondary"
           className={btn}
           aria-label="Flip Y"
           title="Flip Y"
@@ -90,13 +93,13 @@ export function Transform({
           onClick={() => change({ flipY: !t.flipY })}
         >
           <FlipVertical />
-        </button>
-        <button className={btn} aria-label="Rotate left" title="−90°" onClick={() => rotation(-90)}>
+        </Button>
+        <Button variant="secondary" className={btn} aria-label="Rotate left" title="−90°" onClick={() => rotation(-90)}>
           <RotateCcw />
-        </button>
-        <button className={btn} aria-label="Rotate right" title="+90°" onClick={() => rotation(90)}>
+        </Button>
+        <Button variant="secondary" className={btn} aria-label="Rotate right" title="+90°" onClick={() => rotation(90)}>
           <RotateCw />
-        </button>
+        </Button>
       </div>
       <div className="sb-line">
         {(["scaleX", "scaleY"] as const).map((k, i) => (
@@ -113,7 +116,7 @@ export function Transform({
         ))}
       </div>
       <label>
-        <input type="checkbox" checked={chain} onChange={() => lock(!chain)} /> Link scales
+        <Checkbox  checked={chain} onCheckedChange={() => lock(!chain)} /> Link scales
       </label>
       <div className="sb-line">
         <Field
@@ -156,11 +159,12 @@ export function Transform({
         <>
           <label>
             Fit layer
-            <select
+            <ChoiceField
+              aria-label="Fit"
               className="sb-field"
               value=""
-              onChange={(e) => {
-                const fit = e.target.value;
+              onValueChange={(nextValue) => {
+                const fit = nextValue;
                 const factor =
                   fit === "original"
                     ? 1
@@ -180,7 +184,7 @@ export function Transform({
               <option value="fill">Cover</option>
               <option value="original">Original size</option>
               <option value="stretch">Stretch</option>
-            </select>
+            </ChoiceField>
           </label>
           <h3>Align layer</h3>
           <Anchors
@@ -193,12 +197,12 @@ export function Transform({
           />
         </>
       )}
-      <button
+      <Button variant="secondary"
         className={btn}
         onClick={() => change({ ...identity, ...(pivot ? {} : { x: w / 2, y: h / 2 }) })}
       >
         Reset transform
-      </button>
+      </Button>
     </>
   );
 }
@@ -230,17 +234,17 @@ export function Boxes({
       <p>Drag on the frame or enter pixel bounds.</p>
       <label>
         Type
-        <select
+        <ChoiceField
           className="sb-field"
           value={kind}
-          onChange={(e) => setKind(e.target.value as CollisionShapeType)}
+          onValueChange={(nextValue) => setKind(nextValue as CollisionShapeType)}
         >
           {kinds.map((n) => (
             <option key={n}>{n}</option>
           ))}
-        </select>
+        </ChoiceField>
       </label>
-      <button
+      <Button variant="default"
         className={primary}
         onClick={() =>
           add({
@@ -252,15 +256,15 @@ export function Boxes({
         }
       >
         Add {kind}
-      </button>
+      </Button>
       <div className="ed-row">
-        <button className={btn} onClick={copy}>
+        <Button variant="secondary" className={btn} onClick={copy}>
           Copy
-        </button>
-        <button className={btn} disabled={!paste} onClick={paste}>
+        </Button>
+        <Button variant="secondary" className={btn} disabled={!paste} onClick={paste}>
           Paste
-        </button>
-        <button
+        </Button>
+        <Button variant="secondary"
           className={btn}
           onClick={() =>
             change(
@@ -272,7 +276,7 @@ export function Boxes({
           }
         >
           Mirror
-        </button>
+        </Button>
       </div>
       {shapes.map((s, i) => {
         const patch = (v: Partial<CollisionShape>) =>
@@ -285,16 +289,16 @@ export function Boxes({
               {s.type} {i + 1}
             </strong>
             <NameField label="Tag" value={s.tag || "body"} change={(tag) => patch({ tag })} />
-            <select
+            <ChoiceField
               className="sb-field"
               aria-label="Box type"
               value={s.type}
-              onChange={(e) => patch({ type: e.target.value as CollisionShapeType })}
+              onValueChange={(nextValue) => patch({ type: nextValue as CollisionShapeType })}
             >
               {kinds.map((n) => (
                 <option key={n}>{n}</option>
               ))}
-            </select>
+            </ChoiceField>
             {(
               [
                 ["x", "y"],
@@ -321,9 +325,9 @@ export function Boxes({
                 ))}
               </div>
             ))}
-            <button className={btn} onClick={() => change(shapes.filter((b) => b !== s))}>
+            <Button variant="secondary" className={btn} onClick={() => change(shapes.filter((b) => b !== s))}>
               Remove box
-            </button>
+            </Button>
           </React.Fragment>
         );
       })}

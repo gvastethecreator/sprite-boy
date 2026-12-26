@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { AppMode, type TemplateConfig } from "../../types";
 import {
@@ -22,7 +23,7 @@ import { useProject } from "../../contexts/ProjectContext";
 const SectionHeader = ({
   title,
   icon: Icon,
-  colorClass = "text-textMuted",
+  colorClass = "text-muted-foreground",
   action,
 }: {
   title: string;
@@ -30,10 +31,10 @@ const SectionHeader = ({
   colorClass?: string;
   action?: React.ReactNode;
 }) => (
-  <div className="flex h-10 shrink-0 select-none items-center justify-between border-b border-white/8 bg-panelHeader/95 px-3">
+  <div className="flex h-10 shrink-0 select-none items-center justify-between border-b border-foreground/8 bg-surface-elevated/95 px-3">
     <div className="flex items-center gap-2">
       {Icon && <Icon size={14} className={colorClass} aria-hidden="true" />}
-      <span className="text-[11px] font-semibold tracking-wide text-textMain">{title}</span>
+      <span className="text-xs font-semibold tracking-wide text-foreground">{title}</span>
     </div>
     {action}
   </div>
@@ -53,7 +54,7 @@ const ViewTools: React.FC = () => {
   const { templateConfig, setTemplateConfig, setExportModal } = useProject();
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-panel-gradient">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-surface-panel">
       <SectionHeader title="Export view" icon={Monitor} />
 
       <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-3">
@@ -61,34 +62,34 @@ const ViewTools: React.FC = () => {
           <h3 className="studio-section-label">Layout</h3>
           <div className="space-y-1.5">
             {EXPORT_VIEW_OPTIONS.map((opt) => (
-              <button
+              <Button variant="secondary"
                 type="button"
                 key={opt.id}
                 aria-pressed={templateConfig.viewType === opt.id}
                 onClick={() => setTemplateConfig({ ...templateConfig, viewType: opt.id })}
-                className={`flex w-full items-center justify-between rounded-md border px-3 py-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${templateConfig.viewType === opt.id ? "border-accent/40 bg-accent/10 text-textMain shadow-glow-sm" : "border-white/8 bg-black/20 text-textMuted hover:bg-white/5"}`}
+                className={`flex w-full items-center justify-between rounded-md border px-3 py-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${templateConfig.viewType === opt.id ? "border-signal/40 bg-signal/10 text-foreground shadow-sm" : "border-foreground/8 bg-background/20 text-muted-foreground hover:bg-foreground/5"}`}
               >
                 <div className="flex items-center gap-2.5">
                   <opt.icon
                     size={14}
-                    className={templateConfig.viewType === opt.id ? "text-textMain" : ""}
+                    className={templateConfig.viewType === opt.id ? "text-foreground" : ""}
                     aria-hidden="true"
                   />
                   {opt.label}
                 </div>
                 {templateConfig.viewType === opt.id && (
-                  <CheckCircle2 size={13} className="text-textMain" aria-hidden="true" />
+                  <CheckCircle2 size={13} className="text-foreground" aria-hidden="true" />
                 )}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-white/6 pt-3">
+        <div className="space-y-2 border-t border-foreground/6 pt-3">
           <h3 className="studio-section-label">Style</h3>
-          <div className="space-y-3 rounded-md border border-white/8 bg-black/20 p-3 shadow-inner-depth">
+          <div className="space-y-3 rounded-md border border-foreground/8 bg-background/20 p-3 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-textMuted">Background</span>
+              <span className="text-xs text-muted-foreground">Background</span>
               <ColorControl
                 className="w-32"
                 name="Background color"
@@ -100,7 +101,7 @@ const ViewTools: React.FC = () => {
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-textMuted">Grid</span>
+              <span className="text-xs text-muted-foreground">Grid</span>
               <ColorControl
                 className="w-32"
                 name="Grid color"
@@ -122,43 +123,43 @@ const ViewTools: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-white/6 pt-3">
+        <div className="space-y-2 border-t border-foreground/6 pt-3">
           <h3 className="studio-section-label">Exports</h3>
           <div className="grid grid-cols-1 gap-1.5">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => setExportModal({ isOpen: true, type: "zip" })}
-              className="flex w-full items-center gap-2.5 rounded-md border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-semibold text-textMain transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs"
             >
-              <Layers size={14} className="text-textMuted" aria-hidden="true" /> PNG sequence (.zip)
-            </button>
-            <button
+              <Layers size={14} className="text-muted-foreground" aria-hidden="true" /> PNG sequence (.zip)
+            </Button>
+            <Button variant="secondary"
               type="button"
               onClick={() => setExportModal({ isOpen: true, type: "gif" })}
-              className="flex w-full items-center gap-2.5 rounded-md border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-semibold text-textMain transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs"
             >
-              <Film size={14} className="text-textMuted" aria-hidden="true" /> Animation (.gif)
-            </button>
-            <button
+              <Film size={14} className="text-muted-foreground" aria-hidden="true" /> Animation (.gif)
+            </Button>
+            <Button variant="secondary"
               type="button"
               onClick={() => setExportModal({ isOpen: true, type: "code" })}
-              className="flex w-full items-center gap-2.5 rounded-md border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-semibold text-textMain transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs"
             >
-              <Code2 size={14} className="text-textMuted" aria-hidden="true" /> Animation data
-            </button>
+              <Code2 size={14} className="text-muted-foreground" aria-hidden="true" /> Animation data
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/8 bg-surface/40 p-3">
-        <button
+      <div className="border-t border-foreground/8 bg-secondary/40 p-3">
+        <Button variant="default"
           type="button"
           data-studio-action="export-snapshot"
           onClick={() => setExportModal({ isOpen: true, type: "png" })}
-          className="flex w-full items-center justify-center gap-2 rounded-md bg-accent py-2.5 text-xs font-semibold text-white shadow-glow transition-colors hover:bg-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+          className="flex w-full items-center justify-center gap-2 py-2.5 text-xs"
         >
           <Camera size={15} aria-hidden="true" /> Snapshot PNG
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -197,9 +198,9 @@ const BuildTools: React.FC<BuildToolsProps> = ({ isSliceWorkspace, irregularTool
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         {!hasWorkspace ? (
             <div className="animate-fade-in p-3">
-              <div className="space-y-2 rounded-md border border-white/8 bg-surface/50 p-4 text-center">
-                <PlusSquare size={22} className="mx-auto text-textMuted opacity-70" />
-                <p className="text-[11px] font-medium text-textMuted">No source</p>
+              <div className="space-y-2 rounded-md border border-foreground/8 bg-secondary/50 p-4 text-center">
+                <PlusSquare size={22} className="mx-auto text-muted-foreground opacity-70" />
+                <p className="text-xs font-medium text-muted-foreground">No source</p>
               </div>
             </div>
         ) : (
@@ -252,7 +253,7 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({ isSliceWorkspace = false, irr
 
   if (currentMode === AppMode.ANIMATION)
     return (
-      <aside className="h-full flex flex-col overflow-hidden panel-gradient">
+      <aside className="h-full flex flex-col overflow-hidden surface-panel">
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <div className="shrink-0">
             <SectionHeader title="Sequence" icon={Layout} />
@@ -270,7 +271,7 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({ isSliceWorkspace = false, irr
     );
 
   return (
-    <aside className="h-full flex flex-col overflow-hidden panel-gradient">
+    <aside className="h-full flex flex-col overflow-hidden surface-panel">
       <BuildTools isSliceWorkspace={isSliceWorkspace} irregularTools={irregularTools} />
     </aside>
   );

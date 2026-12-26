@@ -1,3 +1,5 @@
+import { Input } from "@/the-kit/components/ui/input";
+import { NumberField } from "@/the-kit/components/ui/number-field";
 import React, { useRef, useState } from "react";
 import { GripVertical } from "lucide-react";
 export function Field({
@@ -19,62 +21,50 @@ export function Field({
   disabled?: boolean;
   reset?: number;
 }) {
-  const [draft, set] = useState<string>();
-  const start = useRef<number | undefined>(undefined);
-  const fit = (n: number) =>
-    Math.max(min, Math.min(max, +(Math.round(n / step) * step).toFixed(5)));
-  function commit(n: number) {
-    set(undefined);
-    if (Number.isFinite(n) && fit(n) !== value) onChange(fit(n));
+  const [draft, setDraft] = useState<number>();
+  const origin = useRef<number | null>(null);
+  function valueAt(x: number) {
+    const steps = Math.trunc((x - (origin.current ?? x)) / 3);
+    return Math.min(max, Math.max(min, +(value + steps * step).toFixed(5)));
   }
   return (
     <div className="ed-field">
-      <span
-        title="Drag to adjust · Double-click to reset"
-        onDoubleClick={(e) =>
-          !disabled && !e.currentTarget.closest("fieldset:disabled") && commit(reset)
-        }
-        onPointerDown={(e) => {
-          if (disabled || e.button !== 0 || e.currentTarget.closest("fieldset:disabled")) return;
-          e.preventDefault();
-          start.current = e.clientX;
-          e.currentTarget.setPointerCapture(e.pointerId);
+      <span title="Drag to adjust · Double-click to reset"
+        onPointerDown={(event) => {
+          if (disabled || event.button !== 0 || event.currentTarget.closest("fieldset:disabled")) return;
+          event.preventDefault();
+          origin.current = event.clientX;
+          event.currentTarget.setPointerCapture(event.pointerId);
         }}
-        onPointerMove={(e) => {
-          if (start.current !== undefined)
-            set(String(fit(value + Math.trunc((e.clientX - start.current) / 3) * step)));
+        onPointerMove={(event) => {
+          if (origin.current !== null) setDraft(valueAt(event.clientX));
         }}
-        onPointerUp={(e) => {
-          if (start.current === undefined) return;
-          const dx = e.clientX - start.current;
-          start.current = undefined;
-          commit(value + Math.trunc(dx / 3) * step);
+        onPointerUp={(event) => {
+          if (origin.current === null) return;
+          const next = valueAt(event.clientX);
+          origin.current = null;
+          setDraft(undefined);
+          if (next !== value) onChange(next);
         }}
-        onPointerCancel={() => {
-          start.current = undefined;
-          set(undefined);
+        onLostPointerCapture={() => {
+          origin.current = null;
+          setDraft(undefined);
         }}
-      >
-        <GripVertical size={13} />
-        {label}
-      </span>
-      <input
-        className="sb-field"
-        aria-label={label}
-        type="number"
-        disabled={disabled}
-        step={step}
-        min={min}
-        max={max}
-        value={draft ?? +value.toFixed(3)}
-        onChange={(e) => set(e.target.value)}
-        onBlur={(e) => commit(e.target.valueAsNumber)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") e.currentTarget.blur();
-          if (e.key === "Escape") {
-            set(undefined);
-            e.stopPropagation();
+        onDoubleClick={(event) => {
+          if (!disabled && !event.currentTarget.closest("fieldset:disabled")) {
+            setDraft(undefined);
+            if (reset !== value) onChange(reset);
           }
+        }}>
+        <GripVertical size={13} />{label}
+      </span>
+      <NumberField aria-label={label} disabled={disabled} scrub scrubSensitivity={3}
+        min={min} max={max} step={step} value={draft ?? +value.toFixed(3)} meter="none"
+        decrementAriaLabel={"Decrease " + label} incrementAriaLabel={"Increase " + label}
+        onValueChange={setDraft}
+        onValueCommit={(n) => {
+          setDraft(undefined);
+          if (Number.isFinite(n) && n !== value) onChange(n);
         }}
       />
     </div>
@@ -92,7 +82,7 @@ export function NameField({
   return (
     <label>
       {label}
-      <input
+      <Input
         className="sb-field"
         key={value}
         defaultValue={value}

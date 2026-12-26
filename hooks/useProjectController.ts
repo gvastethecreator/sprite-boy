@@ -325,8 +325,17 @@ export function useProjectController() {
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(preferences.theme);
+    root.style.colorScheme = preferences.theme;
     const rgb = preferences.accentColor.split(" ").map(Number);
-    if (rgb.length === 3) root.style.setProperty("--accent-rgb", preferences.accentColor);
+    if (rgb.length === 3 && rgb.every((c) => Number.isInteger(c) && c >= 0 && c <= 255)) {
+      const tint = "rgb(" + rgb.join(" ") + ")";
+      const ink = preferences.theme === "dark" ? "white" : "black";
+      root.style.setProperty("--signal", tint);
+      root.style.setProperty("--signal-text", "color-mix(in oklab, " + tint + ", " + ink + " 46%)");
+      root.style.setProperty("--signal-foreground", rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114 > 145 ? "black" : "white");
+    } else {
+      for (const key of ["--signal", "--signal-text", "--signal-foreground"]) root.style.removeProperty(key);
+    }
   }, [preferences.theme, preferences.accentColor]);
 
   const clearLegacyCanvasInteractionState = useCallback((): void => {

@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoxSelect, Plus, Scissors, Shield } from "lucide-react";
 import type { CollisionShapeType } from "../../core/project";
@@ -14,10 +15,10 @@ import {
 import { createCollisionRegionProjection } from "./collisionProjection";
 
 const SHAPE_STYLES: Record<CollisionShapeType, string> = {
-  hitbox: "border-rose-400 bg-rose-400/15",
-  hurtbox: "border-amber-300 bg-amber-300/15",
-  solid: "border-sky-300 bg-sky-300/15",
-  trigger: "border-violet-300 bg-violet-300/15",
+  hitbox: "border-destructive bg-destructive/15",
+  hurtbox: "border-warning bg-warning/15",
+  solid: "border-signal bg-signal/15",
+  trigger: "border-signal bg-signal/15",
 };
 
 function commandMetadata(commandId: string, issuedAt: string) {
@@ -119,14 +120,14 @@ export function CollisionWorkspacePanel() {
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col bg-workspace text-textMain"
+      className="flex h-full min-h-0 flex-col bg-background text-foreground"
       data-testid="collision-workspace-panel"
       aria-label="Collision workspace"
     >
-      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-white/8 bg-panelHeader/95 px-3">
-        <Shield size={14} className="text-textMuted" aria-hidden="true" />
-        <h1 className="text-[11px] font-semibold tracking-wide">Collision</h1>
-        <span className="ml-auto font-mono text-[10px] text-textMuted">
+      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-foreground/8 bg-surface-elevated/95 px-3">
+        <Shield size={14} className="text-muted-foreground" aria-hidden="true" />
+        <h1 className="text-xs font-semibold tracking-wide">Collision</h1>
+        <span className="ml-auto font-mono text-xs text-muted-foreground">
           {regionIds.length} region{regionIds.length === 1 ? "" : "s"}
         </span>
       </header>
@@ -134,16 +135,16 @@ export function CollisionWorkspacePanel() {
       {!region ? (
         <div className="flex min-h-0 flex-1 items-center justify-center p-6">
           <div className="max-w-sm text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-panel text-textMuted">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-foreground/10 bg-surface-panel text-muted-foreground">
               <Scissors size={22} aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-base font-semibold">Create a region first</h2>
-            <p className="mt-2 text-xs leading-relaxed text-textMuted">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               Collision shapes attach to regions from Slice.
             </p>
             <a
               href="#/studio/slice"
-              className="btn-primary mt-4 inline-flex min-h-9 items-center justify-center rounded-md px-4 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="mt-4 inline-flex min-h-9 items-center justify-center rounded-md px-4 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               Open Slice
             </a>
@@ -159,21 +160,21 @@ export function CollisionWorkspacePanel() {
               options={regionIds.map((id) => ({ value: id, label: project.regions[id]?.name ?? id }))}
               onValueChange={selectRegion}
             />
-            <button
+            <Button variant="default"
               type="button"
-              className="btn-primary inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className=" inline-flex min-h-9 items-center gap-1.5 px-3 text-xs"
               onClick={addHitbox}
             >
               <Plus size={13} aria-hidden="true" />
               Add hitbox
-            </button>
+            </Button>
           </div>
 
           <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <div
               ref={canvasHostRef}
               data-collision-canvas
-              className="relative min-h-[320px] overflow-hidden rounded-lg border border-white/10 bg-panel/60"
+              className="relative min-h-[320px] overflow-hidden rounded-lg border border-foreground/10 bg-surface-panel/60"
             >
               <ComposeCanvasWorkspace
                 store={canonical.store}
@@ -185,7 +186,7 @@ export function CollisionWorkspacePanel() {
                 {shapes.map(({ setId, shape }) => (
                   <span
                     key={`${setId}:${shape.id}`}
-                    className={`absolute border-2 outline outline-1 outline-black/90 ${SHAPE_STYLES[shape.type]}`}
+                    className={`absolute border-2 outline outline-1 outline-background/90 ${SHAPE_STYLES[shape.type]}`}
                     style={{
                       left: fittedViewport.offset.x + shape.bounds.x * fittedViewport.scale,
                       top: fittedViewport.offset.y + shape.bounds.y * fittedViewport.scale,
@@ -195,32 +196,32 @@ export function CollisionWorkspacePanel() {
                   />
                 ))}
               </div>
-              <div className="pointer-events-none absolute bottom-2 left-2 z-30 rounded-md border border-white/10 bg-black/65 px-2 py-1 font-mono text-[10px] text-textMuted">
+              <div className="pointer-events-none absolute bottom-2 left-2 z-30 rounded-md border border-foreground/10 bg-background/65 px-2 py-1 font-mono text-xs text-muted-foreground">
                 {region.bounds.width} × {region.bounds.height}
               </div>
             </div>
 
-            <aside className="custom-scrollbar min-h-0 overflow-y-auto rounded-lg border border-white/10 bg-panel/80 p-3" aria-label="Collision shapes">
+            <aside className="custom-scrollbar min-h-0 overflow-y-auto rounded-lg border border-foreground/10 bg-surface-panel/80 p-3" aria-label="Collision shapes">
               <div className="mb-3 flex items-center gap-2">
-                <BoxSelect size={14} className="text-textMuted" aria-hidden="true" />
+                <BoxSelect size={14} className="text-muted-foreground" aria-hidden="true" />
                 <h2 className="text-xs font-semibold">Shapes</h2>
-                <span data-collision-shape-count className="ml-auto font-mono text-[10px] text-textMuted">{shapes.length}</span>
+                <span data-collision-shape-count className="ml-auto font-mono text-xs text-muted-foreground">{shapes.length}</span>
               </div>
               {shapes.length === 0 ? (
-                <div className="rounded-md border border-dashed border-white/10 px-3 py-8 text-center">
+                <div className="rounded-md border border-dashed border-foreground/10 px-3 py-8 text-center">
                   <p className="text-xs font-semibold">No shapes yet</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-textMuted">Add a hitbox to mark the active area.</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Add a hitbox to mark the active area.</p>
                 </div>
               ) : (
                 <ul className="space-y-2">
                   {shapes.map(({ setId, shape }, index) => (
-                    <li key={`${setId}:${shape.id}`} className="rounded-md border border-white/8 bg-surface/70 p-2.5">
+                    <li key={`${setId}:${shape.id}`} className="rounded-md border border-foreground/8 bg-secondary/70 p-2.5">
                       <div className="flex items-center gap-2">
                         <span className={`h-2.5 w-2.5 shrink-0 rounded-sm border ${SHAPE_STYLES[shape.type]}`} aria-hidden="true" />
                         <span className="text-xs font-semibold capitalize">{shape.type}</span>
-                        <span className="ml-auto font-mono text-[9px] text-textMuted">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="ml-auto font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
                       </div>
-                      <p className="mt-1.5 font-mono text-[10px] text-textMuted">
+                      <p className="mt-1.5 font-mono text-xs text-muted-foreground">
                         {shape.bounds.x}, {shape.bounds.y} · {shape.bounds.width} × {shape.bounds.height}
                       </p>
                     </li>
@@ -230,7 +231,7 @@ export function CollisionWorkspacePanel() {
             </aside>
           </div>
 
-          {status ? <p className="shrink-0 text-[11px] text-textMuted" role="status">{status}</p> : null}
+          {status ? <p className="shrink-0 text-xs text-muted-foreground" role="status">{status}</p> : null}
         </div>
       )}
     </section>

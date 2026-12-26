@@ -60,13 +60,13 @@ export function SegmentedControl({
       data-disabled={disabled ? "true" : undefined}
       disabled={disabled}
     >
-      <legend className="mb-2 text-[10px] font-bold uppercase tracking-wider text-textMuted">
+      <legend className="mb-2 text-ui font-medium text-muted-foreground">
         {name}
       </legend>
       <div
         role="radiogroup"
         aria-label={ariaLabel ?? name}
-        className="grid min-w-0 grid-flow-col auto-cols-fr overflow-hidden rounded-lg border border-white/10 bg-black/20 p-0.5"
+        className="grid min-w-0 grid-flow-col auto-cols-fr overflow-hidden rounded-lg border border-foreground/10 bg-background/20 p-0.5"
       >
         {options.map((option, index) => {
           const optionId = `${id}-${index}`;
@@ -74,7 +74,7 @@ export function SegmentedControl({
             <label
               key={option.value}
               htmlFor={optionId}
-              className="relative flex min-h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-[10px] font-semibold text-textMuted transition-colors has-[:checked]:bg-accent/20 has-[:checked]:text-textMain has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 hover:bg-white/5 focus-within:ring-2 focus-within:ring-accent"
+              className="relative flex min-h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-semibold text-muted-foreground transition-colors has-[:checked]:bg-signal/20 has-[:checked]:text-foreground has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 hover:bg-foreground/5 focus-within:ring-2 focus-within:ring-signal"
             >
               <input
                 id={optionId}

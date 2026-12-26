@@ -15,12 +15,11 @@ Ported surfaces:
 
 SpriteBoy keeps the public ideas and behavior that fit the Studio. Slider and
 range slider use Toolcraft's Base UI primitive contract, editable value, fill,
-markers and variants through `@base-ui/react@1.4.1`. Discrete sliders keep fine
+markers and variants through `@base-ui/react`. Their tracks and thumbs use the-kit’s slider variants. Discrete sliders keep fine
 thumb motion and snap to the public step at change and commit. Color uses Base
 UI Popover plus the upstream HSV conversion and channel layout; it does not use
 the operating system color input. The Studio adds explicit commit and cancel
-boundaries for canonical history. Segmented, select and file drop keep small
-native adapters with local tokens. The port does not include Toolcraft's
+boundaries for canonical history. Segmented choices and file drop use native controls with the-kit tokens. Select lists use the-kit directly. The port does not include Toolcraft's
 starter, shell, navigation, global styles or drag-and-drop stack.
 
 ## Upstream notice

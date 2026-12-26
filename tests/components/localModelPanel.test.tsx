@@ -165,7 +165,8 @@ describe("LocalModelPanel", () => {
     renderPanel();
     await waitFor(() => expect(screen.getByText("ready")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Ready" })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Local model"), { target: { value: "rmbg-2.0" } });
+    fireEvent.click(screen.getByLabelText("Local model"));
+    fireEvent.click(await screen.findByRole("option", { name: "RMBG 2.0" }));
     await waitFor(() => expect(screen.getByText("license-required", { selector: "[data-model-state]" })).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Prepare model" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "Review exact license" })).toHaveAttribute("href", "https://huggingface.co/model");
@@ -289,8 +290,9 @@ describe("LocalModelPanel", () => {
     };
 
     renderPanel({ source: true });
-    await waitFor(() => expect(screen.getByLabelText("Local model")).toHaveValue("birefnet-lite-512"));
-    fireEvent.change(screen.getByLabelText("Local model"), { target: { value: "ben2-base" } });
+    await waitFor(() => expect(screen.getByLabelText("Local model")).toHaveTextContent("BiRefNet Lite 512"));
+    fireEvent.click(screen.getByLabelText("Local model"));
+    fireEvent.click(await screen.findByRole("option", { name: "BEN2 Base" }));
     await waitFor(() => expect(screen.getByText(/1024 WebGPU model.*BiRefNet Lite remains the default/)).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Remove background" }));
     await waitFor(() => expect(getWeights).toHaveBeenCalledWith("ben2-base", expect.any(AbortSignal)));
@@ -315,8 +317,9 @@ describe("LocalModelPanel", () => {
     };
 
     renderPanel({ source: true });
-    await waitFor(() => expect(screen.getByLabelText("Local model")).toHaveValue("birefnet-lite-512"));
-    fireEvent.change(screen.getByLabelText("Local model"), { target: { value: "ben2-base" } });
+    await waitFor(() => expect(screen.getByLabelText("Local model")).toHaveTextContent("BiRefNet Lite 512"));
+    fireEvent.click(screen.getByLabelText("Local model"));
+    fireEvent.click(await screen.findByRole("option", { name: "BEN2 Base" }));
     await waitFor(() => expect(screen.getByText(/cannot run the verified local model/)).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Remove background" })).toBeDisabled();
   });

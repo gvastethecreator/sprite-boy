@@ -59,9 +59,10 @@ function setup() {
 }
 
 describe("ComposeLayersPanel", () => {
-  it("adds a selected source and exposes the new layer", () => {
+  it("adds a selected source and exposes the new layer", async () => {
     const { store } = setup();
-    fireEvent.change(screen.getByLabelText("Layer source"), { target: { value: "asset:b" } });
+    fireEvent.click(screen.getByLabelText("Layer source"));
+    fireEvent.click(await screen.findByRole("option", { name: /Asset · b\.png/ }));
     fireEvent.click(screen.getByRole("button", { name: "Add layer" }));
     const project = store.getSnapshot().project;
     expect(project.compositions.composition.layerIds).toHaveLength(2);

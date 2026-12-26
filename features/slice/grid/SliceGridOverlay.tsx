@@ -1,8 +1,10 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React, { useLayoutEffect, useRef, useState } from "react";
 
 import type { GridLayoutSourceDimensions } from "./gridLayoutDraft";
 import type { EffectiveGridLayout } from "./useSliceGridController";
 import {
+  gridOverlayPaintStyle,
   paintGridOverlay,
   projectGridOverlay,
   type GridOverlayPaintStyle,
@@ -172,7 +174,7 @@ const GridResizeControls: React.FC<GridResizeControlsProps> = ({
       {dividers.columns.map((boundary, index) => {
         const x = sourceLeft + boundary * transform.scale;
         return (
-          <button
+          <Button variant="ghost"
             key={`column-${index}`}
             type="button"
             data-grid-resize-axis="column"
@@ -183,7 +185,7 @@ const GridResizeControls: React.FC<GridResizeControlsProps> = ({
             onPointerUp={finishPointer}
             onPointerCancel={finishPointer}
             onKeyDown={(event) => onKeyDown(event, "column", index, boundary)}
-            className="pointer-events-auto absolute z-20 border-0 bg-transparent p-0 focus-visible:outline-none"
+            className="pointer-events-auto absolute z-20 p-0"
             style={{
               left: x - 8,
               top: sourceTop,
@@ -195,19 +197,19 @@ const GridResizeControls: React.FC<GridResizeControlsProps> = ({
           >
             <span
               aria-hidden="true"
-              className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-cyan-300/95 shadow-[0_0_6px_rgba(103,232,249,0.95)]"
+              className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-signal/95 shadow-[0_0_6px_var(--signal)]"
             />
             <span
               aria-hidden="true"
-              className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-sm border border-cyan-100 bg-cyan-500 shadow-[0_0_9px_rgba(34,211,238,0.9)]"
+              className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-sm border border-signal bg-signal shadow-[0_0_6px_var(--signal)]"
             />
-          </button>
+          </Button>
         );
       })}
       {dividers.rows.map((boundary, index) => {
         const y = sourceTop + boundary * transform.scale;
         return (
-          <button
+          <Button variant="ghost"
             key={`row-${index}`}
             type="button"
             data-grid-resize-axis="row"
@@ -218,7 +220,7 @@ const GridResizeControls: React.FC<GridResizeControlsProps> = ({
             onPointerUp={finishPointer}
             onPointerCancel={finishPointer}
             onKeyDown={(event) => onKeyDown(event, "row", index, boundary)}
-            className="pointer-events-auto absolute z-20 border-0 bg-transparent p-0 focus-visible:outline-none"
+            className="pointer-events-auto absolute z-20 p-0"
             style={{
               left: sourceLeft,
               top: y - 8,
@@ -230,13 +232,13 @@ const GridResizeControls: React.FC<GridResizeControlsProps> = ({
           >
             <span
               aria-hidden="true"
-              className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-cyan-300/95 shadow-[0_0_6px_rgba(103,232,249,0.95)]"
+              className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-signal/95 shadow-[0_0_6px_var(--signal)]"
             />
             <span
               aria-hidden="true"
-              className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-sm border border-cyan-100 bg-cyan-500 shadow-[0_0_9px_rgba(34,211,238,0.9)]"
+              className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-sm border border-signal bg-signal shadow-[0_0_6px_var(--signal)]"
             />
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -394,17 +396,25 @@ const SliceGridOverlayCanvas: React.FC<SliceGridOverlayCanvasProps> = ({
     canvas.style.width = `${surface.width}px`;
     canvas.style.height = `${surface.height}px`;
     const context = canvas.getContext("2d");
-    if (context) {
-      paintGridOverlay(context, projection, paintStyle);
-      drawCountRef.current += 1;
-    }
+    // Canvas resolves currentColor to black before the first style calculation.
+    const draw = () => {
+      if (!context) return;
+      const style = paintStyle ?? gridOverlayPaintStyle(getComputedStyle(canvas).color);
+      paintGridOverlay(context, projection, style);
+      canvas.dataset.gridOverlayDrawCount = String(++drawCountRef.current);
+    };
+    draw();
     canvas.dataset.gridOverlayDpr = String(surface.dpr);
     canvas.dataset.gridOverlayBacking = `${projection.backingWidth}x${projection.backingHeight}`;
     canvas.dataset.gridOverlayCells = String(projection.cells.length);
     canvas.dataset.gridOverlayScale = String(projection.transform.scale);
     canvas.dataset.gridOverlayOffset = `${projection.transform.offset.x},${projection.transform.offset.y}`;
-    canvas.dataset.gridOverlayDrawCount = String(drawCountRef.current);
     canvas.dataset.gridOverlaySourceSize = `${sourceDimensions.width}x${sourceDimensions.height}`;
+    if (!paintStyle && context) {
+      const theme = new MutationObserver(draw);
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+      return () => theme.disconnect();
+    }
   }, [effectiveLayout, paintStyle, sourceDimensions, surface, transform]);
 
   useLayoutEffect(() => () => {
@@ -431,7 +441,7 @@ const SliceGridOverlayCanvas: React.FC<SliceGridOverlayCanvasProps> = ({
         ref={canvasRef}
         aria-hidden="true"
         data-slice-grid-overlay-canvas=""
-        className="block"
+        className="block text-signal"
         style={{ display: "block", pointerEvents: "none" }}
       />
       {resizeControls ? (

@@ -262,12 +262,16 @@ export interface GridOverlayPaintStyle {
   readonly lineWidthCss: number;
 }
 
-export const DEFAULT_GRID_OVERLAY_PAINT_STYLE: GridOverlayPaintStyle = Object.freeze({
-  lineColor: "rgba(125, 211, 252, 0.92)",
-  fillColor: "rgba(14, 165, 233, 0.055)",
-  outerLineColor: "rgba(224, 242, 254, 0.98)",
-  lineWidthCss: 1,
-});
+export function gridOverlayPaintStyle(color: string): GridOverlayPaintStyle {
+  return Object.freeze({
+    lineColor: `color-mix(in srgb, ${color} 92%, transparent)`,
+    fillColor: `color-mix(in srgb, ${color} 6%, transparent)`,
+    outerLineColor: color,
+    lineWidthCss: 1,
+  });
+}
+
+export const DEFAULT_GRID_OVERLAY_PAINT_STYLE = gridOverlayPaintStyle("currentColor");
 
 /** Paints one deterministic frame; callers schedule only on input/size changes. */
 export function paintGridOverlay(

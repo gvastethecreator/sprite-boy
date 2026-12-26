@@ -1,3 +1,6 @@
+import { Input } from "@/the-kit/components/ui/input";
+import { Kbd } from "@/the-kit/components/ui/kbd";
+import { Button } from "@/the-kit/components/ui/button";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Command, Search } from "lucide-react";
 import type {
@@ -98,28 +101,28 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
       ariaLabel="Command palette"
       initialFocusRef={inputRef}
       backdropClassName="pt-[15vh]"
-      panelClassName="max-h-[70vh] max-w-[640px] border-white/10"
+      panelClassName="max-h-[70vh] max-w-[640px] border-foreground/10"
     >
-        <div className="flex h-12 items-center gap-3 border-b border-border bg-input px-4">
-          <Search className="text-textMuted" size={18} aria-hidden="true" />
-          <input
+        <div className="flex h-12 items-center gap-3 border-b border-border bg-well px-4">
+          <Search className="text-muted-foreground" size={18} aria-hidden="true" />
+          <Input
             ref={inputRef}
             aria-label="Search commands"
             aria-controls="studio-command-results"
-            className="h-full flex-1 border-none bg-transparent text-sm text-textMain outline-none placeholder:text-textMuted/50"
+            className="min-w-0 w-full"
             placeholder="Search commands…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
           />
-          <kbd className="rounded border border-border bg-panel px-1.5 py-0.5 font-mono text-[10px] text-textMuted">
+          <Kbd >
             Esc
-          </kbd>
+          </Kbd>
         </div>
 
-        <div id="studio-command-results" ref={listRef} className="custom-scrollbar max-h-[360px] overflow-y-auto bg-panel p-2">
+        <div id="studio-command-results" ref={listRef} className="custom-scrollbar max-h-[360px] overflow-y-auto bg-surface-panel p-2">
           {filteredCommands.length === 0 ? (
-            <div className="py-10 text-center text-sm text-textMuted">No matching commands.</div>
+            <div className="py-10 text-center text-sm text-muted-foreground">No matching commands.</div>
           ) : (
             filteredCommands.map((command, index) => {
               const state = registry.getState(command.id, context);
@@ -128,50 +131,50 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                 : [];
               const selected = index === selectedIndex;
               return (
-                <button
+                <Button variant={selected ? "default" : "ghost"}
                   key={command.id}
                   type="button"
                   disabled={!state.enabled}
                   title={state.enabled ? command.description : state.reason}
                   onClick={() => execute(command)}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`mb-1 flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left transition-colors last:mb-0 ${
-                    selected ? "bg-accent text-white" : "text-textMain hover:bg-tool"
+                  className={`mb-1 flex w-full min-h-14 items-center justify-between [&_[data-slot=key-content]]:w-full [&_[data-slot=key-content]]:justify-between rounded-md px-3 py-2.5 text-left transition-colors last:mb-0 ${
+                    selected ? "bg-signal text-signal-foreground" : "text-foreground hover:bg-muted"
                   } disabled:cursor-not-allowed disabled:opacity-45`}
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <Command size={16} aria-hidden="true" />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{command.label}</span>
-                      <span className={`block truncate text-[10px] ${selected ? "text-white/70" : "text-textMuted"}`}>
+                      <span className={`block truncate text-xs ${selected ? "text-signal-foreground/80" : "text-muted-foreground"}`}>
                         {state.enabled ? command.description : state.reason}
                       </span>
                     </span>
-                    <span className={`hidden rounded-full px-1.5 py-0.5 text-[9px] uppercase tracking-wide sm:inline ${selected ? "bg-white/15" : "bg-tool text-textMuted"}`}>
+                    <span className={`hidden rounded-full px-1.5 py-0.5 text-ui font-medium sm:inline ${selected ? "bg-foreground/15" : "bg-muted text-muted-foreground"}`}>
                       {command.category}
                     </span>
                   </span>
                   {shortcut.length > 0 && (
                     <span className="ml-3 flex shrink-0 gap-1">
                       {shortcut.map((token) => (
-                        <kbd key={token} className="min-w-5 rounded border border-current/20 px-1 py-0.5 text-center font-mono text-[9px]">
+                        <Kbd key={token} >
                           {token}
-                        </kbd>
+                        </Kbd>
                       ))}
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })
           )}
         </div>
 
-        <footer className="flex min-h-8 items-center justify-center border-t border-border bg-panelHeader px-3 py-1.5 text-[10px] text-textMuted sm:justify-between">
+        <footer className="flex min-h-8 items-center justify-center border-t border-border bg-surface-elevated px-3 py-1.5 text-xs text-muted-foreground sm:justify-between">
           <span className="hidden sm:inline">Commands reflect the active workspace.</span>
           <span className="flex items-center gap-2 whitespace-nowrap">
-            <kbd className="font-mono">↑ ↓</kbd> Navigate
+            <Kbd >↑ ↓</Kbd> Navigate
             <span aria-hidden="true">·</span>
-            <kbd className="font-mono">Enter</kbd> Run
+            <Kbd >Enter</Kbd> Run
           </span>
         </footer>
     </StudioDialog>

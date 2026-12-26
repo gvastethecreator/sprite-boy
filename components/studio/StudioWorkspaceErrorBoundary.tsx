@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 
 interface StudioWorkspaceErrorBoundaryProps {
@@ -41,23 +42,23 @@ export default class StudioWorkspaceErrorBoundary extends React.Component<
       <section
         role="alert"
         aria-labelledby="studio-workspace-error-title"
-        className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-workspace p-4 sm:p-6"
+        className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-background p-4 sm:p-6"
       >
-        <div className="studio-empty-card border-rose-300/25">
-          <h1 id="studio-workspace-error-title" className="text-lg font-semibold text-textMain">
+        <div className="studio-empty-card border-destructive/25">
+          <h1 id="studio-workspace-error-title" className="text-lg font-semibold text-foreground">
             This workspace needs a retry
           </h1>
-          <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-textMuted">
+          <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
             This tool stopped rendering. Project data is still held.
           </p>
-          <button
+          <Button variant="default"
             type="button"
             aria-label="Retry workspace"
             onClick={this.retry}
-            className="mt-5 inline-flex min-h-10 items-center justify-center rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white shadow-glow hover:bg-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="mt-5 inline-flex min-h-10 items-center justify-center px-4 py-2 text-xs"
           >
             Retry workspace
-          </button>
+          </Button>
         </div>
       </section>
     );

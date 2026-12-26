@@ -1,3 +1,5 @@
+import { Input } from "@/the-kit/components/ui/input";
+import { Button } from "@/the-kit/components/ui/button";
 import { useState, type FormEvent } from "react";
 import { Loader2, Network } from "lucide-react";
 import { useStudioControlBridge } from "./StudioControlBridgeProvider";
@@ -37,38 +39,38 @@ export function ControlBridgeSettings() {
 
   return (
     <section className="pt-6 border-t border-border/20">
-      <h3 className="text-xs text-textMuted font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
+      <h3 className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
         <Network size={14} aria-hidden="true" /> Local control
       </h3>
       <form
-        className="space-y-3 rounded-lg border border-border/50 bg-surface/30 p-4"
+        className="space-y-3 rounded-lg border border-border/50 bg-secondary/30 p-4"
         onSubmit={handleConnect}
       >
-        <p className="text-xs leading-relaxed text-textMuted">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Connect this browser tab to the loopback bridge used by MCP and local agents.
           The token stays in memory for this tab.
         </p>
         <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-textMain">Bridge URL</span>
-          <input
+          <span className="mb-1.5 block text-xs font-medium text-foreground">Bridge URL</span>
+          <Input
             type="url"
             value={baseUrl}
             onChange={(event) => setBaseUrl(event.target.value)}
             disabled={connected || submitting}
             spellCheck={false}
-            className="w-full rounded border border-border bg-input px-2.5 py-2 font-mono text-xs text-textMain outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60"
+            className="min-w-0 w-full"
           />
         </label>
         {!connected && (
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-textMain">Session token</span>
-            <input
+            <span className="mb-1.5 block text-xs font-medium text-foreground">Session token</span>
+            <Input
               type="password"
               value={token}
               onChange={(event) => setToken(event.target.value)}
               autoComplete="off"
               spellCheck={false}
-              className="w-full rounded border border-border bg-input px-2.5 py-2 font-mono text-xs text-textMain outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
+              className="min-w-0 w-full"
             />
           </label>
         )}
@@ -77,10 +79,10 @@ export function ControlBridgeSettings() {
           aria-live="polite"
           className={`rounded border px-3 py-2 text-xs ${
             snapshot.status === "error"
-              ? "border-red-500/40 bg-red-500/10 text-red-300"
+              ? "border-destructive/40 bg-destructive/10 text-destructive-text"
               : connected
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                : "border-border bg-panel text-textMuted"
+                ? "border-success/40 bg-success/10 text-success-text"
+                : "border-border bg-surface-panel text-muted-foreground"
           }`}
         >
           {snapshot.message}
@@ -89,24 +91,24 @@ export function ControlBridgeSettings() {
             : ""}
         </div>
         {connected ? (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => void handleDisconnect()}
             disabled={submitting}
-            className="inline-flex min-h-9 items-center justify-center gap-2 rounded border border-border bg-panel px-3 text-xs font-semibold text-textMain hover:border-red-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+            className="inline-flex min-h-9 items-center justify-center gap-2 px-3 text-xs disabled:opacity-50"
           >
             {submitting && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
             Disconnect
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button variant="default"
             type="submit"
             disabled={submitting || token.length < 32 || baseUrl.trim().length === 0}
-            className="inline-flex min-h-9 items-center justify-center gap-2 rounded bg-accent px-3 text-xs font-semibold text-white hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-50"
+            className="inline-flex min-h-9 items-center justify-center gap-2 px-3 text-xs hover:brightness-110 disabled:opacity-50"
           >
             {submitting && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
             Connect bridge
-          </button>
+          </Button>
         )}
       </form>
     </section>

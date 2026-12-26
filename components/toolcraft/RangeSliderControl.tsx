@@ -130,10 +130,10 @@ export function RangeSliderControl({
     >
       <legend className="sr-only">{name}</legend>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-textMuted" aria-hidden="true">
+        <span className="text-xs text-muted-foreground" aria-hidden="true">
           {name}
         </span>
-        <span className="text-xs tabular-nums text-textMain">{displayText}</span>
+        <span className="text-xs tabular-nums text-foreground">{displayText}</span>
       </div>
       <ToolcraftSliderPrimitive
         disabled={disabled}

@@ -1,3 +1,8 @@
+import { Input } from "@/the-kit/components/ui/input";
+import { Button } from "@/the-kit/components/ui/button";
+import { ChoiceField } from "@/components/common/ChoiceField";
+import { Checkbox } from "@/the-kit/components/ui/checkbox";
+import { Textarea } from "@/the-kit/components/ui/textarea";
 import { libraryImage } from "./editorActions";
 import { getAllAssets, type StoredAsset } from "../../utils/db";
 import React, { useState, useEffect, useRef } from "react";
@@ -9,6 +14,15 @@ import { resolveGridRegionBlob } from "../../core/engine/gridExport";
 import { btn } from "./FrameControls";
 import { Field } from "./Fields";
 import { STUDIO_LANE_INVARIANTS } from "../../core/studio/laneRegistry";
+
+const imageModels = [
+  "gemini-nano-banana-3",
+  "gemini-nano-banana-2.1",
+  "gemini-3.1-flash-lite-image",
+  "gemini-3.1-flash-image",
+  "gemini-3-pro-image",
+  "gemini-2.5-flash-image"
+];
 
 function Thumbnail({ blob }: { blob: () => Promise<Blob> }) {
   const [src, set] = useState("");
@@ -86,7 +100,7 @@ export function Library({
   const visible = items.filter((src) => name(src).toLowerCase().includes(filter.toLowerCase()));
   const file = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState("New asset");
-  const [model, setModel] = useState("gemini-3-pro-image-preview");
+  const [model, setModel] = useState(imageModels[0]);
   const [prompt, setPrompt] = useState("");
   const [attachments, attach] = useState<LayerSource[]>([]);
   const [analysis, report] = useState("");
@@ -117,7 +131,7 @@ export function Library({
   return (
     <>
       <h2>Library</h2>
-      <input
+      <Input
         className="sb-field"
         type="search"
         aria-label="Search assets"
@@ -139,30 +153,30 @@ export function Library({
           e.target.value = "";
         }}
       />
-      <button className={btn} onClick={() => file.current?.click()}>
+      <Button variant="secondary" className={btn} onClick={() => file.current?.click()}>
         Add assets
-      </button>
+      </Button>
       <details>
         <summary>Checklist</summary>
         <div className="ed-stack">
-          <select
+          <ChoiceField
             className="sb-field"
             aria-label="Workflow"
             value={lane}
-            onChange={(e) => setLane(e.target.value as typeof lane)}
+            onValueChange={(nextValue) => setLane(nextValue as typeof lane)}
           >
             {Object.keys(STUDIO_LANE_INVARIANTS).map((k) => (
               <option key={k}>{k}</option>
             ))}
-          </select>
+          </ChoiceField>
           {STUDIO_LANE_INVARIANTS[lane].map((item) => (
             <label key={item.id}>
-              <input
-                type="checkbox"
+              <Checkbox
+
                 checked={checks.includes(item.id)}
-                onChange={(e) =>
+                onCheckedChange={(checked) =>
                   check(
-                    e.target.checked ? [...checks, item.id] : checks.filter((id) => id !== item.id),
+                    checked ? [...checks, item.id] : checks.filter((id) => id !== item.id),
                   )
                 }
               />{" "}
@@ -191,53 +205,53 @@ export function Library({
             Run sends your prompt and attached images to Google. Your account may be charged. The
             key is cleared after each request.
           </p>
-          <select
+          <ChoiceField
             className="sb-field"
             aria-label="Output mode"
             value={mode}
-            onChange={(e) => setMode(e.target.value)}
+            onValueChange={(nextValue) => setMode(nextValue)}
           >
             {["New asset", "Variation", "In-between", "Full sheet", "Edit", "Analyze"].map((n) => (
               <option key={n}>{n}</option>
             ))}
-          </select>
+          </ChoiceField>
           {mode !== "Analyze" && (
-            <select
+            <ChoiceField
               className="sb-field"
               aria-label="AI engine"
               value={model}
-              onChange={(e) => setModel(e.target.value)}
+              onValueChange={(nextValue) => setModel(nextValue)}
             >
-              {[
-                "gemini-3-pro-image-preview",
-                "gemini-2.5-flash-image",
-                "imagen-4.0-generate-001",
-              ].map((n) => (
+              {imageModels.map((n) => (
                 <option key={n}>{n}</option>
               ))}
-            </select>
+            </ChoiceField>
           )}
-          <p>Drag images here or attach them from the list. Imagen uses text only.</p>
+          {mode === "Analyze" && <p>Analysis uses Gemini 3.6 Flash.</p>}
+          {mode !== "Analyze" && model === "gemini-2.5-flash-image" && (
+            <p>Google plans to retire this model on March 15, 2027.</p>
+          )}
+          <p>Drag images here or attach them from the list.</p>
           {attachments.map(
             (src, i) =>
               (src.type === "asset" ? p.assets[src.id] : p.regions[src.id]) && (
-                <button
+                <Button variant="secondary"
                   className={btn}
                   key={i}
                   onClick={() => attach(attachments.filter((_, j) => j !== i))}
                 >
                   Remove {name(src)}
-                </button>
+                </Button>
               ),
           )}
-          <textarea
+          <Textarea
             aria-label="Prompt"
             rows={3}
             placeholder="Prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
           />
-          <input
+          <Input
             aria-label="Google API key"
             ref={key}
             className="sb-field"
@@ -245,16 +259,16 @@ export function Library({
             autoComplete="off"
             placeholder="Google API key"
           />
-          <button
+          <Button variant="secondary"
             className={btn}
             disabled={mode === "New asset" && !prompt.trim()}
             onClick={() => run(generate)}
           >
             Run
-          </button>
+          </Button>
           {analysis && <p>{analysis}</p>}
           {generated && (
-            <button
+            <Button variant="secondary"
               className={btn}
               onClick={() => {
                 importFiles([generated], false, true);
@@ -262,7 +276,7 @@ export function Library({
               }}
             >
               Add result to library
-            </button>
+            </Button>
           )}
         </div>
       </details>
@@ -274,7 +288,7 @@ export function Library({
         return (
           <React.Fragment key={id}>
             <div className="ed-row ed-library">
-              <button
+              <Button variant="secondary"
                 className={btn}
                 draggable
                 onDragStart={(e) => {
@@ -288,22 +302,22 @@ export function Library({
                   <Thumbnail key={JSON.stringify(region?.bounds)} blob={() => get(src)} />
                 </span>
                 {name(src)}
-              </button>
-              <button
+              </Button>
+              <Button variant="secondary"
                 className={btn}
                 aria-label={"Add frame from " + name(src)}
                 onClick={() => add(region ? { kind: "region", id } : { kind: "asset", asset })}
               >
                 <Plus />
-              </button>
+              </Button>
               {addLayer && (
-                <button
+                <Button variant="secondary"
                   className={btn}
                   aria-label={"Layer from " + name(src)}
                   onClick={() => addLayer(src)}
                 >
                   <Layers />
-                </button>
+                </Button>
               )}
             </div>
             {edit === id && (
@@ -327,7 +341,7 @@ export function Library({
                         />
                       ))}
                     </div>
-                    <button
+                    <Button variant="secondary"
                       className={btn}
                       onClick={() =>
                         apply({
@@ -338,8 +352,8 @@ export function Library({
                       }
                     >
                       {region.hidden ? "Show slice" : "Hide slice"}
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="secondary"
                       className={btn}
                       onClick={() =>
                         apply({
@@ -354,8 +368,8 @@ export function Library({
                       }
                     >
                       Duplicate slice
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="secondary"
                       className={btn}
                       onClick={() =>
                         run(async () => {
@@ -373,13 +387,13 @@ export function Library({
                       }
                     >
                       Save as asset
-                    </button>
+                    </Button>
                   </>
                 )}
-                <button className={btn} onClick={() => attach([...attachments, src])}>
+                <Button variant="secondary" className={btn} onClick={() => attach([...attachments, src])}>
                   Attach to AI Creator
-                </button>
-                <button
+                </Button>
+                <Button variant="secondary"
                   className={btn}
                   onClick={() =>
                     apply(
@@ -391,7 +405,7 @@ export function Library({
                 >
                   <Trash2 />
                   Delete unused {region ? "slice" : "asset"}
-                </button>
+                </Button>
               </>
             )}
           </React.Fragment>
@@ -399,16 +413,16 @@ export function Library({
       })}
       {visible.length > 16 && (
         <div className="ed-row">
-          <button className={btn} disabled={!page} onClick={() => turn(page - 16)}>
+          <Button variant="secondary" className={btn} disabled={!page} onClick={() => turn(page - 16)}>
             Previous
-          </button>
-          <button
+          </Button>
+          <Button variant="secondary"
             className={btn}
             disabled={page + 16 >= visible.length}
             onClick={() => turn(page + 16)}
           >
             Next
-          </button>
+          </Button>
         </div>
       )}
       {!!stored.length && (
@@ -418,13 +432,13 @@ export function Library({
             {stored
               .filter((item) => item.name.toLowerCase().includes(filter.toLowerCase()))
               .map((item) => (
-                <button
+                <Button variant="secondary"
                   key={item.id}
                   className={btn}
                   onClick={() => void libraryImage(item).then((file) => importFiles([file]))}
                 >
                   <Thumbnail blob={async () => item.blob} /> Add {item.name}
-                </button>
+                </Button>
               ))}
           </div>
         </details>
@@ -435,17 +449,17 @@ export function Library({
           <details key={id}>
             <summary>{composition.name}</summary>
             <div className="ed-stack">
-              <button className={btn} onClick={() => add({ kind: "composition", composition })}>
+              <Button variant="secondary" className={btn} onClick={() => add({ kind: "composition", composition })}>
                 Add composition
-              </button>
+              </Button>
               {composition.layerIds.map((layerId) => (
-                <button
+                <Button variant="secondary"
                   className={btn}
                   key={layerId}
                   onClick={() => add({ kind: "composition", composition, layerId })}
                 >
                   Add {p.layers[layerId].name || "layer"}
-                </button>
+                </Button>
               ))}
             </div>
           </details>

@@ -1,3 +1,4 @@
+import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { ZoomIn, ZoomOut, Focus, MousePointer2, Hand, Move, RefreshCcw } from "lucide-react";
 import { DragMode, ViewportState } from "../../types";
@@ -44,28 +45,28 @@ const CanvasStatusBar: React.FC<CanvasStatusBarProps> = ({
   const StatusIcon = status.icon;
 
   return (
-    <div className="h-8 bg-panel border-t border-white/10 flex items-center justify-between px-3 select-none z-40 text-[10px] shrink-0">
+    <div className="h-8 bg-surface-panel border-t border-foreground/10 flex items-center justify-between px-3 select-none z-40 text-xs shrink-0">
       {/* LEFT: Contextual Help */}
-      <div className="flex items-center gap-3 text-textMuted flex-1 min-w-0">
-        <div className="flex items-center gap-2 text-textMain bg-white/5 px-2 py-0.5 rounded-full overflow-hidden">
-          <StatusIcon size={12} className="text-accent shrink-0" />
+      <div className="flex items-center gap-3 text-muted-foreground flex-1 min-w-0">
+        <div className="flex items-center gap-2 text-foreground bg-foreground/5 px-2 py-0.5 rounded-full overflow-hidden">
+          <StatusIcon size={12} className="text-signal-text shrink-0" />
           <span className="truncate font-medium">{status.text}</span>
         </div>
 
         {/* Modifier Indicators */}
         <div className="flex gap-1 opacity-70 hidden sm:flex">
           <span
-            className={`px-1.5 py-px rounded border ${modifiers.ctrl ? "bg-white text-black border-white" : "bg-transparent border-white/20"}`}
+            className={`px-1.5 py-px rounded border ${modifiers.ctrl ? "bg-foreground text-background border-foreground" : "bg-transparent border-foreground/20"}`}
           >
             CTRL
           </span>
           <span
-            className={`px-1.5 py-px rounded border ${modifiers.shift ? "bg-white text-black border-white" : "bg-transparent border-white/20"}`}
+            className={`px-1.5 py-px rounded border ${modifiers.shift ? "bg-foreground text-background border-foreground" : "bg-transparent border-foreground/20"}`}
           >
             SHIFT
           </span>
           <span
-            className={`px-1.5 py-px rounded border ${modifiers.alt ? "bg-white text-black border-white" : "bg-transparent border-white/20"}`}
+            className={`px-1.5 py-px rounded border ${modifiers.alt ? "bg-foreground text-background border-foreground" : "bg-transparent border-foreground/20"}`}
           >
             ALT
           </span>
@@ -73,45 +74,45 @@ const CanvasStatusBar: React.FC<CanvasStatusBarProps> = ({
       </div>
 
       {/* CENTER: Coordinates */}
-      <div className="flex items-center gap-4 font-mono text-textMuted/60 hidden md:flex">
+      <div className="flex items-center gap-4 font-mono text-muted-foreground/60 hidden md:flex">
         <div className="flex items-center gap-1">
-          <span className="text-accent">X:</span> {Math.round(mousePos.x)}
+          <span className="text-signal-text">X:</span> {Math.round(mousePos.x)}
         </div>
         <div className="flex items-center gap-1">
-          <span className="text-accent">Y:</span> {Math.round(mousePos.y)}
+          <span className="text-signal-text">Y:</span> {Math.round(mousePos.y)}
         </div>
       </div>
 
       {/* RIGHT: Zoom Controls */}
       <div className="flex items-center gap-2 flex-1 justify-end">
-        <div className="flex items-center bg-black/20 rounded-md border border-white/5 overflow-hidden">
-          <button
+        <div className="flex items-center bg-background/20 rounded-md border border-foreground/5 overflow-hidden">
+          <Button variant="ghost"
             onClick={() =>
               setViewport({ ...viewport, scale: Math.max(0.05, viewport.scale * 0.8) })
             }
-            className="p-1.5 hover:bg-white/10 text-textMuted hover:text-white transition-colors active:bg-white/20"
+            className="p-1.5"
             title="Zoom Out"
           >
             <ZoomOut size={12} />
-          </button>
-          <div className="w-10 text-center font-mono font-bold text-textMain border-x border-white/5 bg-white/5 py-0.5">
+          </Button>
+          <div className="w-10 text-center font-mono font-bold text-foreground border-x border-foreground/5 bg-foreground/5 py-0.5">
             {Math.round(viewport.scale * 100)}%
           </div>
-          <button
+          <Button variant="ghost"
             onClick={() => setViewport({ ...viewport, scale: Math.min(50, viewport.scale * 1.25) })}
-            className="p-1.5 hover:bg-white/10 text-textMuted hover:text-white transition-colors active:bg-white/20"
+            className="p-1.5"
             title="Zoom In"
           >
             <ZoomIn size={12} />
-          </button>
+          </Button>
         </div>
-        <button
+        <Button variant="secondary"
           onClick={onResetView}
-          className="p-1.5 rounded-md hover:bg-white/10 text-textMuted hover:text-white transition-colors border border-transparent hover:border-white/10 active:scale-95"
+          className="p-1.5 "
           title="Reset View (Ctrl+0)"
         >
           <Focus size={14} />
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -38,8 +38,8 @@ export function SlicePropertiesPanel({
     if (nextMode !== "color") onEyedropperActiveChange?.(false);
   };
   return (
-    <div className="flex h-full min-h-0 flex-col bg-panel">
-      <div className="shrink-0 border-b border-white/8 p-2">
+    <div className="flex h-full min-h-0 flex-col bg-surface-panel">
+      <div className="shrink-0 border-b border-foreground/8 p-2">
         <SegmentedControl
           name="Slice properties"
           options={[
@@ -54,7 +54,7 @@ export function SlicePropertiesPanel({
         {tab === "background"
           ? (
               <div className="flex h-full min-h-0 flex-col">
-                <div className="shrink-0 border-b border-white/8 p-2">
+                <div className="shrink-0 border-b border-foreground/8 p-2">
                   <SegmentedControl
                     name="Background removal method"
                     options={[
@@ -68,7 +68,7 @@ export function SlicePropertiesPanel({
                 <div className="min-h-0 flex-1 overflow-y-auto p-3">
                   {backgroundMode === "models" ? (
                     <Suspense fallback={(
-                      <div className="p-3 text-xs text-textMuted" role="status">
+                      <div className="p-3 text-xs text-muted-foreground" role="status">
                         Loading models…
                       </div>
                     )}>
