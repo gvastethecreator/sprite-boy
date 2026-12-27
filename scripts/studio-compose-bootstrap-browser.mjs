@@ -63,7 +63,7 @@ async function injectImage(client, input) {
     }
     add.focus();
     add.click();
-    Object.defineProperty(file, 'files', { configurable: true, value: transfer.files });
+    file.files = transfer.files;
     file.dispatchEvent(new Event('change', { bubbles: true }));
     return { ok: true, method: 'picker' };
   })()`);
@@ -146,7 +146,10 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
     })()`);
     if (!renamed) throw new Error("Project rename controls are unavailable.");
     await client.waitFor(`document.querySelector('button[aria-label="Project"]')?.textContent?.includes('Canvas Studio')`);
-    await client.evaluate(`document.querySelector('button[aria-label="Project"]')?.click()`);
+    await client.waitFor(`document.body.innerText.includes('Saved locally')`);
+    await client.evaluate(`document.querySelector('button[aria-label="Project"]').click()`);
+    await client.waitFor(`!document.querySelector('[data-project-rename-trigger]') &&
+      Boolean(document.querySelector('input[aria-label="Import images into Compose"]:enabled'))`);
 
     stage = "recover-invalid-image";
     const invalidInjected = await client.evaluate(`(() => {
@@ -154,7 +157,7 @@ export async function runComposeBootstrapBrowserGate(options = {}) {
       if (!(input instanceof HTMLInputElement)) return false;
       const transfer = new DataTransfer();
       transfer.items.add(new File([new Uint8Array([137,80,78,71,13,10,26,10])], 'broken.png', { type: 'image/png' }));
-      Object.defineProperty(input, 'files', { configurable: true, value: transfer.files });
+      input.files = transfer.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     })()`);
