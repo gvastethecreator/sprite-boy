@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Children, isValidElement, type ReactNode } from "react";
 import { Select, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectTrigger, SelectValue } from "@/the-kit/components/ui/select";
 
@@ -21,7 +22,7 @@ export function ChoiceField({ value, onValueChange, disabled, children, id, clas
       if (!isValidElement<{ label?: string; children: ReactNode; value?: string | number; disabled?: boolean }>(node)) return null;
       const entry = node.props;
       if (node.type === "optgroup") {
-        return <SelectGroup><SelectLabel>{entry.label}</SelectLabel>{choices(entry.children)}</SelectGroup>;
+        return <SelectGroup><SelectLabel>{ui(entry.label)}</SelectLabel>{choices(entry.children)}</SelectGroup>;
       }
       const label = Children.toArray(entry.children).join("");
       const key = String(entry.value ?? label);

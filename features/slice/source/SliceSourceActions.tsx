@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { AlertTriangle, RefreshCw, RotateCcw, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -109,7 +110,7 @@ export function SliceSourceActions({
 
   return (
     <div className="flex min-w-0 flex-col items-end gap-1.5">
-      <div role="toolbar" aria-label="Slice source actions" className="flex flex-wrap justify-end gap-2">
+      <div role="toolbar" aria-label={phrase("Slice source actions")} className="flex flex-wrap justify-end gap-2">
         <Button variant="secondary"
           ref={(node) => {
             localReplaceButtonRef.current = node;
@@ -121,7 +122,7 @@ export function SliceSourceActions({
           className="inline-flex min-h-10 items-center gap-2 px-3 py-2 text-xs disabled:cursor-wait disabled:opacity-45"
         >
           <Upload size={14} aria-hidden="true" />
-          {busy ? "Replacing…" : "Replace source"}
+          {ui(busy ? "Replacing…" : "Replace source")}
         </Button>
         <Button variant="ghost"
           ref={(node) => {
@@ -133,13 +134,13 @@ export function SliceSourceActions({
           className="inline-flex min-h-10 items-center gap-2 px-3 py-2 text-xs text-warning-text"
         >
           <RotateCcw size={14} aria-hidden="true" />
-          Reset source
+          {phrase("Reset source")}
         </Button>
       </div>
       {boundaryError || (!busy && error) ? (
         <div role="alert" className="flex max-w-md flex-wrap items-center justify-end gap-2 text-right text-xs text-warning-text">
           <AlertTriangle size={12} aria-hidden="true" />
-          <span>{boundaryError ?? `${error?.message ?? "Source replacement failed."} The current source was kept.`}</span>
+          <span>{ui(boundaryError ?? `${error?.message ?? "Source replacement failed."} The current source was kept.`)}</span>
           {error?.retryable && onRetry ? (
             <Button variant="ghost"
               ref={(node) => {
@@ -152,13 +153,13 @@ export function SliceSourceActions({
               className="inline-flex min-h-8 items-center gap-1 px-2 py-1"
             >
               <RefreshCw size={11} aria-hidden="true" />
-              Retry
+              {phrase("Retry")}
             </Button>
           ) : null}
         </div>
       ) : busy ? (
         <span role="status" className="text-xs text-muted-foreground">
-          Validating the replacement while the current source stays active…
+          {phrase("Validating the replacement while the current source stays active…")}
         </span>
       ) : null}
     </div>

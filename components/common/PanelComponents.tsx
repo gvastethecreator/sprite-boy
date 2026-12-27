@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { Checkbox as KitCheckbox } from "@/the-kit/components/ui/checkbox";
 import React from "react";
@@ -17,10 +18,10 @@ export const SectionHeader = ({
     <div className="flex min-w-0 items-center gap-2">
       {Icon ? <Icon size={14} className={colorClass} aria-hidden={true} /> : null}
       <span className="truncate text-xs font-semibold tracking-wide text-foreground">
-        {title}
+        {ui(title)}
       </span>
     </div>
-    {action}
+    {ui(action)}
   </div>
 );
 
@@ -38,7 +39,7 @@ export const Section = ({
 
 export const PropRow = ({ label, children }: { label: string; children?: React.ReactNode }) => (
   <div className="flex h-8 items-center justify-between gap-3">
-    <span className="w-20 shrink-0 truncate text-xs font-medium text-muted-foreground">{label}</span>
+    <span className="w-20 shrink-0 truncate text-xs font-medium text-muted-foreground">{ui(label)}</span>
     <div className="min-w-0 flex-1">{children}</div>
   </div>
 );
@@ -78,7 +79,7 @@ export const Checkbox = ({
       onCheckedChange={(checked) => onChange(checked)}
 
     />
-    <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground">{label}</span>
+    <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground">{ui(label)}</span>
   </label>
 );
 

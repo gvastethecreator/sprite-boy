@@ -1,3 +1,4 @@
+import { phrase } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { FrameData, ImageMeta, DND_FRAME_TYPE, SlotData, BuilderAsset } from "../../../types";
@@ -42,14 +43,14 @@ const FrameList: React.FC<FrameListProps> = ({
       <div className="h-10 bg-foreground/5 flex items-center px-4 border-b border-foreground/5">
         <Layers size={14} className="text-signal-text mr-2" />
         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          Workspace Resources ({frames.length})
+          {phrase("Workspace Resources (")}{frames.length})
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2">
         {frames.length === 0 ? (
           <div className="py-10 text-center text-xs text-muted-foreground opacity-50 uppercase tracking-widest italic">
-            Empty Workspace
+            {phrase("Empty Workspace")}
           </div>
         ) : (
           frames.map((frame, idx) => {
@@ -96,16 +97,16 @@ const FrameList: React.FC<FrameListProps> = ({
                       <img src={imageMeta.src} className="w-full h-full block" alt="" />
                     </div>
                   ) : (
-                    <div className="text-xs font-mono text-muted-foreground opacity-20">EMPTY</div>
+                    <div className="text-xs font-mono text-muted-foreground opacity-20">{phrase("EMPTY")}</div>
                   )}
                 </div>
 
                 {/* Label */}
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-bold text-foreground truncate">
-                    Frame #{frame.id}{" "}
+                    {phrase("Frame #")}{frame.id}{" "}
                     {asset && (
-                      <span className="text-xs text-signal-text font-normal">(Occupied)</span>
+                      <span className="text-xs text-signal-text font-normal">{phrase("(Occupied)")}</span>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground font-mono uppercase tracking-tighter opacity-60">

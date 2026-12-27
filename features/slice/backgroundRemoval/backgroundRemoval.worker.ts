@@ -19,6 +19,29 @@ const workerScope = globalThis as unknown as DedicatedWorkerGlobalScope;
 const MEAN = [0.485, 0.456, 0.406] as const;
 const STANDARD_DEVIATION = [0.229, 0.224, 0.225] as const;
 
+declare const __SPRITE_BOY_ORT_JSEP_BIN__: string | undefined;
+
+let cachedJsepWasmBinary: Promise<Uint8Array> | null = null;
+
+function getCompressedJsepWasmBinary(filename: string): Promise<Uint8Array> {
+  if (!cachedJsepWasmBinary) {
+    cachedJsepWasmBinary = (async () => {
+      const response = await fetch(new URL(filename, workerScope.location.href), {
+        credentials: "same-origin",
+      });
+      if (!response.ok || !response.body) {
+        throw new Error(`Failed to load ONNX runtime binary (${response.status}).`);
+      }
+      const decompressed = response.body.pipeThrough(new DecompressionStream("gzip"));
+      return new Uint8Array(await new Response(decompressed).arrayBuffer());
+    })().catch((error) => {
+      cachedJsepWasmBinary = null;
+      throw error;
+    });
+  }
+  return cachedJsepWasmBinary;
+}
+
 function progress(
   requestId: string,
   phase: BackgroundRemovalProgressPhase,
@@ -147,6 +170,11 @@ async function run(request: BackgroundRemovalWorkerRequest): Promise<void> {
       : await import("onnxruntime-web/wasm");
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.proxy = false;
+    const jsepBin =
+      typeof __SPRITE_BOY_ORT_JSEP_BIN__ === "string" ? __SPRITE_BOY_ORT_JSEP_BIN__ : "";
+    if (request.backend === "webgpu-wasm" && jsepBin) {
+      ort.env.wasm.wasmBinary = (await getCompressedJsepWasmBinary(jsepBin)).slice();
+    }
     const input = preprocess(
       ort,
       bitmap,

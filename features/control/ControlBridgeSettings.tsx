@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { Button } from "@/the-kit/components/ui/button";
 import { useState, type FormEvent } from "react";
@@ -40,18 +41,17 @@ export function ControlBridgeSettings() {
   return (
     <section className="pt-6 border-t border-border/20">
       <h3 className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-        <Network size={14} aria-hidden="true" /> Local control
+        <Network size={14} aria-hidden="true" /> {phrase("Local control")}
       </h3>
       <form
         className="space-y-3 rounded-lg border border-border/50 bg-secondary/30 p-4"
         onSubmit={handleConnect}
       >
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Connect this browser tab to the loopback bridge used by MCP and local agents.
-          The token stays in memory for this tab.
+          {phrase("Connect this browser tab to the loopback bridge used by MCP and local agents. The token stays in memory for this tab.")}
         </p>
         <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-foreground">Bridge URL</span>
+          <span className="mb-1.5 block text-xs font-medium text-foreground">{phrase("Bridge URL")}</span>
           <Input
             type="url"
             value={baseUrl}
@@ -63,7 +63,7 @@ export function ControlBridgeSettings() {
         </label>
         {!connected && (
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-foreground">Session token</span>
+            <span className="mb-1.5 block text-xs font-medium text-foreground">{phrase("Session token")}</span>
             <Input
               type="password"
               value={token}
@@ -85,10 +85,10 @@ export function ControlBridgeSettings() {
                 : "border-border bg-surface-panel text-muted-foreground"
           }`}
         >
-          {snapshot.message}
-          {connected && snapshot.activeOperations > 0
+          {ui(snapshot.message)}
+          {ui(connected && snapshot.activeOperations > 0
             ? ` ${snapshot.activeOperations} active.`
-            : ""}
+            : "")}
         </div>
         {connected ? (
           <Button variant="ghost"
@@ -98,7 +98,7 @@ export function ControlBridgeSettings() {
             className="inline-flex min-h-9 items-center justify-center gap-2 px-3 text-xs disabled:opacity-50"
           >
             {submitting && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
-            Disconnect
+            {phrase("Disconnect")}
           </Button>
         ) : (
           <Button variant="default"
@@ -107,7 +107,7 @@ export function ControlBridgeSettings() {
             className="inline-flex min-h-9 items-center justify-center gap-2 px-3 text-xs hover:brightness-110 disabled:opacity-50"
           >
             {submitting && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
-            Connect bridge
+            {phrase("Connect bridge")}
           </Button>
         )}
       </form>

@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { ChoiceField } from "@/components/common/ChoiceField";
 import React from "react";
 import { Maximize2 } from "lucide-react";
@@ -39,12 +40,12 @@ const CanvasToolbar: React.FC<CanvasToolbarProps> = ({
 
         >
           <option value="" disabled className="bg-surface-panel">
-            Ratio
+            {phrase("Ratio")}
           </option>
           {ASPECT_RATIOS.map((group) => (
             <optgroup
               key={group.label}
-              label={group.label}
+              label={ui(group.label)}
               className="bg-surface-panel text-muted-foreground text-xs"
             >
               {group.items.map((ratio) => (

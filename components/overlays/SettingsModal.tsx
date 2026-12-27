@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
 import React from "react";
@@ -91,10 +92,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       panelClassName="max-w-lg border-border shadow-sm"
     >
         <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-4 py-3 sm:px-6 sm:py-4">
-          <h2 id="studio-settings-title" className="text-base font-bold text-foreground">Settings</h2>
+          <h2 id="studio-settings-title" className="text-base font-bold text-foreground">{phrase("Settings")}</h2>
           <Button variant="ghost"
             type="button"
-            aria-label="Close settings"
+            aria-label={phrase("Close settings")}
             onClick={onClose}
             className="inline-flex h-8 w-8 items-center justify-center"
           >
@@ -105,7 +106,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="custom-scrollbar space-y-6 overflow-y-auto bg-background p-4 sm:space-y-8 sm:p-6">
           <section>
             <h3 className="studio-section-label mb-3 flex items-center gap-2">
-              <Palette size={12} aria-hidden="true" /> Appearance
+              <Palette size={12} aria-hidden="true" /> {phrase("Appearance")}
             </h3>
             <div className="space-y-4">
               <SegmentedControl
@@ -137,7 +138,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <section className="border-t border-border/20 pt-6">
             <h3 className="studio-section-label mb-4 flex items-center gap-2">
-              <Tag size={14} aria-hidden="true" /> Frame Labels
+              <Tag size={14} aria-hidden="true" /> {phrase("Frame Labels")}
             </h3>
             <div className="space-y-4 rounded-lg border border-border/50 bg-secondary/30 p-4">
               <label className="flex items-center gap-3 cursor-pointer">
@@ -147,7 +148,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                   onCheckedChange={(checked) => updateLabel("visible", checked)}
 
                 />
-                <span className="text-sm font-medium text-foreground">Show Frame Indices</span>
+                <span className="text-sm font-medium text-foreground">{phrase("Show Frame Indices")}</span>
               </label>
 
               <fieldset
@@ -155,10 +156,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 aria-describedby={!preferences.frameLabel.visible ? "frame-label-controls-state" : undefined}
                 className={`space-y-5 transition-opacity ${preferences.frameLabel.visible ? "opacity-100" : "opacity-45"}`}
               >
-                <legend className="sr-only">Frame label options</legend>
+                <legend className="sr-only">{phrase("Frame label options")}</legend>
                 {!preferences.frameLabel.visible ? (
                   <p id="frame-label-controls-state" className="text-xs text-muted-foreground">
-                    Turn on frame indices to edit these options.
+                    {phrase("Turn on frame indices to edit these options.")}
                   </p>
                 ) : null}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -185,14 +186,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <div>
                   <div className="mb-2 text-ui font-medium text-muted-foreground">
-                    Background color
+                    {phrase("Background color")}
                   </div>
-                  <div role="group" aria-label="Frame label color presets" className="flex flex-wrap gap-2">
+                  <div role="group" aria-label={phrase("Frame label color presets")} className="flex flex-wrap gap-2">
                     {LABEL_COLORS.map((c) => (
                       <button
                         type="button"
                         key={c.name}
-                        aria-label={`${c.name} frame label color`}
+                        aria-label={ui(`${c.name} frame label color`)}
                         aria-pressed={preferences.frameLabel.color === c.value}
                         onClick={() => updateLabel("color", c.value)}
                         style={{ backgroundColor: c.value }}
@@ -227,7 +228,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <section className="border-t border-border/20 pt-6">
             <h3 className="studio-section-label mb-4 flex items-center gap-2">
-              <Monitor size={14} aria-hidden="true" /> System
+              <Monitor size={14} aria-hidden="true" /> {phrase("System")}
             </h3>
             <div className="space-y-3">
               {SYSTEM_PREFERENCES.map((item) => (
@@ -238,8 +239,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div className="flex items-center gap-3">
                     <item.icon size={16} className="text-muted-foreground" aria-hidden="true" />
                     <div>
-                      <span className="text-sm text-foreground block font-medium">{item.label}</span>
-                      <span className="text-xs text-muted-foreground block">{item.sub}</span>
+                      <span className="text-sm text-foreground block font-medium">{ui(item.label)}</span>
+                      <span className="text-xs text-muted-foreground block">{ui(item.sub)}</span>
                     </div>
                   </div>
                   <Checkbox
@@ -278,7 +279,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             onClick={onClose}
             className="w-full px-6 py-2 sm:w-auto"
           >
-            Done
+            {phrase("Done")}
           </Button>
         </div>
     </StudioDialog>

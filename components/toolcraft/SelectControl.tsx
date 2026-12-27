@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { ChoiceField } from "@/components/common/ChoiceField";
 import { useId } from "react";
 import type { ControlOption } from "./controlTypes";
@@ -35,12 +36,12 @@ export function SelectControl({
     <div className={`min-w-0 space-y-2 ${className}`} data-disabled={disabled ? "true" : undefined}>
       {showLabel ? (
         <label htmlFor={id} className="block text-ui font-medium text-muted-foreground">
-          {name}
+          {ui(name)}
         </label>
       ) : null}
       <ChoiceField
         id={id}
-        aria-label={showLabel ? undefined : name}
+        aria-label={ui(showLabel ? undefined : name)}
         disabled={disabled}
         value={selectedValue}
 
@@ -48,10 +49,10 @@ export function SelectControl({
           if (!disabled) onValueChange?.(nextValue);
         }}
       >
-        {options.length === 0 ? <option value="" disabled>No options</option> : null}
+        {options.length === 0 ? <option value="" disabled>{phrase("No options")}</option> : null}
         {options.map((option) => (
           <option key={option.value} value={option.value} disabled={option.disabled}>
-            {option.label}
+            {ui(option.label)}
           </option>
         ))}
       </ChoiceField>

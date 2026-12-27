@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { NumberField } from "@/the-kit/components/ui/number-field";
 import React, { useRef, useState } from "react";
@@ -29,7 +30,7 @@ export function Field({
   }
   return (
     <div className="ed-field">
-      <span title="Drag to adjust · Double-click to reset"
+      <span title={phrase("Drag to adjust · Double-click to reset")}
         onPointerDown={(event) => {
           if (disabled || event.button !== 0 || event.currentTarget.closest("fieldset:disabled")) return;
           event.preventDefault();
@@ -56,11 +57,11 @@ export function Field({
             if (reset !== value) onChange(reset);
           }
         }}>
-        <GripVertical size={13} />{label}
+        <GripVertical size={13} />{ui(label)}
       </span>
-      <NumberField aria-label={label} disabled={disabled} scrub scrubSensitivity={3}
+      <NumberField aria-label={ui(label)} disabled={disabled} scrub scrubSensitivity={3}
         min={min} max={max} step={step} value={draft ?? +value.toFixed(3)} meter="none"
-        decrementAriaLabel={"Decrease " + label} incrementAriaLabel={"Increase " + label}
+        decrementAriaLabel={ui("Decrease " + label)} incrementAriaLabel={ui("Increase " + label)}
         onValueChange={setDraft}
         onValueCommit={(n) => {
           setDraft(undefined);
@@ -81,7 +82,7 @@ export function NameField({
 }) {
   return (
     <label>
-      {label}
+      {ui(label)}
       <Input
         className="sb-field"
         key={value}

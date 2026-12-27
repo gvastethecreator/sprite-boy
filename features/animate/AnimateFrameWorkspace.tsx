@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { Button } from "@/the-kit/components/ui/button";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
@@ -105,7 +106,7 @@ function NumberField({
 }): ReactElement {
   return (
     <label className="min-w-0 space-y-1 text-ui font-medium text-muted-foreground">
-      {label}
+      {ui(label)}
       <Input
         key={`${label}:${value}`}
         type="number"
@@ -227,11 +228,11 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
 
   if (!sequence || !cel || !dimensions) {
     return (
-      <section className="flex h-full min-h-0 items-center justify-center bg-background p-6" aria-label="Frame alignment">
+      <section className="flex h-full min-h-0 items-center justify-center bg-background p-6" aria-label={phrase("Frame alignment")}>
         <div className="max-w-md rounded-xl border border-foreground/10 bg-surface-panel p-6 text-center">
-          <h1 className="text-base font-semibold text-foreground">No frames to align</h1>
+          <h1 className="text-base font-semibold text-foreground">{phrase("No frames to align")}</h1>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Import a video in Slice to create a canonical sequence, then return here to edit each frame.
+            {phrase("Import a video in Slice to create a canonical sequence, then return here to edit each frame.")}
           </p>
         </div>
       </section>
@@ -317,11 +318,11 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
   ) / 2;
 
   return (
-    <section aria-label="Frame alignment" className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground">
+    <section aria-label={phrase("Frame alignment")} className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground">
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-foreground/10 bg-surface-panel px-3 py-2">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-semibold">Frame alignment</h1>
-          <p className="truncate font-mono text-xs text-muted-foreground">{sourceLabel} · {dimensions.width} × {dimensions.height}</p>
+          <h1 className="truncate text-sm font-semibold">{phrase("Frame alignment")}</h1>
+          <p className="truncate font-mono text-xs text-muted-foreground">{ui(sourceLabel)} · {dimensions.width} × {dimensions.height}</p>
         </div>
         <SelectControl
           className="w-48"
@@ -343,7 +344,7 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
 
       <div className="grid min-h-0 flex-1 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_272px]">
         <div ref={canvasHostRef} className="relative min-h-[300px] overflow-hidden border-r border-foreground/10 bg-background">
-          <ComposeCanvasWorkspace store={store} assets={assets} ariaLabel="Current animation frame" />
+          <ComposeCanvasWorkspace store={store} assets={assets} ariaLabel={phrase("Current animation frame")} />
           {previousProjection && onionMode !== "next" ? (
             <ComposeCanvasWorkspace
               store={store}
@@ -391,7 +392,7 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
           <div
             role="application"
             tabIndex={cel.locked || disabled ? -1 : 0}
-            aria-label="Drag selected frame. Arrow keys move one pixel; Shift moves ten. Hold Alt to ignore snapping."
+            aria-label={phrase("Drag selected frame. Arrow keys move one pixel; Shift moves ten. Hold Alt to ignore snapping.")}
             className={`absolute inset-0 z-40 touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal ${cel.locked || disabled ? "cursor-not-allowed" : "cursor-move"}`}
             onPointerDown={(event) => {
               if (cel.locked || disabled || event.button !== 0) return;
@@ -423,13 +424,13 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
           />
         </div>
 
-        <aside className="custom-scrollbar min-h-0 overflow-y-auto bg-surface-panel p-3" aria-label="Frame transform controls">
+        <aside className="custom-scrollbar min-h-0 overflow-y-auto bg-surface-panel p-3" aria-label={phrase("Frame transform controls")}>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold"><Move size={14} aria-hidden="true" /> Transform</div>
+            <div className="flex items-center gap-2 text-xs font-semibold"><Move size={14} aria-hidden="true" /> {phrase("Transform")}</div>
             <Button variant="secondary"
               type="button"
               disabled={disabled}
-              aria-label={cel.locked ? "Unlock frame" : "Lock frame"}
+              aria-label={ui(cel.locked ? "Unlock frame" : "Lock frame")}
               className="p-1.5 disabled:opacity-40"
               onClick={() => editor.setLocked(cel.id, !cel.locked)}
             >
@@ -439,11 +440,11 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
           <div className="grid grid-cols-2 gap-2">
             <NumberField label="X" value={transform.x} disabled={disabled || cel.locked} onCommit={(x) => applyTransform({ x })} />
             <NumberField label="Y" value={transform.y} disabled={disabled || cel.locked} onCommit={(y) => applyTransform({ y })} />
-            <NumberField label="Width" value={dimensions.width * transform.scaleX} min={1} disabled={disabled || cel.locked} onCommit={(width) => applyTransform({ scaleX: width / dimensions.width })} />
-            <NumberField label="Height" value={dimensions.height * transform.scaleY} min={1} disabled={disabled || cel.locked} onCommit={(height) => applyTransform({ scaleY: height / dimensions.height })} />
-            <NumberField label="Scale X" value={transform.scaleX} min={0.01} max={32} step={0.01} disabled={disabled || cel.locked} onCommit={(scaleX) => applyTransform({ scaleX })} />
-            <NumberField label="Scale Y" value={transform.scaleY} min={0.01} max={32} step={0.01} disabled={disabled || cel.locked} onCommit={(scaleY) => applyTransform({ scaleY })} />
-            <NumberField label="Rotation" value={transform.rotation} step={1} disabled={disabled || cel.locked} onCommit={(rotation) => applyTransform({ rotation })} />
+            <NumberField label={phrase("Width")} value={dimensions.width * transform.scaleX} min={1} disabled={disabled || cel.locked} onCommit={(width) => applyTransform({ scaleX: width / dimensions.width })} />
+            <NumberField label={phrase("Height")} value={dimensions.height * transform.scaleY} min={1} disabled={disabled || cel.locked} onCommit={(height) => applyTransform({ scaleY: height / dimensions.height })} />
+            <NumberField label={phrase("Scale X")} value={transform.scaleX} min={0.01} max={32} step={0.01} disabled={disabled || cel.locked} onCommit={(scaleX) => applyTransform({ scaleX })} />
+            <NumberField label={phrase("Scale Y")} value={transform.scaleY} min={0.01} max={32} step={0.01} disabled={disabled || cel.locked} onCommit={(scaleY) => applyTransform({ scaleY })} />
+            <NumberField label={phrase("Rotation")} value={transform.rotation} step={1} disabled={disabled || cel.locked} onCommit={(rotation) => applyTransform({ rotation })} />
           </div>
           <SliderControl
             className="mt-3"
@@ -456,24 +457,24 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
             disabled={disabled || cel.locked}
             onValueChange={(value, meta) => applyTransform({ opacity: value / 100 }, historyFromControl(meta))}
           />
-          <div className="mt-3 grid grid-cols-3 gap-1" role="group" aria-label="Horizontal alignment">
-            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ x: halfWidth - dimensions.width / 2 })}>Left</Button>
-            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ x: 0 })}>Center X</Button>
-            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ x: dimensions.width / 2 - halfWidth })}>Right</Button>
+          <div className="mt-3 grid grid-cols-3 gap-1" role="group" aria-label={phrase("Horizontal alignment")}>
+            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ x: halfWidth - dimensions.width / 2 })}>{phrase("Left")}</Button>
+            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ x: 0 })}>{phrase("Center X")}</Button>
+            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ x: dimensions.width / 2 - halfWidth })}>{phrase("Right")}</Button>
           </div>
-          <div className="mt-1 grid grid-cols-3 gap-1" role="group" aria-label="Vertical alignment">
-            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ y: halfHeight - dimensions.height / 2 })}>Top</Button>
-            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ y: 0 })}>Center Y</Button>
-            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ y: dimensions.height / 2 - halfHeight })}>Bottom</Button>
+          <div className="mt-1 grid grid-cols-3 gap-1" role="group" aria-label={phrase("Vertical alignment")}>
+            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ y: halfHeight - dimensions.height / 2 })}>{phrase("Top")}</Button>
+            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ y: 0 })}>{phrase("Center Y")}</Button>
+            <Button variant="ghost" type="button" className="btn-secondary min-h-8 text-xs" disabled={disabled || cel.locked} onClick={() => applyTransform({ y: dimensions.height / 2 - halfHeight })}>{phrase("Bottom")}</Button>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-1">
-            <Button variant="ghost" type="button" aria-label="Flip frame horizontally" className="btn-secondary flex min-h-8 items-center justify-center" disabled={disabled || cel.locked} onClick={() => applyTransform({ flipX: !transform.flipX })}><FlipHorizontal2 size={13} aria-hidden="true" /></Button>
-            <Button variant="ghost" type="button" aria-label="Flip frame vertically" className="btn-secondary flex min-h-8 items-center justify-center" disabled={disabled || cel.locked} onClick={() => applyTransform({ flipY: !transform.flipY })}><FlipVertical2 size={13} aria-hidden="true" /></Button>
-            <Button variant="ghost" type="button" aria-label="Reset frame transform" className="btn-secondary flex min-h-8 items-center justify-center" disabled={disabled || cel.locked} onClick={() => editor.reset(cel.id)}><RotateCcw size={13} aria-hidden="true" /></Button>
+            <Button variant="ghost" type="button" aria-label={phrase("Flip frame horizontally")} className="btn-secondary flex min-h-8 items-center justify-center" disabled={disabled || cel.locked} onClick={() => applyTransform({ flipX: !transform.flipX })}><FlipHorizontal2 size={13} aria-hidden="true" /></Button>
+            <Button variant="ghost" type="button" aria-label={phrase("Flip frame vertically")} className="btn-secondary flex min-h-8 items-center justify-center" disabled={disabled || cel.locked} onClick={() => applyTransform({ flipY: !transform.flipY })}><FlipVertical2 size={13} aria-hidden="true" /></Button>
+            <Button variant="ghost" type="button" aria-label={phrase("Reset frame transform")} className="btn-secondary flex min-h-8 items-center justify-center" disabled={disabled || cel.locked} onClick={() => editor.reset(cel.id)}><RotateCcw size={13} aria-hidden="true" /></Button>
           </div>
 
           <div className="my-4 border-t border-foreground/10" />
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold"><Grid3X3 size={14} aria-hidden="true" /> Alignment aids</div>
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold"><Grid3X3 size={14} aria-hidden="true" /> {phrase("Alignment aids")}</div>
           <SegmentedControl
             name="Onion skin"
             value={onionMode}
@@ -498,16 +499,16 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
           />
           <label className="mt-3 flex min-h-8 items-center gap-2 rounded-md border border-foreground/10 px-2 text-xs text-foreground">
             <Checkbox  checked={guidesEnabled} onCheckedChange={(checked) => setGuidesEnabled(checked)} />
-            Center and thirds guides
+            {phrase("Center and thirds guides")}
           </label>
-          {feedback ? <p role="alert" className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive-text">{feedback}</p> : null}
+          {feedback ? <p role="alert" className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive-text">{ui(feedback)}</p> : null}
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            Drag anywhere on the canvas. Hold Alt to bypass snap. Arrow keys move 1 px; Shift moves 10 px.
+            {phrase("Drag anywhere on the canvas. Hold Alt to bypass snap. Arrow keys move 1 px; Shift moves 10 px.")}
           </p>
         </aside>
       </div>
 
-      <nav aria-label="Sequence frames" className="custom-scrollbar flex h-24 shrink-0 gap-2 overflow-x-auto border-t border-foreground/10 bg-surface-panel p-2">
+      <nav aria-label={phrase("Sequence frames")} className="custom-scrollbar flex h-24 shrink-0 gap-2 overflow-x-auto border-t border-foreground/10 bg-surface-panel p-2">
         {sequence.celIds.flatMap((id, index) => {
           const item = project.cels[id];
           if (!item) return [];
@@ -521,7 +522,7 @@ export function AnimateFrameWorkspace({ store, assets, disabled = false }: Anima
               className={`flex w-20 shrink-0 flex-col items-center justify-center rounded-md border text-xs focus-visible:ring-2 focus-visible:ring-signal ${id === cel.id ? "border-signal bg-signal/15 text-foreground" : "border-foreground/10 bg-secondary text-muted-foreground hover:text-foreground"}`}
             >
               <span className="font-mono text-base">{String(index + 1).padStart(2, "0")}</span>
-              <span className="mt-1 max-w-16 truncate text-xs">{item.locked ? "Locked" : `${Math.round(item.durationMs)} ms`}</span>
+              <span className="mt-1 max-w-16 truncate text-xs">{ui(item.locked ? "Locked" : `${Math.round(item.durationMs)} ms`)}</span>
             </Button>
           )];
         })}

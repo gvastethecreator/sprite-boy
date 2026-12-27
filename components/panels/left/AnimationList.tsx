@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { SpriteAnimation } from "../../../types";
@@ -26,9 +27,9 @@ const SectionHeader = ({
   <div className="h-11 bg-surface-elevated/50 flex items-center justify-between px-4 shrink-0 select-none border-b border-border/30">
     <div className="flex items-center gap-2">
       {Icon && <Icon size={18} className={colorClass} />}
-      <span className="text-sm font-semibold text-foreground tracking-wide">{title}</span>
+      <span className="text-sm font-semibold text-foreground tracking-wide">{ui(title)}</span>
     </div>
-    {action}
+    {ui(action)}
   </div>
 );
 
@@ -42,7 +43,7 @@ const AnimationList: React.FC<AnimationListProps> = ({
 }) => (
   <div className="flex-1 flex flex-col min-h-0 border-b border-border/20">
     <SectionHeader
-      title="Animations"
+      title={phrase("Animations")}
       icon={Film}
       colorClass="text-signal-text"
       action={
@@ -107,7 +108,7 @@ const AnimationList: React.FC<AnimationListProps> = ({
       ) : (
         <div className="h-full flex flex-col items-center justify-center p-6 text-center text-muted-foreground opacity-40">
           <Clapperboard size={40} className="mb-4 stroke-1" />
-          <p className="text-sm font-medium text-foreground">No animations</p>
+          <p className="text-sm font-medium text-foreground">{phrase("No animations")}</p>
         </div>
       )}
     </div>

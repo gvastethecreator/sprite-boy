@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { useEffect, useId, useState } from "react";
 import type { ControlOption } from "./controlTypes";
 
@@ -61,11 +62,11 @@ export function SegmentedControl({
       disabled={disabled}
     >
       <legend className="mb-2 text-ui font-medium text-muted-foreground">
-        {name}
+        {ui(name)}
       </legend>
       <div
         role="radiogroup"
-        aria-label={ariaLabel ?? name}
+        aria-label={ui(ariaLabel ?? name)}
         className="grid min-w-0 grid-flow-col auto-cols-fr overflow-hidden rounded-lg border border-foreground/10 bg-background/20 p-0.5"
       >
         {options.map((option, index) => {
@@ -97,7 +98,7 @@ export function SegmentedControl({
                   style={{ backgroundColor: option.indicatorColor ?? "currentColor" }}
                 />
               ) : null}
-              <span className="truncate">{option.label}</span>
+              <span className="truncate">{ui(option.label)}</span>
             </label>
           );
         })}

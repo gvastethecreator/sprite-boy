@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import type { WandSelectionSnapshot } from "./wandSelection";
 
 export interface WandSelectionProbeProps {
@@ -23,14 +24,14 @@ export function WandSelectionProbe({
   const path = maskPath(selection);
   return (
     <svg
-      aria-label={title}
+      aria-label={ui(title)}
       data-component-count={selection.components.length}
       data-pixel-count={selection.mask?.pixelCount ?? 0}
       role="img"
       viewBox={`0 0 ${Math.max(1, selection.sourceWidth)} ${Math.max(1, selection.sourceHeight)}`}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <title>{title}</title>
+      <title>{ui(title)}</title>
       <rect fill="#151923" height="100%" width="100%" />
       {path ? <path d={path} fill="#67e8f9" fillOpacity="0.72" /> : null}
       {selection.bounds ? (

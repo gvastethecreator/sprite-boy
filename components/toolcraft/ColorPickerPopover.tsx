@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { ChoiceField } from "@/components/common/ChoiceField";
 import { Input } from "@/the-kit/components/ui/input";
 import { Popover as BasePopover } from "@base-ui/react/popover";
@@ -94,7 +95,7 @@ export function ColorPickerPopover({
       <BasePopover.Trigger
         type="button"
         disabled={disabled}
-        aria-label={`${name} swatch`}
+        aria-label={ui(`${name} swatch`)}
         className="group relative min-h-9 cursor-pointer border-r border-foreground/10 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal disabled:cursor-not-allowed"
       >
         <span
@@ -107,7 +108,7 @@ export function ColorPickerPopover({
       <BasePopover.Portal>
         <BasePopover.Positioner side="bottom" align="start" sideOffset={6} className="z-[80]">
           <BasePopover.Popup
-            aria-label={`${name} color picker`}
+            aria-label={ui(`${name} color picker`)}
             data-toolcraft-color-picker={name}
             className="w-[236px] overflow-hidden rounded-lg border border-foreground/15 bg-surface-panel text-foreground shadow-2xl outline-none"
           >
@@ -115,7 +116,7 @@ export function ColorPickerPopover({
               ref={surfaceRef}
               role="group"
               tabIndex={disabled ? -1 : 0}
-              aria-label={`${name} saturation and brightness`}
+              aria-label={ui(`${name} saturation and brightness`)}
               aria-describedby={instructionsId}
               className="relative aspect-square w-full touch-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
               style={{ backgroundColor: hsvToHex({ h: draft.h, s: 1, v: 1 }) }}
@@ -149,11 +150,11 @@ export function ColorPickerPopover({
               />
             </div>
             <p id={instructionsId} className="sr-only">
-              Arrow keys change saturation and brightness. Hold Shift for larger steps.
+              {phrase("Arrow keys change saturation and brightness. Hold Shift for larger steps.")}
             </p>
 
             <div className="space-y-2 border-t border-foreground/8 px-3 py-2.5">
-              <span className="text-xs font-semibold text-muted-foreground">Hue</span>
+              <span className="text-xs font-semibold text-muted-foreground">{phrase("Hue")}</span>
               <div className="rounded-full bg-[linear-gradient(to_right,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] px-0">
                 <ToolcraftSliderPrimitive
                   min={0}
@@ -171,7 +172,7 @@ export function ColorPickerPopover({
 
             <div className="flex items-center gap-1.5 border-t border-foreground/8 px-2 py-3">
               <ChoiceField
-                aria-label={`${name} color format`}
+                aria-label={ui(`${name} color format`)}
                 value={format}
                 onValueChange={(nextValue) => setFormat(nextValue as ColorFormat)}
 
@@ -183,7 +184,7 @@ export function ColorPickerPopover({
               {format === "hex" ? (
                 <Input
                   type="text"
-                  aria-label={`${name} picker hex`}
+                  aria-label={ui(`${name} picker hex`)}
                   value={hexDraft}
                   onChange={(event) => setHexDraft(event.currentTarget.value.toUpperCase())}
                   onBlur={() => {
@@ -208,7 +209,7 @@ export function ColorPickerPopover({
                 <Input
                   key={index}
                   type="number"
-                  aria-label={`${name} ${format.toUpperCase()} channel ${index + 1}`}
+                  aria-label={ui(`${name} ${format.toUpperCase()} channel ${index + 1}`)}
                   min={0}
                   max={channelMax[index]}
                   value={value}

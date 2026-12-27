@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+{
+  let choice;
+  try { choice = localStorage.getItem('site.language'); } catch {}
+  const preferred = navigator.languages.find(tag => /^(en|es)(-|$)/i.test(tag));
+  const robot = navigator.webdriver || /bot|crawler|spider|slurp|facebookexternalhit|preview|lighthouse|headless|whatsapp/i.test(navigator.userAgent);
+  if (!robot && (choice === 'es' || (!choice && /^es/i.test(preferred || '')))) {
+    document.documentElement.hidden = true;
+    location.replace('./es/' + location.search + location.hash);
+  }
+}
+</script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Sprite Boy guide · Slice a sheet or draw an animation</title>
     <meta name="description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
@@ -10,6 +22,8 @@
     <meta property="og:description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
     <meta property="og:url" content="https://gvastethecreator.github.io/sprite-boy/guide/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sprite Boy" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://gvastethecreator.github.io/sprite-boy/assets/sprite-boy-studio.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -22,12 +36,16 @@
     <meta name="twitter:image:alt" content="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
     <link rel="icon" href="favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/sprite-boy/guide/" />
+  <link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/sprite-boy/guide/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/sprite-boy/guide/" />
   </head>
   <body>
     <main>
       <header>
         <strong>Sprite Boy guide</strong
         ><a href="https://github.com/gvastethecreator/sprite-boy/archive/refs/heads/main.zip">Source ZIP</a>
+      <nav class="site-language" aria-label="Language"><a lang="en" hreflang="en" href="./" aria-current="page">EN</a><a lang="es" hreflang="es" href="es/">ES</a></nav>
       </header>
       <h1>Slice a sheet or animate by hand</h1>
       <p>
@@ -90,5 +108,13 @@ bun run dev</code></pre>
         </li>
       </ol>
     </main>
+  <script>
+      for (const a of document.querySelectorAll('.site-language a')) {
+        a.href += location.search + location.hash;
+        a.addEventListener('click', () => {
+          try { localStorage.setItem('site.language', a.lang); } catch {}
+        });
+      }
+    </script>
   </body>
 </html>

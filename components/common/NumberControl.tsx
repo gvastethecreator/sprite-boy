@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { NumberField } from "@/the-kit/components/ui/number-field";
 import React, { useRef } from "react";
 import { SliderControl } from "../toolcraft/SliderControl";
@@ -44,14 +45,14 @@ const NumberControl: React.FC<NumberControlProps> = ({
   };
   return (
     <div className={`grid min-w-0 gap-1.5 ${className}`}>
-      {(label || Icon) && <span title="Double-click to reset" onDoubleClick={reset}
+      {(label || Icon) && <span title={phrase("Double-click to reset")} onDoubleClick={reset}
         className={labelClassName ?? "flex items-center gap-1 text-ui text-muted-foreground"}>
-        {Icon && <Icon size={14} />}{label}
+        {Icon && <Icon size={14} />}{ui(label)}
       </span>}
-      <NumberField scrub size="sm" meter="none" aria-label={label || "Numeric value"}
+      <NumberField scrub size="sm" meter="none" aria-label={ui(label || "Numeric value")}
         value={value} disabled={disabled} step={step} min={min} max={max} suffix={unit}
         onValueChange={onChange} onValueCommit={onAfterChange}
-        decrementAriaLabel="Decrement" incrementAriaLabel="Increment" />
+        decrementAriaLabel={phrase("Decrement")} incrementAriaLabel={phrase("Increment")} />
       {slider && min !== undefined && max !== undefined && (
         <div className="px-1 pt-1">
           <SliderControl

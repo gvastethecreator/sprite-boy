@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useRef, useState, type DragEvent, type RefObject } from "react";
 import { AlertTriangle, FileImage, LoaderCircle, UploadCloud } from "lucide-react";
@@ -167,7 +168,7 @@ export function SliceSourceDropzone({
         </div>
 
         <h1 id={titleId} className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-          {dragActive ? "Drop the image or video here" : "Bring in an image or video"}
+          {ui(dragActive ? "Drop the image or video here" : "Bring in an image or video")}
         </h1>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -182,7 +183,7 @@ export function SliceSourceDropzone({
             className="inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-45"
           >
             <FileImage size={14} aria-hidden="true" />
-            Choose image or video
+            {phrase("Choose image or video")}
           </Button>
           {snapshot.status === "error" && snapshot.error.retryable && onRetry ? (
             <Button variant="secondary"
@@ -192,7 +193,7 @@ export function SliceSourceDropzone({
               onClick={invokeRetry}
               className="min-h-10 px-4 py-2 text-xs disabled:opacity-45"
             >
-              Try again
+              {phrase("Try again")}
             </Button>
           ) : null}
         </div>
@@ -206,7 +207,7 @@ export function SliceSourceDropzone({
             snapshot.status === "error" || boundaryError ? "text-warning-text" : "text-muted-foreground",
           ].join(" ")}
         >
-          {boundaryError ?? statusCopy(snapshot, committing)}
+          {ui(boundaryError ?? statusCopy(snapshot, committing))}
         </p>
       </div>
     </section>

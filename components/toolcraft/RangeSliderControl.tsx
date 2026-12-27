@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { useEffect, useRef, useState } from "react";
 import {
   createControlHistoryGroupId,
@@ -128,12 +129,12 @@ export function RangeSliderControl({
       data-toolcraft-control="range-slider"
       disabled={disabled}
     >
-      <legend className="sr-only">{name}</legend>
+      <legend className="sr-only">{ui(name)}</legend>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground" aria-hidden="true">
-          {name}
+          {ui(name)}
         </span>
-        <span className="text-xs tabular-nums text-foreground">{displayText}</span>
+        <span className="text-xs tabular-nums text-foreground">{ui(displayText)}</span>
       </div>
       <ToolcraftSliderPrimitive
         disabled={disabled}

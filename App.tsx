@@ -1,3 +1,5 @@
+import { useText } from '@/locale/Language';
+import { phrase } from '@/locale/translate';
 import React from "react";
 import { ProjectProvider } from "./contexts/ProjectContext";
 import { StudioLocalStoresProvider } from "./contexts/StudioStoreContext";
@@ -8,6 +10,7 @@ import { StudioControlBridgeProvider } from "./features/control/StudioControlBri
 const AppLayout = React.lazy(() => import("./components/layout/AppLayout"));
 
 function App() {
+  useText();
   return (
     <StudioLocalStoresProvider>
       <CanonicalProjectProvider>
@@ -16,7 +19,7 @@ function App() {
             <React.Suspense fallback={
               <main className="grid h-dvh place-content-center gap-3 text-center" role="status">
                 <h1 className="font-heading text-3xl">Sprite Boy</h1>
-                <p className="text-muted-foreground">Opening your workspace…</p>
+                <p className="text-muted-foreground">{phrase("Opening your workspace…")}</p>
               </main>
             }>
               <AppLayout />

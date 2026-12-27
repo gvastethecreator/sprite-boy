@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -67,7 +68,7 @@ function JobStatusBadge({ job }: { readonly job: JobSnapshot }) {
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      aria-label={`${job.label}, attempt ${job.attempt}: ${presentation.label}`}
+      aria-label={ui(`${job.label}, attempt ${job.attempt}: ${presentation.label}`)}
       className={`inline-flex items-center gap-1.5 text-xs font-semibold ${presentation.className}`}
     >
       <Icon
@@ -76,7 +77,7 @@ function JobStatusBadge({ job }: { readonly job: JobSnapshot }) {
         aria-hidden="true"
         className={job.status === "running" ? "animate-spin motion-reduce:animate-none" : ""}
       />
-      {presentation.label}
+      {ui(presentation.label)}
     </span>
   );
 }
@@ -127,35 +128,35 @@ export function JobCenter({ store, runner, retryJob = null }: JobCenterProps) {
   };
 
   return (
-    <section aria-label="Job activity" className="flex min-h-full flex-col">
+    <section aria-label={phrase("Job activity")} className="flex min-h-full flex-col">
       <div
         role="status"
-        aria-label="Job Center summary"
+        aria-label={phrase("Job Center summary")}
         aria-live="polite"
         aria-atomic="true"
         className="sr-only"
       >
-        {liveSummary(summary.active, summary.terminal, summary.total)}
+        {ui(liveSummary(summary.active, summary.terminal, summary.total))}
       </div>
 
       <div className="grid grid-cols-2 gap-2 border-b border-foreground/10 p-3">
         <div className="rounded-lg border border-foreground/10 bg-secondary/70 px-3 py-2">
           <span className="block text-ui font-medium text-muted-foreground">
-            Active
+            {phrase("Active")}
           </span>
-          <strong className="mt-1 block font-mono text-lg text-foreground">{summary.active}</strong>
+          <strong className="mt-1 block font-mono text-lg text-foreground">{ui(summary.active)}</strong>
         </div>
         <div className="rounded-lg border border-foreground/10 bg-secondary/70 px-3 py-2">
           <span className="block text-ui font-medium text-muted-foreground">
-            History
+            {phrase("History")}
           </span>
-          <strong className="mt-1 block font-mono text-lg text-foreground">{summary.terminal}</strong>
+          <strong className="mt-1 block font-mono text-lg text-foreground">{ui(summary.terminal)}</strong>
         </div>
       </div>
 
       {actionFailure ? (
         <div role="alert" className="mx-3 mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive-text">
-          {actionFailure}
+          {ui(actionFailure)}
         </div>
       ) : null}
 
@@ -165,14 +166,14 @@ export function JobCenter({ store, runner, retryJob = null }: JobCenterProps) {
             <Activity size={18} strokeWidth={1.7} aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-xs font-semibold text-foreground">No jobs yet</h3>
+            <h3 className="text-xs font-semibold text-foreground">{phrase("No jobs yet")}</h3>
             <p className="mt-1 max-w-56 text-xs leading-4 text-muted-foreground">
-              Video extraction and local model setup jobs will appear here.
+              {phrase("Video extraction and local model setup jobs will appear here.")}
             </p>
           </div>
         </div>
       ) : (
-        <ol aria-label="Recent jobs" className="space-y-2 p-3">
+        <ol aria-label={phrase("Recent jobs")} className="space-y-2 p-3">
           {entries.map((job) => {
             const terminal = isTerminalJob(job);
             const canRetry = terminal && !!job.error?.retryable &&
@@ -188,9 +189,9 @@ export function JobCenter({ store, runner, retryJob = null }: JobCenterProps) {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-xs font-semibold text-foreground">{job.label}</h3>
+                    <h3 className="truncate text-xs font-semibold text-foreground">{ui(job.label)}</h3>
                     <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground/80">
-                      {job.kind} · attempt {job.attempt}
+                      {ui(job.kind)} {phrase("· attempt")} {job.attempt}
                     </p>
                   </div>
                   <JobStatusBadge job={job} />
@@ -199,12 +200,12 @@ export function JobCenter({ store, runner, retryJob = null }: JobCenterProps) {
                 {!terminal ? (
                   <div className="mt-3">
                     <div className="mb-1.5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                      <span className="truncate">{job.progress.message ?? job.progress.phase}</span>
+                      <span className="truncate">{ui(job.progress.message ?? job.progress.phase)}</span>
                       <span className="shrink-0 font-mono text-foreground">{percent}%</span>
                     </div>
                     <div
                       role="progressbar"
-                      aria-label={`${job.label} progress`}
+                      aria-label={ui(`${job.label} progress`)}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={percent}
@@ -221,16 +222,16 @@ export function JobCenter({ store, runner, retryJob = null }: JobCenterProps) {
                 {job.error ? (
                   <details className="mt-3 rounded-lg border border-foreground/10 bg-surface-panel/60 px-2.5 py-2 text-xs text-muted-foreground">
                     <summary
-                      aria-label={`Show details for ${job.label}, attempt ${job.attempt}`}
+                      aria-label={ui(`Show details for ${job.label}, attempt ${job.attempt}`)}
                       className="cursor-pointer font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                     >
-                      Details
+                      {phrase("Details")}
                     </summary>
                     <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 leading-4">
-                      <dt>Code</dt>
+                      <dt>{phrase("Code")}</dt>
                       <dd className="break-all font-mono text-foreground">{job.error.code}</dd>
-                      <dt>Message</dt>
-                      <dd className="break-words text-foreground">{job.error.message}</dd>
+                      <dt>{phrase("Message")}</dt>
+                      <dd className="break-words text-foreground">{ui(job.error.message)}</dd>
                     </dl>
                   </details>
                 ) : null}
@@ -239,18 +240,18 @@ export function JobCenter({ store, runner, retryJob = null }: JobCenterProps) {
                   {!terminal ? (
                     <Button variant="secondary"
                       type="button"
-                      aria-label={`Cancel ${job.label}, attempt ${job.attempt}`}
+                      aria-label={ui(`Cancel ${job.label}, attempt ${job.attempt}`)}
                       onClick={() => cancelJob(job)}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
                     >
                       <Square size={11} fill="currentColor" aria-hidden="true" />
-                      Cancel
+                      {phrase("Cancel")}
                     </Button>
                   ) : null}
                   {canRetry ? (
                     <Button variant="ghost"
                       type="button"
-                      aria-label={`Retry ${job.label}, attempt ${job.attempt}`}
+                      aria-label={ui(`Retry ${job.label}, attempt ${job.attempt}`)}
                       disabled={pendingActionJobId !== null}
                       onClick={() => retry(job)}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs disabled:cursor-wait disabled:opacity-50"
@@ -260,7 +261,7 @@ export function JobCenter({ store, runner, retryJob = null }: JobCenterProps) {
                         aria-hidden="true"
                         className={actionPending ? "animate-spin motion-reduce:animate-none" : ""}
                       />
-                      {actionPending ? "Retrying…" : "Retry"}
+                      {ui(actionPending ? "Retrying…" : "Retry")}
                     </Button>
                   ) : null}
                 </div>

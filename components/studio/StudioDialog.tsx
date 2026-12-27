@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Dialog, DialogOverlay, DialogContent } from "@/the-kit/components/ui/dialog";
 import { useReducedMotionPreference } from "@/the-kit/lib/animation";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, RefObject } from "react";
@@ -68,7 +69,7 @@ function OpenDialog({
         initialFocus={initialFocusRef ? () => initialFocusRef.current : "auto"}
         finalFocus={!restoreFocus ? "none" : restoreFocusRef ? () => restoreFocusRef.current : undefined}
         aria-modal="true" aria-labelledby={labelledBy}
-        aria-label={ariaLabel ?? (labelledBy ? undefined : "Studio dialog")}
+        aria-label={ui(ariaLabel ?? (labelledBy ? undefined : "Studio dialog"))}
         className={["w-full max-w-lg min-w-0 gap-0 [--surface-space:0px]", className, panelClassName].filter(Boolean).join(" ")}
         data-studio-dialog="true" data-reduced-motion={reduced} onKeyDown={onKeyDown}
         onClick={(event) => event.stopPropagation()}>

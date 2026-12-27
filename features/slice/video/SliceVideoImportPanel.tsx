@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { AlertTriangle, Film, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -154,7 +155,7 @@ export function SliceVideoImportPanel({
           <div className="flex items-center gap-2">
             <Film size={17} className="text-signal-text" aria-hidden="true" />
             <h2 id="slice-video-import-title" className="text-sm font-semibold text-foreground">
-              Extract video frames
+              {phrase("Extract video frames")}
             </h2>
           </div>
           <p className="mt-1 truncate text-xs text-muted-foreground">
@@ -163,7 +164,7 @@ export function SliceVideoImportPanel({
         </div>
         <Button variant="ghost"
           type="button"
-          aria-label="Close video import"
+          aria-label={phrase("Close video import")}
           onClick={onClose}
           className="inline-flex size-8 shrink-0 items-center justify-center"
         >
@@ -175,13 +176,13 @@ export function SliceVideoImportPanel({
         {inspection.status === "loading" ? (
           <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-3 text-xs text-muted-foreground">
             <LoaderCircle size={22} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            Inspecting tracks and timestamps…
+            {phrase("Inspecting tracks and timestamps…")}
           </div>
         ) : inspection.status === "error" ? (
           <div role="alert" className="rounded-lg border border-warning/25 bg-warning/10 p-4 text-xs text-warning-text">
             <div className="flex items-start gap-2">
               <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <p>{inspection.message}</p>
+              <p>{ui(inspection.message)}</p>
             </div>
             <Button variant="ghost"
               type="button"
@@ -189,16 +190,16 @@ export function SliceVideoImportPanel({
               className="mt-4 inline-flex min-h-9 items-center gap-2 px-3 py-2"
             >
               <RefreshCw size={13} aria-hidden="true" />
-              Choose another file
+              {phrase("Choose another file")}
             </Button>
           </div>
         ) : (
           <div className="space-y-5">
             <dl className="grid grid-cols-2 gap-2 rounded-lg border border-foreground/10 bg-background/20 p-3 text-xs">
-              <div><dt className="text-muted-foreground">Duration</dt><dd className="mt-0.5 font-mono text-foreground">{formatDuration(microsecondsToSeconds(inspection.preflight.durationUs))}</dd></div>
-              <div><dt className="text-muted-foreground">Size</dt><dd className="mt-0.5 font-mono text-foreground">{inspection.preflight.track.displayWidth}×{inspection.preflight.track.displayHeight}</dd></div>
-              <div><dt className="text-muted-foreground">Codec</dt><dd className="mt-0.5 truncate font-mono text-foreground">{inspection.preflight.track.codec}</dd></div>
-              <div><dt className="text-muted-foreground">Timing</dt><dd className="mt-0.5 text-foreground">{inspection.preflight.variableFrameRate ? "Variable rate" : "Constant rate"}</dd></div>
+              <div><dt className="text-muted-foreground">{phrase("Duration")}</dt><dd className="mt-0.5 font-mono text-foreground">{formatDuration(microsecondsToSeconds(inspection.preflight.durationUs))}</dd></div>
+              <div><dt className="text-muted-foreground">{phrase("Size")}</dt><dd className="mt-0.5 font-mono text-foreground">{inspection.preflight.track.displayWidth}×{inspection.preflight.track.displayHeight}</dd></div>
+              <div><dt className="text-muted-foreground">{phrase("Codec")}</dt><dd className="mt-0.5 truncate font-mono text-foreground">{ui(inspection.preflight.track.codec)}</dd></div>
+              <div><dt className="text-muted-foreground">{phrase("Timing")}</dt><dd className="mt-0.5 text-foreground">{ui(inspection.preflight.variableFrameRate ? "Variable rate" : "Constant rate")}</dd></div>
             </dl>
 
             <RangeSliderControl
@@ -248,7 +249,7 @@ export function SliceVideoImportPanel({
                     ? "This selection exceeds the decoded-pixel limit."
                     : `${selectedTimestamps.length} frame${selectedTimestamps.length === 1 ? "" : "s"} will be stored as PNG assets.`}
             </p>
-            {submitError ? <p role="alert" className="text-xs text-destructive-text">{submitError}</p> : null}
+            {submitError ? <p role="alert" className="text-xs text-destructive-text">{ui(submitError)}</p> : null}
           </div>
         )}
       </div>
@@ -261,7 +262,7 @@ export function SliceVideoImportPanel({
             onClick={onChooseAnother}
             className="min-h-9 px-3 py-2 text-xs disabled:opacity-45"
           >
-            Choose another
+            {phrase("Choose another")}
           </Button>
           <Button variant="default"
             ref={startButtonRef}
@@ -271,7 +272,7 @@ export function SliceVideoImportPanel({
             className="inline-flex min-h-9 items-center gap-2 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-45"
           >
             {submitting ? <LoaderCircle size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Film size={13} aria-hidden="true" />}
-            {submitting ? "Queueing…" : `Import ${selectedTimestamps.length} frame${selectedTimestamps.length === 1 ? "" : "s"}`}
+            {ui(submitting ? "Queueing…" : `Import ${selectedTimestamps.length} frame${selectedTimestamps.length === 1 ? "" : "s"}`)}
           </Button>
         </footer>
       ) : null}

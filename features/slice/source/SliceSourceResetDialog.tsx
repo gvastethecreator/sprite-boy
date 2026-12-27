@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { AlertTriangle } from "lucide-react";
 import { useRef, type RefObject } from "react";
@@ -34,10 +35,10 @@ export function SliceSourceResetDialog({
           <AlertTriangle size={22} aria-hidden="true" />
         </div>
         <h2 id="slice-source-reset-title" className="text-lg font-bold text-foreground">
-          Reset the Slice source?
+          {phrase("Reset the Slice source?")}
         </h2>
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
-          Clears {sourceName ? `“${sourceName}”` : "the source"} and derived frames. Preferences and the asset library stay intact.
+          {phrase("Clears")} {ui(sourceName ? `“${sourceName}”` : "the source")} {phrase("and derived frames. Preferences and the asset library stay intact.")}
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button variant="secondary"
@@ -46,14 +47,14 @@ export function SliceSourceResetDialog({
             onClick={onCancel}
             className="min-h-11 px-4 py-2 text-xs"
           >
-            Keep source
+            {phrase("Keep source")}
           </Button>
           <Button variant="ghost"
             type="button"
             onClick={onConfirm}
             className="min-h-11 px-4 py-2 text-xs text-warning-text"
           >
-            Reset source
+            {phrase("Reset source")}
           </Button>
         </div>
       </div>

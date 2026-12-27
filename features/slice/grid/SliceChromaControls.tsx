@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
 import React, { useEffect, useId, useState } from "react";
@@ -89,16 +90,16 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
       data-chroma-smoothness={draft.smoothness}
       data-chroma-spill={draft.spill}
     >
-      <legend className="sr-only">Chroma key</legend>
+      <legend className="sr-only">{phrase("Chroma key")}</legend>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Sparkles size={13} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-          <h3 className="studio-section-label">Chroma key</h3>
+          <h3 className="studio-section-label">{phrase("Chroma key")}</h3>
         </div>
         <Button variant="secondary"
           type="button"
           disabled={disabled || !canReset}
-          aria-label="Reset chroma settings"
+          aria-label={phrase("Reset chroma settings")}
           onClick={() => {
             if (controller.resetChroma()) setDraft({
               enabled: false,
@@ -110,15 +111,15 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
           }}
           className="inline-flex min-h-8 items-center gap-1.5 px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-35"
         >
-          <RotateCcw size={11} aria-hidden="true" /> Reset
+          <RotateCcw size={11} aria-hidden="true" /> {phrase("Reset")}
         </Button>
       </div>
 
       <label className="flex items-center justify-between gap-3 rounded-lg border border-foreground/5 bg-background/20 px-3 py-2.5 text-xs font-bold text-muted-foreground">
-        <span>Enable chroma removal</span>
+        <span>{phrase("Enable chroma removal")}</span>
         <Checkbox
 
-          aria-label="Enable chroma removal"
+          aria-label={phrase("Enable chroma removal")}
           checked={draft.enabled}
           onCheckedChange={(checked) => commit("enabled", checked)}
 
@@ -130,7 +131,7 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
         name="Chroma key color"
         hex={draft.color}
         disabled={disabled}
-        invalidMessage="Use a six-digit hex color, for example #00FF00."
+        invalidMessage={phrase("Use a six-digit hex color, for example #00FF00.")}
         onValueChange={({ hex }) => {
           setDraft((current) => ({ ...current, color: hex.toLowerCase() }));
         }}
@@ -140,16 +141,16 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
       <Button variant={eyedropperActive ? "default" : "secondary"} size="sm"
         type="button"
         disabled={disabled || !onEyedropperActiveChange}
-        aria-label={eyedropperActive ? "Cancel canvas color picker" : "Pick color from canvas"}
+        aria-label={ui(eyedropperActive ? "Cancel canvas color picker" : "Pick color from canvas")}
         aria-pressed={eyedropperActive}
         onClick={() => onEyedropperActiveChange?.(!eyedropperActive)}
         className="min-h-9 w-full"
       >
-        <Pipette size={13} aria-hidden="true" /> {eyedropperActive ? "Cancel picker" : "Pick from canvas"}
+        <Pipette size={13} aria-hidden="true" /> {ui(eyedropperActive ? "Cancel picker" : "Pick from canvas")}
       </Button>
       {eyedropperActive ? (
         <p role="status" className="text-xs leading-4 text-signal-text" data-eyedropper-status="active">
-          Click a source pixel to sample its color. Press Escape to cancel.
+          {phrase("Click a source pixel to sample its color. Press Escape to cancel.")}
         </p>
       ) : null}
 
@@ -177,12 +178,12 @@ export const SliceChromaControls: React.FC<SliceChromaControlsProps> = ({
 
       <div
         id={`${id}-summary`}
-        aria-label="Chroma preview summary"
+        aria-label={phrase("Chroma preview summary")}
         aria-live="polite"
         aria-atomic="true"
         className="rounded-md border border-foreground/6 bg-background/20 px-2.5 py-2 font-mono text-xs text-muted-foreground"
       >
-        {disabled ? "No source" : summary}
+        {ui(disabled ? "No source" : summary)}
       </div>
     </fieldset>
   );

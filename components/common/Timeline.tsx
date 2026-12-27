@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React, { useRef, useState, useEffect, useMemo } from "react";
 import {
@@ -183,7 +184,7 @@ const Timeline: React.FC = () => {
       );
     } else {
       const f = source.frameData;
-      if (!source.src || !imageMeta) return <div className="text-xs opacity-20">EMPTY</div>;
+      if (!source.src || !imageMeta) return <div className="text-xs opacity-20">{phrase("EMPTY")}</div>;
       return (
         <div className="w-full h-full flex items-center justify-center">
           <div
@@ -196,7 +197,7 @@ const Timeline: React.FC = () => {
           >
             <img
               src={source.src}
-              alt={`frame ${f.id}`}
+              alt={ui(`frame ${f.id}`)}
               className="pointer-events-none select-none filter drop-shadow-md"
               draggable={false}
               style={{
@@ -222,7 +223,7 @@ const Timeline: React.FC = () => {
         <div className="flex items-center gap-3 text-muted-foreground">
           {isAnimationMode ? <Clock size={16} className="text-signal-text" /> : <Grid size={16} />}
           <span className="text-ui font-medium text-foreground">
-            {isAnimationMode && activeAnimation ? activeAnimation.name : "Frame Selection"}
+            {isAnimationMode && activeAnimation ? activeAnimation.name : phrase("Frame Selection")}
           </span>
           {isAnimationMode && activeAnimation && (
             <span className="text-foreground font-mono text-sm px-2">
@@ -275,7 +276,7 @@ const Timeline: React.FC = () => {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-ui font-medium transition-all duration-200 border ${showTray ? "border-signal text-signal-text bg-signal/10" : "border-transparent text-muted-foreground hover:bg-foreground/5"}`}
           >
             {showTray ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-            Add Frames
+            {phrase("Add Frames")}
           </Button>
         )}
       </div>
@@ -290,7 +291,7 @@ const Timeline: React.FC = () => {
         {isDragOverTimeline && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
             <div className="bg-signal text-signal-foreground px-6 py-4 rounded-xl shadow-lg font-bold text-sm flex items-center gap-3 border border-foreground/20">
-              <PlusCircle size={24} /> Drop to Add Keyframe
+              <PlusCircle size={24} /> {phrase("Drop to Add Keyframe")}
             </div>
           </div>
         )}
@@ -308,9 +309,9 @@ const Timeline: React.FC = () => {
                     className="text-muted-foreground group-hover:text-signal-text transition-colors"
                   />
                 </div>
-                <span className="text-sm font-medium text-foreground">Timeline is Empty</span>
+                <span className="text-sm font-medium text-foreground">{phrase("Timeline is Empty")}</span>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                  <span>Drag frames/assets here or click "Add Frames"</span>
+                  <span>{phrase("Drag frames/assets here or click \"Add Frames\"")}</span>
                 </div>
               </div>
             ) : (
@@ -363,7 +364,7 @@ const Timeline: React.FC = () => {
           ) : slicerSources.length === 0 ? (
             <div className="w-full h-full flex flex-col items-center justify-center text-sm text-muted-foreground opacity-50 select-none">
               <Layers size={36} className="mb-2 opacity-50" />
-              <span className="italic">Workspace grid is not initialized.</span>
+              <span className="italic">{phrase("Workspace grid is not initialized.")}</span>
             </div>
           ) : (
             slicerSources.map((source) => (
@@ -395,20 +396,20 @@ const Timeline: React.FC = () => {
           <div className="h-10 bg-secondary px-4 flex items-center justify-between border-b border-foreground/5 rounded-t-xl select-none">
             <div className="flex items-center gap-4">
               <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                <Grid size={14} className="text-signal-text" /> Frame Picker
+                <Grid size={14} className="text-signal-text" /> {phrase("Frame Picker")}
               </span>
               <div className="flex bg-background/40 rounded-lg p-0.5 border border-foreground/5">
                 <Button variant="default"
                   onClick={() => setSourceType("slicer")}
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase transition-all ${sourceType === "slicer" ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  <Scissors size={12} /> Slicer / Grid
+                  <Scissors size={12} /> {phrase("Slicer / Grid")}
                 </Button>
                 <Button variant="default"
                   onClick={() => setSourceType("builder")}
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase transition-all ${sourceType === "builder" ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  <Box size={12} /> Builder Slots
+                  <Box size={12} /> {phrase("Builder Slots")}
                 </Button>
               </div>
             </div>
@@ -422,7 +423,7 @@ const Timeline: React.FC = () => {
           <div className="flex-1 overflow-x-auto p-4 flex gap-3 bg-background/40 custom-scrollbar items-center">
             {availableSources.length === 0 ? (
               <div className="w-full text-center text-xs text-muted-foreground py-8">
-                No {sourceType === "slicer" ? "frames" : "builder slots"} found.
+                {phrase("No")} {ui(sourceType === "slicer" ? "frames" : "builder slots")} {phrase("found.")}
               </div>
             ) : (
               availableSources.map((source, i) => (

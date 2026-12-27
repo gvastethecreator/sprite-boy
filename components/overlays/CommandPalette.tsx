@@ -1,3 +1,5 @@
+import { useText } from '@/locale/Language';
+import { phrase, ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { Kbd } from "@/the-kit/components/ui/kbd";
 import { Button } from "@/the-kit/components/ui/button";
@@ -21,7 +23,7 @@ interface CommandPaletteProps {
 }
 
 function searchableText(command: StudioCommand): string {
-  return [command.label, command.description, command.category, ...command.keywords]
+  return [command.label, command.description, command.category, ui(command.label), ui(command.description), ui(command.category), ...command.keywords]
     .join(" ")
     .toLocaleLowerCase();
 }
@@ -33,6 +35,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   context,
   onExecute,
 }) => {
+  const language=useText();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -42,7 +45,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
     const normalizedQuery = query.trim().toLocaleLowerCase();
     if (normalizedQuery.length === 0) return registry.commands;
     return registry.commands.filter((command) => searchableText(command).includes(normalizedQuery));
-  }, [query, registry]);
+  }, [query, registry, language]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -98,7 +101,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
     <StudioDialog
       isOpen={isOpen}
       onClose={onClose}
-      ariaLabel="Command palette"
+      ariaLabel={phrase("Command palette")}
       initialFocusRef={inputRef}
       backdropClassName="pt-[15vh]"
       panelClassName="max-h-[70vh] max-w-[640px] border-foreground/10"
@@ -107,10 +110,10 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
           <Search className="text-muted-foreground" size={18} aria-hidden="true" />
           <Input
             ref={inputRef}
-            aria-label="Search commands"
+            aria-label={phrase("Search commands")}
             aria-controls="studio-command-results"
             className="min-w-0 w-full"
-            placeholder="Search commands…"
+            placeholder={phrase("Search commands…")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
@@ -122,7 +125,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div id="studio-command-results" ref={listRef} className="custom-scrollbar max-h-[360px] overflow-y-auto bg-surface-panel p-2">
           {filteredCommands.length === 0 ? (
-            <div className="py-10 text-center text-sm text-muted-foreground">No matching commands.</div>
+            <div className="py-10 text-center text-sm text-muted-foreground">{phrase("No matching commands.")}</div>
           ) : (
             filteredCommands.map((command, index) => {
               const state = registry.getState(command.id, context);
@@ -135,7 +138,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                   key={command.id}
                   type="button"
                   disabled={!state.enabled}
-                  title={state.enabled ? command.description : state.reason}
+                  title={ui(state.enabled ? command.description : state.reason)}
                   onClick={() => execute(command)}
                   onMouseEnter={() => setSelectedIndex(index)}
                   className={`mb-1 flex w-full min-h-14 items-center justify-between [&_[data-slot=key-content]]:w-full [&_[data-slot=key-content]]:justify-between rounded-md px-3 py-2.5 text-left transition-colors last:mb-0 ${
@@ -145,13 +148,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                   <span className="flex min-w-0 items-center gap-3">
                     <Command size={16} aria-hidden="true" />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{command.label}</span>
+                      <span className="block truncate text-sm font-medium">{ui(command.label)}</span>
                       <span className={`block truncate text-xs ${selected ? "text-signal-foreground/80" : "text-muted-foreground"}`}>
-                        {state.enabled ? command.description : state.reason}
+                        {ui(state.enabled ? command.description : state.reason)}
                       </span>
                     </span>
                     <span className={`hidden rounded-full px-1.5 py-0.5 text-ui font-medium sm:inline ${selected ? "bg-foreground/15" : "bg-muted text-muted-foreground"}`}>
-                      {command.category}
+                      {ui(command.category)}
                     </span>
                   </span>
                   {shortcut.length > 0 && (
@@ -170,11 +173,11 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         <footer className="flex min-h-8 items-center justify-center border-t border-border bg-surface-elevated px-3 py-1.5 text-xs text-muted-foreground sm:justify-between">
-          <span className="hidden sm:inline">Commands reflect the active workspace.</span>
+          <span className="hidden sm:inline">{phrase("Commands reflect the active workspace.")}</span>
           <span className="flex items-center gap-2 whitespace-nowrap">
-            <Kbd >↑ ↓</Kbd> Navigate
+            <Kbd >↑ ↓</Kbd> {phrase("Navigate")}
             <span aria-hidden="true">·</span>
-            <Kbd >Enter</Kbd> Run
+            <Kbd >Enter</Kbd> {phrase("Run")}
           </span>
         </footer>
     </StudioDialog>

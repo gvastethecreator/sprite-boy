@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import {
   useCallback,
@@ -503,14 +504,14 @@ export function ComposeCanvasWorkspace(
             aria-hidden
           />
           <div className="min-w-0 flex-1">
-            <p className="text-foreground">{errorMessage}</p>
+            <p className="text-foreground">{ui(errorMessage)}</p>
             <Button variant="ghost"
               type="button"
               onClick={handleRetry}
               className="mt-2 inline-flex items-center gap-1.5 px-2 py-1 text-xs"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden />
-              Retry render
+              {phrase("Retry render")}
             </Button>
           </div>
         </div>
@@ -521,7 +522,7 @@ export function ComposeCanvasWorkspace(
       >
         <canvas
           ref={canvasRef}
-          aria-label={ariaLabel ?? undefined}
+          aria-label={ui(ariaLabel ?? undefined)}
           aria-hidden={ariaLabel === null ? true : undefined}
           className="block h-full min-h-[240px] w-full"
         />

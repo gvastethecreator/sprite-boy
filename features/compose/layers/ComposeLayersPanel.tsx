@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -80,9 +81,9 @@ function NumericField({
   };
   return (
     <label className="min-w-0 space-y-1 text-ui font-medium text-muted-foreground">
-      {label}
+      {ui(label)}
       <Input
-        aria-label={label}
+        aria-label={ui(label)}
         className="min-w-0 w-full"
         disabled={disabled}
         max={max}
@@ -179,13 +180,13 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
 
   return (
     <aside
-      aria-label="Composition layers"
+      aria-label={phrase("Composition layers")}
       data-compose-layers
       className="custom-scrollbar flex min-h-0 flex-col overflow-y-auto border-t border-foreground/10 bg-surface-panel/80 text-foreground lg:border-l lg:border-t-0"
     >
       <div className="space-y-2 border-b border-foreground/10 p-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold">Layers</h2>
+          <h2 className="text-xs font-semibold">{phrase("Layers")}</h2>
           <span className="font-mono text-xs text-muted-foreground">{orderedLayers.length}</span>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
@@ -198,7 +199,7 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
           />
           <Button variant="secondary"
             type="button"
-            aria-label="Add layer"
+            aria-label={phrase("Add layer")}
             disabled={disabled || !resolvedSourceKey}
             className="mb-0.5 flex h-9 w-9 items-center justify-center disabled:opacity-40"
             onClick={() => {
@@ -211,7 +212,7 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
         </div>
       </div>
 
-      <ol className="space-y-1 border-b border-foreground/10 p-2" aria-label="Layer order">
+      <ol className="space-y-1 border-b border-foreground/10 p-2" aria-label={phrase("Layer order")}>
         {orderedLayers.map((layer) => {
           const selected = layer.id === selectedLayerId;
           const sourceName = layer.source.type === "asset"
@@ -222,7 +223,7 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
               <div className={`flex items-center gap-1 rounded-md border p-1 ${selected ? "border-signal/60 bg-signal/10" : "border-transparent hover:bg-foreground/5"}`}>
                 <Button variant="ghost"
                   type="button"
-                  aria-label={`Select ${layer.name?.trim() || "Layer"}`}
+                  aria-label={ui(`Select ${layer.name?.trim() || "Layer"}`)}
                   aria-pressed={selected}
                   className="min-w-0 flex-1 px-1.5 py-1 text-left"
                   disabled={disabled}
@@ -233,7 +234,7 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
                 </Button>
                 <Button variant="ghost"
                   type="button"
-                  aria-label={layer.visible === false ? `Show ${layer.name ?? "layer"}` : `Hide ${layer.name ?? "layer"}`}
+                  aria-label={ui(layer.visible === false ? `Show ${layer.name ?? "layer"}` : `Hide ${layer.name ?? "layer"}`)}
                   className="p-1.5"
                   disabled={disabled}
                   onClick={() => apply(editor.setVisible(layer.id, layer.visible === false))}
@@ -242,7 +243,7 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
                 </Button>
                 <Button variant="ghost"
                   type="button"
-                  aria-label={layer.locked ? `Unlock ${layer.name ?? "layer"}` : `Lock ${layer.name ?? "layer"}`}
+                  aria-label={ui(layer.locked ? `Unlock ${layer.name ?? "layer"}` : `Lock ${layer.name ?? "layer"}`)}
                   className="p-1.5"
                   disabled={disabled}
                   onClick={() => apply(editor.setLocked(layer.id, !layer.locked))}
@@ -259,13 +260,13 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
         <div className="space-y-3 p-3">
           {selectedLayer.cellIndex !== undefined ? (
             <p className="rounded-md border border-signal/20 bg-signal/10 px-2.5 py-2 text-xs text-muted-foreground">
-              Cell {selectedLayer.cellIndex + 1}. A position or scale change detaches this layer from the cell.
+              {phrase("Cell")} {selectedLayer.cellIndex + 1}{phrase(". A position or scale change detaches this layer from the cell.")}
             </p>
           ) : null}
           <label className="block space-y-1 text-ui font-medium text-muted-foreground">
-            Name
+            {phrase("Name")}
             <Input
-              aria-label="Layer name"
+              aria-label={phrase("Layer name")}
               className="min-w-0 w-full"
               disabled={locked}
               maxLength={128}
@@ -287,11 +288,11 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
           </label>
 
           <div className="grid grid-cols-2 gap-2">
-            <NumericField disabled={locked} label="Layer X" min={-1_000_000} max={1_000_000} step={1} value={selectedLayer.transform.x} onCommit={(value) => setTransform({ x: value })} />
-            <NumericField disabled={locked} label="Layer Y" min={-1_000_000} max={1_000_000} step={1} value={selectedLayer.transform.y} onCommit={(value) => setTransform({ y: value })} />
-            <NumericField disabled={locked} label="Layer scale X" min={0.01} max={32} step={0.01} value={selectedLayer.transform.scaleX} onCommit={(value) => setTransform({ scaleX: value })} />
-            <NumericField disabled={locked} label="Layer scale Y" min={0.01} max={32} step={0.01} value={selectedLayer.transform.scaleY} onCommit={(value) => setTransform({ scaleY: value })} />
-            <NumericField disabled={locked} label="Layer rotation" min={-180} max={180} step={1} value={selectedLayer.transform.rotation} onCommit={(value) => setTransform({ rotation: value })} />
+            <NumericField disabled={locked} label={phrase("Layer X")} min={-1_000_000} max={1_000_000} step={1} value={selectedLayer.transform.x} onCommit={(value) => setTransform({ x: value })} />
+            <NumericField disabled={locked} label={phrase("Layer Y")} min={-1_000_000} max={1_000_000} step={1} value={selectedLayer.transform.y} onCommit={(value) => setTransform({ y: value })} />
+            <NumericField disabled={locked} label={phrase("Layer scale X")} min={0.01} max={32} step={0.01} value={selectedLayer.transform.scaleX} onCommit={(value) => setTransform({ scaleX: value })} />
+            <NumericField disabled={locked} label={phrase("Layer scale Y")} min={0.01} max={32} step={0.01} value={selectedLayer.transform.scaleY} onCommit={(value) => setTransform({ scaleY: value })} />
+            <NumericField disabled={locked} label={phrase("Layer rotation")} min={-180} max={180} step={1} value={selectedLayer.transform.rotation} onCommit={(value) => setTransform({ rotation: value })} />
           </div>
 
           <SliderControl
@@ -307,25 +308,25 @@ export function ComposeLayersPanel({ store, disabled = false }: ComposeLayersPan
           />
 
           <div className="grid grid-cols-4 gap-1.5">
-            <Button variant="secondary" type="button" aria-label="Move layer up" title="Move up" disabled={locked || selectedIndex >= composition.layerIds.length - 1} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "forward"))}><ArrowUp size={14} aria-hidden="true" /></Button>
-            <Button variant="secondary" type="button" aria-label="Move layer down" title="Move down" disabled={locked || selectedIndex <= 0} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "backward"))}><ArrowDown size={14} aria-hidden="true" /></Button>
-            <Button variant="secondary" type="button" aria-label="Duplicate layer" title="Duplicate" disabled={locked} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.duplicate(selectedLayer.id), "Layer duplicated.")}><Copy size={14} aria-hidden="true" /></Button>
-            <Button variant="ghost" type="button" aria-label="Delete layer" title="Delete" disabled={locked} className="flex min-h-8 items-center justify-center text-destructive-text disabled:opacity-35" onClick={() => apply(editor.remove(selectedLayer.id), "Layer removed.")}><Trash2 size={14} aria-hidden="true" /></Button>
+            <Button variant="secondary" type="button" aria-label={phrase("Move layer up")} title={phrase("Move up")} disabled={locked || selectedIndex >= composition.layerIds.length - 1} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "forward"))}><ArrowUp size={14} aria-hidden="true" /></Button>
+            <Button variant="secondary" type="button" aria-label={phrase("Move layer down")} title={phrase("Move down")} disabled={locked || selectedIndex <= 0} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.move(selectedLayer.id, "backward"))}><ArrowDown size={14} aria-hidden="true" /></Button>
+            <Button variant="secondary" type="button" aria-label={phrase("Duplicate layer")} title={phrase("Duplicate")} disabled={locked} className="flex min-h-8 items-center justify-center disabled:opacity-35" onClick={() => apply(editor.duplicate(selectedLayer.id), "Layer duplicated.")}><Copy size={14} aria-hidden="true" /></Button>
+            <Button variant="ghost" type="button" aria-label={phrase("Delete layer")} title={phrase("Delete")} disabled={locked} className="flex min-h-8 items-center justify-center text-destructive-text disabled:opacity-35" onClick={() => apply(editor.remove(selectedLayer.id), "Layer removed.")}><Trash2 size={14} aria-hidden="true" /></Button>
           </div>
 
           <div className="grid grid-cols-3 gap-1.5">
-            <Button variant="secondary" type="button" aria-pressed={selectedLayer.transform.flipX} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => setTransform({ flipX: !selectedLayer.transform.flipX })}><FlipHorizontal2 size={13} aria-hidden="true" />Flip X</Button>
-            <Button variant="secondary" type="button" aria-pressed={selectedLayer.transform.flipY} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => setTransform({ flipY: !selectedLayer.transform.flipY })}><FlipVertical2 size={13} aria-hidden="true" />Flip Y</Button>
-            <Button variant="secondary" type="button" aria-label="Reset layer transform" disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => apply(editor.resetTransform(selectedLayer.id), "Transform reset.")}><RotateCcw size={13} aria-hidden="true" />Reset</Button>
+            <Button variant="secondary" type="button" aria-pressed={selectedLayer.transform.flipX} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => setTransform({ flipX: !selectedLayer.transform.flipX })}><FlipHorizontal2 size={13} aria-hidden="true" />{phrase("Flip X")}</Button>
+            <Button variant="secondary" type="button" aria-pressed={selectedLayer.transform.flipY} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => setTransform({ flipY: !selectedLayer.transform.flipY })}><FlipVertical2 size={13} aria-hidden="true" />{phrase("Flip Y")}</Button>
+            <Button variant="secondary" type="button" aria-label={phrase("Reset layer transform")} disabled={locked} className="flex min-h-8 items-center justify-center gap-1 text-xs disabled:opacity-35" onClick={() => apply(editor.resetTransform(selectedLayer.id), "Transform reset.")}><RotateCcw size={13} aria-hidden="true" />{phrase("Reset")}</Button>
           </div>
         </div>
       ) : (
-        <p className="p-3 text-xs text-muted-foreground">Select a layer to edit it.</p>
+        <p className="p-3 text-xs text-muted-foreground">{phrase("Select a layer to edit it.")}</p>
       )}
 
       {feedback ? (
         <div ref={feedbackRef} tabIndex={-1} role={feedback.includes("could not") ? "alert" : "status"} className="m-3 mt-auto rounded-md border border-foreground/10 bg-secondary px-2.5 py-2 text-xs text-foreground">
-          {feedback}
+          {ui(feedback)}
         </div>
       ) : null}
     </aside>

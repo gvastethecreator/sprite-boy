@@ -1,5 +1,7 @@
 "use client";
 
+import { phrase, ui } from '@/locale/translate';
+
 import * as React from "react";
 import { useInlineRtl } from "@/the-kit/hooks/use-inline-direction-change";
 import { FieldControl, useFieldControl } from "@ui-sdk/react/field";
@@ -906,7 +908,7 @@ function NumberWell({
         <NumberInputDecrement
           data-name="number-field-decrement"
           data-field-key=""
-          aria-label={decrementAriaLabel}
+          aria-label={ui(decrementAriaLabel)}
           className={keyClassName}
         >
           <AppIcon name="minus" className="size-4" />
@@ -917,7 +919,7 @@ function NumberWell({
           data-slot="number-field-value"
           data-scrubbing={scrubbing || undefined}
           {...scrubHandlers}
-          title={scrub ? "Drag to scrub · Shift fine · Ctrl coarse" : undefined}
+          title={ui(scrub ? "Drag to scrub · Shift fine · Ctrl coarse" : undefined)}
           className={cn(
             "group/value relative isolate flex min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden px-2 font-mono tabular-nums has-[[data-slot=number-field-meter]:not([data-filled])]:pb-2",
             scrub && interactive && "cursor-ew-resize touch-none has-[input:focus]:cursor-text",
@@ -1011,7 +1013,7 @@ function NumberWell({
                             ? convertNumberUnit(max, baseUnit, shownUnit, unitReference)
                             : max
                       }
-                      aria-valuetext={shownUnit ? `${displayNumber} ${shownUnit}` : undefined}
+                      aria-valuetext={ui(shownUnit ? `${displayNumber} ${shownUnit}` : undefined)}
                       value={
                         draft ??
                         (entryFocused
@@ -1111,7 +1113,7 @@ function NumberWell({
             >
               <SelectTrigger
                 appearance="compact"
-                aria-label="Unit"
+                aria-label={phrase("Unit")}
                 className="w-fit min-w-0 shrink-0"
               >
                 <SelectValue />
@@ -1136,7 +1138,7 @@ function NumberWell({
         <NumberInputIncrement
           data-field-key=""
           data-name="number-field-increment"
-          aria-label={incrementAriaLabel}
+          aria-label={ui(incrementAriaLabel)}
           className={keyClassName}
         >
           <AppIcon name="plus" className="size-4" />
@@ -1153,12 +1155,12 @@ function NumberWell({
       )}
       {scrub && (
         <span id={hintId} className="sr-only">
-          Drag to scrub. Shift is fine; Ctrl is coarse.
+          {phrase("Drag to scrub. Shift is fine; Ctrl is coarse.")}
         </span>
       )}
       {parseError && (
         <ErrorMessage id={parseErrorId} data-slot="number-field-expression-error">
-          {parseError}
+          {ui(parseError)}
         </ErrorMessage>
       )}
       {after}
@@ -1215,7 +1217,7 @@ function InputNumberField({
     <SkeletonBoundary
       name="number-field"
       loading={awaitingValue}
-      label="Loading number field"
+      label={phrase("Loading number field")}
       animationEngine={props.animationEngine}
       motion={props.motion}
     >
@@ -1256,7 +1258,7 @@ function InputNumberField({
         after={
           error ? (
             <ErrorMessage id={errorId} data-slot="number-field-error">
-              {error}
+              {ui(error)}
             </ErrorMessage>
           ) : null
         }
@@ -1330,7 +1332,7 @@ function RangeNumberField({
     <SkeletonBoundary
       name="number-field"
       loading={awaitingValue}
-      label="Loading number field"
+      label={phrase("Loading number field")}
       animationEngine={props.animationEngine}
       motion={props.motion}
     >
@@ -1338,7 +1340,7 @@ function RangeNumberField({
         ref={rangeRef}
         id={id}
         role="group"
-        aria-label={ariaLabel}
+        aria-label={ui(ariaLabel)}
         aria-labelledby={ariaLabelledBy}
         data-slot="number-field-root"
         data-appearance="range"
@@ -1356,7 +1358,7 @@ function RangeNumberField({
           <NumberWell
             {...shared}
             slot="number-field-range-start"
-            aria-label={startLabel}
+            aria-label={ui(startLabel)}
             name={name ? `${name}-start` : undefined}
             min={min}
             max={pair.end}
@@ -1376,7 +1378,7 @@ function RangeNumberField({
           <NumberWell
             {...shared}
             slot="number-field-range-end"
-            aria-label={endLabel}
+            aria-label={ui(endLabel)}
             name={name ? `${name}-end` : undefined}
             min={pair.start}
             max={max}
@@ -1409,7 +1411,7 @@ function RangeNumberField({
         )}
         {error ? (
           <ErrorMessage id={errorId} data-slot="number-field-error">
-            {error}
+            {ui(error)}
           </ErrorMessage>
         ) : null}
       </div>
@@ -1607,7 +1609,7 @@ function StepperNumberField({
           type="button"
           tabIndex={-1}
           disabled={!canDecrement}
-          aria-label={decrementAriaLabel}
+          aria-label={ui(decrementAriaLabel)}
           data-slot="number-field-decrement"
           data-field-key=""
           className={cn(keyClassName, STEPPER_ROW_CLASS[size], slotProps?.decrement?.className)}
@@ -1647,7 +1649,7 @@ function StepperNumberField({
             readOnly={readOnly || loading}
             data-name="number-field-input"
             data-field-control=""
-            aria-label={ariaLabel}
+            aria-label={ui(ariaLabel)}
             aria-invalid={invalid || undefined}
             aria-describedby={
               [inputAriaDescribedBy, error ? errorId : undefined].filter(Boolean).join(" ") ||
@@ -1725,7 +1727,7 @@ function StepperNumberField({
           type="button"
           tabIndex={-1}
           disabled={!canIncrement}
-          aria-label={incrementAriaLabel}
+          aria-label={ui(incrementAriaLabel)}
           data-slot="number-field-increment"
           data-field-key=""
           className={cn(keyClassName, STEPPER_ROW_CLASS[size], slotProps?.increment?.className)}
@@ -1747,7 +1749,7 @@ function StepperNumberField({
           data-slot="number-field-error"
           className={slotProps?.error?.className}
         >
-          {error}
+          {ui(error)}
         </ErrorMessage>
       ) : null}
     </div>
@@ -1756,7 +1758,7 @@ function StepperNumberField({
     <SkeletonBoundary
       name="number-field"
       loading={awaitingValue}
-      label="Loading number field"
+      label={phrase("Loading number field")}
       animationEngine={animationEngine}
       motion={motion}
     >

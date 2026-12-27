@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Guía de Sprite Boy · Cortá una plancha o animá a mano</title>
+    <meta name="description" content="Dibujá píxel por píxel en capas, compará fotogramas y definí cajas de colisión. Exportá una plancha de sprites, un GIF o datos para tu juego desde el navegador." />
+    <link rel="canonical" href="https://gvastethecreator.github.io/sprite-boy/guide/es/" />
+    <meta property="og:title" content="Guía de Sprite Boy · Cortá una plancha o animá a mano" />
+    <meta property="og:description" content="Dibujá píxel por píxel en capas, compará fotogramas y definí cajas de colisión. Exportá una plancha de sprites, un GIF o datos para tu juego desde el navegador." />
+    <meta property="og:url" content="https://gvastethecreator.github.io/sprite-boy/guide/es/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sprite Boy" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:image" content="https://gvastethecreator.github.io/sprite-boy/assets/sprite-boy-studio-es.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sprite Boy muestra a un explorador corriendo y los ocho fotogramas en la línea de tiempo." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Guía de Sprite Boy · Cortá una plancha o animá a mano" />
+    <meta name="twitter:description" content="Dibujá píxel por píxel en capas, compará fotogramas y definí cajas de colisión. Exportá una plancha de sprites, un GIF o datos para tu juego desde el navegador." />
+    <meta name="twitter:image" content="https://gvastethecreator.github.io/sprite-boy/assets/sprite-boy-studio-es.png" />
+    <meta name="twitter:image:alt" content="Sprite Boy muestra a un explorador corriendo y los ocho fotogramas en la línea de tiempo." />
+    <link rel="icon" href="../favicon.svg" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/sprite-boy/guide/" />
+  <link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/sprite-boy/guide/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/sprite-boy/guide/" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>Guía de Sprite Boy</strong>
+        <a href="https://github.com/gvastethecreator/sprite-boy/archive/refs/heads/main.zip">Código en ZIP</a>
+      <nav class="site-language" aria-label="Idioma"><a lang="en" hreflang="en" href="../">EN</a><a lang="es" hreflang="es" href="./" aria-current="page">ES</a></nav>
+      </header>
+      <h1>Cortá una plancha o animá a mano</h1>
+      <p>
+        <a href="https://gvastethecreator.github.io/sprite-boy/es/">Abrí Sprite Boy en tu navegador</a>.
+        Podés dibujar y exportar sin instalar nada. Dibujá en capas, compará cada pose con las de al lado y ajustá cuánto dura cada fotograma.
+        Empezá con un lienzo en blanco, un video o la carrera de ejemplo que ves abajo. Los proyectos se guardan en este navegador.
+        Cuando usás Crear con IA, el editor le envía a Google tu pedido y los archivos que elegiste.
+      </p>
+      <img class="studio" src="../assets/sprite-boy-studio-es.png" width="1200" height="630" alt="Sprite Boy muestra a un explorador corriendo y los ocho fotogramas en la línea de tiempo." />
+      <figure>
+        <img src="../assets/forest-scout-4x2.png" alt="Ocho poses de un explorador corriendo en cuatro columnas y dos filas" width="512" height="256" />
+        <figcaption><a download href="../assets/forest-scout-4x2.png">Descargá la plancha de ejemplo</a> · PNG, 512 × 256</figcaption>
+      </figure>
+      <h2>Cómo usarlo en tu compu</h2>
+      <p>Este paso es opcional. Para el control local y la eliminación de fondos con modelos necesitás ejecutar un programa de conexión en tu compu. Por defecto acepta el editor local. El sitio no incluye ese programa ni los pesos de los modelos.</p>
+      <p>Instalá Bun 1.5.0 y Node 26. Descargá el <a href="https://github.com/gvastethecreator/sprite-boy/archive/refs/heads/main.zip">código en ZIP</a>, extraelo y abrí la carpeta en una terminal.</p>
+      <pre><code>bun install --frozen-lockfile --ignore-scripts
+bun run dev</code></pre>
+      <p>Abrí <code>http://localhost:20068</code>. Para iniciar la conexión, ejecutá <code>bun run control:bridge</code> en otra terminal y conectate desde Ajustes. Usá Guardar proyecto completo para pasar tu trabajo del sitio al editor local o al revés.</p>
+      <h2>Animá a mano</h2>
+      <p>Elegí <b>Animá a mano</b> y empezá con un lienzo en blanco o varias imágenes. Dibujá con el lápiz. Duplicá un fotograma con Ctrl+D y usá Cebolla para ver la pose anterior. Arrastrá los fotogramas en la tira y ajustá la duración en Fotograma. Las capas y las colisiones se guardan en el mismo proyecto que la plancha original.</p>
+      <h2>Probá la carrera de ocho fotogramas</h2>
+      <ol>
+        <li>Elegí <b>Probá el ejemplo</b>. Revisá los contornos en Cortar. Para usar celdas iguales, elegí Manual, cuatro columnas y dos filas.</li>
+        <li>Elegí <b>Cortar 8 fotogramas</b> y después <b>Usar estos fotogramas</b>. Tocá Reproducir. Ajustá la velocidad o mové una pose en la tira.</li>
+        <li>En Colisiones, arrastrá sobre un fotograma para dibujar una caja. Usá Abrir en Componer para armar un lienzo con capas a partir de un fotograma.</li>
+        <li>Exportá un PNG, ZIP, GIF o datos de animación para JSON, Phaser 3 o Godot. Guardá el proyecto completo para llevarlo a otro navegador.</li>
+      </ol>
+    </main>
+  <script>
+      for (const a of document.querySelectorAll('.site-language a')) {
+        a.href += location.search + location.hash;
+        a.addEventListener('click', () => {
+          try { localStorage.setItem('site.language', a.lang); } catch {}
+        });
+      }
+    </script>
+  </body>
+</html>

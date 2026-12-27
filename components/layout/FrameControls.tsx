@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
 import { ChoiceField } from "@/components/common/ChoiceField";
@@ -22,7 +23,7 @@ export function Anchors({ apply }: { apply: (u: number, v: number) => void }) {
     <div className="ed-grid">
       {labels.map((n, i) => (
         <Button variant="secondary" key={n} className={btn} onClick={() => apply((i % 3) / 2, Math.floor(i / 3) / 2)}>
-          {n}
+          {ui(n)}
         </Button>
       ))}
     </div>
@@ -59,7 +60,7 @@ export function Transform({
       </div>
       <div className="sb-line">
         <Field
-          label="Rotate"
+          label={phrase("Rotate")}
           value={t.rotation}
           min={-360}
           max={360}
@@ -67,7 +68,7 @@ export function Transform({
           onChange={(rotation) => change({ rotation })}
         />
         <Field
-          label="Opacity %"
+          label={phrase("Opacity %")}
           value={t.opacity * 100}
           min={0}
           max={100}
@@ -78,8 +79,8 @@ export function Transform({
       <div className="ed-row">
         <Button variant="secondary"
           className={btn}
-          aria-label="Flip X"
-          title="Flip X"
+          aria-label={phrase("Flip X")}
+          title={phrase("Flip X")}
           aria-pressed={t.flipX}
           onClick={() => change({ flipX: !t.flipX })}
         >
@@ -87,17 +88,17 @@ export function Transform({
         </Button>
         <Button variant="secondary"
           className={btn}
-          aria-label="Flip Y"
-          title="Flip Y"
+          aria-label={phrase("Flip Y")}
+          title={phrase("Flip Y")}
           aria-pressed={t.flipY}
           onClick={() => change({ flipY: !t.flipY })}
         >
           <FlipVertical />
         </Button>
-        <Button variant="secondary" className={btn} aria-label="Rotate left" title="−90°" onClick={() => rotation(-90)}>
+        <Button variant="secondary" className={btn} aria-label={phrase("Rotate left")} title="−90°" onClick={() => rotation(-90)}>
           <RotateCcw />
         </Button>
-        <Button variant="secondary" className={btn} aria-label="Rotate right" title="+90°" onClick={() => rotation(90)}>
+        <Button variant="secondary" className={btn} aria-label={phrase("Rotate right")} title="+90°" onClick={() => rotation(90)}>
           <RotateCw />
         </Button>
       </div>
@@ -105,7 +106,7 @@ export function Transform({
         {(["scaleX", "scaleY"] as const).map((k, i) => (
           <Field
             key={k}
-            label={i ? "Scale Y" : "Scale X"}
+            label={ui(i ? "Scale Y" : "Scale X")}
             value={t[k]}
             min={0.01}
             max={32}
@@ -116,18 +117,18 @@ export function Transform({
         ))}
       </div>
       <label>
-        <Checkbox  checked={chain} onCheckedChange={() => lock(!chain)} /> Link scales
+        <Checkbox  checked={chain} onCheckedChange={() => lock(!chain)} /> {phrase("Link scales")}
       </label>
       <div className="sb-line">
         <Field
-          label="Width"
+          label={phrase("Width")}
           value={sw * t.scaleX}
           min={1}
           max={sw * 32}
           onChange={(v) => scale("scaleX", v / sw)}
         />
         <Field
-          label="Height"
+          label={phrase("Height")}
           value={sh * t.scaleY}
           min={1}
           max={sh * 32}
@@ -136,18 +137,18 @@ export function Transform({
       </div>
       {pivot && onPivot ? (
         <>
-          <h3>Pivot</h3>
+          <h3>{phrase("Pivot")}</h3>
           <Anchors apply={(u, v) => onPivot({ x: u * w, y: v * h })} />
           <div className="sb-line">
             <Field
-              label="Pivot X"
+              label={phrase("Pivot X")}
               value={pivot.x}
               step={0.5}
               reset={w / 2}
               onChange={(x) => onPivot({ ...pivot, x })}
             />
             <Field
-              label="Pivot Y"
+              label={phrase("Pivot Y")}
               value={pivot.y}
               step={0.5}
               reset={h / 2}
@@ -158,9 +159,9 @@ export function Transform({
       ) : (
         <>
           <label>
-            Fit layer
+            {phrase("Fit layer")}
             <ChoiceField
-              aria-label="Fit"
+              aria-label={phrase("Fit")}
               className="sb-field"
               value=""
               onValueChange={(nextValue) => {
@@ -178,15 +179,15 @@ export function Transform({
               }}
             >
               <option disabled value="">
-                Choose size
+                {phrase("Choose size")}
               </option>
-              <option value="fit">Contain</option>
-              <option value="fill">Cover</option>
-              <option value="original">Original size</option>
-              <option value="stretch">Stretch</option>
+              <option value="fit">{phrase("Contain")}</option>
+              <option value="fill">{phrase("Cover")}</option>
+              <option value="original">{phrase("Original size")}</option>
+              <option value="stretch">{phrase("Stretch")}</option>
             </ChoiceField>
           </label>
-          <h3>Align layer</h3>
+          <h3>{phrase("Align layer")}</h3>
           <Anchors
             apply={(u, v) =>
               change({
@@ -201,7 +202,7 @@ export function Transform({
         className={btn}
         onClick={() => change({ ...identity, ...(pivot ? {} : { x: w / 2, y: h / 2 }) })}
       >
-        Reset transform
+        {phrase("Reset transform")}
       </Button>
     </>
   );
@@ -230,17 +231,17 @@ export function Boxes({
   const { width: w, height: h } = size;
   return (
     <>
-      <h2>Draw a box</h2>
-      <p>Drag on the frame or enter pixel bounds.</p>
+      <h2>{phrase("Draw a box")}</h2>
+      <p>{phrase("Drag on the frame or enter pixel bounds.")}</p>
       <label>
-        Type
+        {phrase("Type")}
         <ChoiceField
           className="sb-field"
           value={kind}
           onValueChange={(nextValue) => setKind(nextValue as CollisionShapeType)}
         >
           {kinds.map((n) => (
-            <option key={n}>{n}</option>
+            <option key={n} value={n}>{ui(n)}</option>
           ))}
         </ChoiceField>
       </label>
@@ -255,14 +256,14 @@ export function Boxes({
           })
         }
       >
-        Add {kind}
+        {phrase("Add")} {ui(kind)}
       </Button>
       <div className="ed-row">
         <Button variant="secondary" className={btn} onClick={copy}>
-          Copy
+          {phrase("Copy")}
         </Button>
         <Button variant="secondary" className={btn} disabled={!paste} onClick={paste}>
-          Paste
+          {phrase("Paste")}
         </Button>
         <Button variant="secondary"
           className={btn}
@@ -275,7 +276,7 @@ export function Boxes({
             )
           }
         >
-          Mirror
+          {phrase("Mirror")}
         </Button>
       </div>
       {shapes.map((s, i) => {
@@ -288,15 +289,15 @@ export function Boxes({
             <strong>
               {s.type} {i + 1}
             </strong>
-            <NameField label="Tag" value={s.tag || "body"} change={(tag) => patch({ tag })} />
+            <NameField label={phrase("Tag")} value={s.tag || "body"} change={(tag) => patch({ tag })} />
             <ChoiceField
               className="sb-field"
-              aria-label="Box type"
+              aria-label={phrase("Box type")}
               value={s.type}
               onValueChange={(nextValue) => patch({ type: nextValue as CollisionShapeType })}
             >
               {kinds.map((n) => (
-                <option key={n}>{n}</option>
+                <option key={n} value={n}>{ui(n)}</option>
               ))}
             </ChoiceField>
             {(
@@ -308,7 +309,7 @@ export function Boxes({
               <div className="sb-line" key={pair[0]}>
                 {pair.map((k) => (
                   <Field
-                    label={k}
+                    label={ui(k)}
                     key={k}
                     value={bounds[k]}
                     min={k === "x" || k === "y" ? 0 : 1}
@@ -326,7 +327,7 @@ export function Boxes({
               </div>
             ))}
             <Button variant="secondary" className={btn} onClick={() => change(shapes.filter((b) => b !== s))}>
-              Remove box
+              {phrase("Remove box")}
             </Button>
           </React.Fragment>
         );

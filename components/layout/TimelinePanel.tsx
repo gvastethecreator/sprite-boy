@@ -1,3 +1,5 @@
+import { useText } from '@/locale/Language';
+import { phrase } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React, { memo, useCallback, useEffect, useRef } from "react";
 import { GripHorizontal } from "lucide-react";
@@ -29,6 +31,7 @@ interface TimelinePanelProps {
 }
 
 const TimelinePanel = memo(function TimelinePanel({ hidden }: TimelinePanelProps) {
+  useText();
   const store = useWorkspaceStore();
   const height = useWorkspaceStoreSelector(store, selectTimelineHeight);
   const resizeOrigin = useRef<{ readonly pointerY: number; readonly height: number } | null>(null);
@@ -84,7 +87,7 @@ const TimelinePanel = memo(function TimelinePanel({ hidden }: TimelinePanelProps
       <Button variant="ghost" size="sm"
         type="button"
         role="separator"
-        aria-label="Resize timeline"
+        aria-label={phrase("Resize timeline")}
         aria-orientation="horizontal"
         aria-valuemin={TIMELINE_MIN_HEIGHT}
         aria-valuemax={TIMELINE_MAX_HEIGHT}

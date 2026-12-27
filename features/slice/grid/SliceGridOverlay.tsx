@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React, { useLayoutEffect, useRef, useState } from "react";
 
@@ -179,7 +180,7 @@ const GridResizeControls: React.FC<GridResizeControlsProps> = ({
             type="button"
             data-grid-resize-axis="column"
             data-grid-resize-index={index}
-            aria-label={`Resize column divider ${index + 1} at ${boundary} pixels`}
+            aria-label={ui(`Resize column divider ${index + 1} at ${boundary} pixels`)}
             onPointerDown={(event) => onPointerDown(event, "column", index)}
             onPointerMove={onPointerMove}
             onPointerUp={finishPointer}
@@ -214,7 +215,7 @@ const GridResizeControls: React.FC<GridResizeControlsProps> = ({
             type="button"
             data-grid-resize-axis="row"
             data-grid-resize-index={index}
-            aria-label={`Resize row divider ${index + 1} at ${boundary} pixels`}
+            aria-label={ui(`Resize row divider ${index + 1} at ${boundary} pixels`)}
             onPointerDown={(event) => onPointerDown(event, "row", index)}
             onPointerMove={onPointerMove}
             onPointerUp={finishPointer}

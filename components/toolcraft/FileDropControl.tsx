@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { Upload } from "lucide-react";
 
@@ -102,7 +103,7 @@ export function FileDropControl({
       />
       <div
         role="button"
-        aria-label={targetName}
+        aria-label={ui(targetName)}
         aria-disabled={disabled ? "true" : undefined}
         tabIndex={disabled ? -1 : 0}
         data-drag-over={dragOver ? "true" : undefined}
@@ -124,7 +125,7 @@ export function FileDropControl({
         }}
       >
         <Upload className="size-5" aria-hidden="true" />
-        <span>{multiple ? "Choose files or drop them here" : "Choose a file or drop it here"}</span>
+        <span>{ui(multiple ? "Choose files or drop them here" : "Choose a file or drop it here")}</span>
         {normalizedAccept ? <span className="font-mono text-xs opacity-70">{normalizedAccept}</span> : null}
       </div>
     </div>

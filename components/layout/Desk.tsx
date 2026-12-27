@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { NumberField } from "@/the-kit/components/ui/number-field";
 import { applyCompositionLayout } from "../../features/compose/layout/compositionLayoutEditor";
@@ -198,12 +199,12 @@ export function Desk({
     <>
       {message && (
         <div className="sb-error" role="alert">
-          {/MIME|decode|invalid image/i.test(message)
+          {ui(/MIME|decode|invalid image/i.test(message)
             ? "This image cannot be read. Choose a PNG, JPEG or WebP file."
-            : message}
+            : message)}
         </div>
       )}
-      {status && <p role="status">{status}</p>}
+      {status && <p role="status">{ui(status)}</p>}
     </>
   );
   if (!sheet)
@@ -221,24 +222,24 @@ export function Desk({
       >
         <section className="sb-intro">
           <div className="sb-welcome">
-            <h1>Make a sprite animation</h1>
-            <p>Drop a sheet or video here, or draw your first frame.</p>
+            <h1>{phrase("Make a sprite animation")}</h1>
+            <p>{phrase("Drop a sheet or video here, or draw your first frame.")}</p>
           </div>
           <div className="sb-modes">
             <section className="sb-mode surface-card">
               <FileImage aria-hidden />
-              <h2>Slice a sheet</h2>
-              <p>Cut an image into frames or take them from a video.</p>
+              <h2>{phrase("Slice a sheet")}</h2>
+              <p>{phrase("Cut an image into frames or take them from a video.")}</p>
             <Button variant="default" className={primary} disabled={locked} onClick={browse}>
-              <Upload aria-hidden />Choose a file
+              <Upload aria-hidden />{phrase("Choose a file")}
             </Button>
             </section>
             <section className="sb-mode surface-card">
               <PencilLine aria-hidden />
-              <h2>Draw frame by frame</h2>
-              <p>Start with a blank canvas or import a sequence of images.</p>
+              <h2>{phrase("Draw frame by frame")}</h2>
+              <p>{phrase("Start with a blank canvas or import a sequence of images.")}</p>
               <Button variant="secondary" className={btn} onClick={() => navigate("animate")}>
-                <PencilLine aria-hidden />Animate by hand
+                <PencilLine aria-hidden />{phrase("Animate by hand")}
               </Button>
             </section>
           </div>
@@ -267,7 +268,7 @@ export function Desk({
                 })
               }
             >
-              <PlayCircle aria-hidden />Try the sample
+              <PlayCircle aria-hidden />{phrase("Try the sample")}
             </Button>
           </div>
 
@@ -280,7 +281,7 @@ export function Desk({
     src = sheet!.src;
   return (
     <main className="sb-work" data-studio-workspace-content={mode}>
-      <section className="sb-stage" aria-label="Preview">
+      <section className="sb-stage" aria-label={phrase("Preview")}>
         <div className="sb-meta" data-slice-source-metadata>
           <span>{sheet?.name}</span>
           <span>
@@ -291,13 +292,13 @@ export function Desk({
           className="sb-art"
           style={{ width: "min(88cqw," + (72 * w) / h + "cqh)", aspectRatio: String(w / h) }}
         >
-          <img alt="Source sheet" src={src} />
+          <img alt={phrase("Source sheet")} src={src} />
           {cells.map((cell, i) => (
             <button
               key={i}
               className="sb-cell"
               style={rectStyle(cell, w, h)}
-              aria-label={"Cell " + (i + 1)}
+              aria-label={ui("Cell " + (i + 1))}
               aria-pressed={i === current}
               tabIndex={i === current ? 0 : -1}
               onClick={() => jump(i)}
@@ -307,12 +308,12 @@ export function Desk({
       </section>
       <aside className="sb-aside">
         <div className="sb-kicker">
-          {num(count)} {count === 1 ? "frame" : "frames"}
+          {num(count)} {ui(count === 1 ? "frame" : "frames")}
         </div>
         {feedback}
         <>
-          <h2>Slice the sheet</h2>
-          <p>Check the grid, then preview your frames.</p>
+          <h2>{phrase("Slice the sheet")}</h2>
+          <p>{phrase("Check the grid, then preview your frames.")}</p>
           <div className="sb-line">
             {(["auto", "manual"] as const).map((m) => (
               <Button variant={grid.draft.mode === m ? "default" : "secondary"}
@@ -322,15 +323,15 @@ export function Desk({
                 aria-pressed={grid.draft.mode === m}
                 onClick={() => grid.setMode(m)}
               >
-                {m === "auto" ? "Auto" : "Manual"}
+                {ui(m === "auto" ? "Auto" : "Manual")}
               </Button>
             ))}
           </div>
           <div className="sb-line">
             {(["Columns", "Rows"] as const).map((label, i) => (
               <div className="ed-field" key={label}>
-                <span>{label}</span>
-                <NumberField aria-label={label} min={1} scrub meter="none"
+                <span>{ui(label)}</span>
+                <NumberField aria-label={ui(label)} min={1} scrub meter="none"
                   disabled={locked || grid.draft.mode === "auto"}
                   value={grid.draft.mode === "auto"
                     ? (i ? grid.effectiveLayout?.rows : grid.effectiveLayout?.cols)
@@ -342,12 +343,12 @@ export function Desk({
           </div>
           {grid.draft.mode === "manual" && (
             <details>
-              <summary>Margins and cell gaps</summary>
+              <summary>{phrase("Margins and cell gaps")}</summary>
               <div className="sb-gaps">
                 {(["marginX", "marginY", "gapX", "gapY"] as const).map((k, i) => (
                   <Field
                     key={k}
-                    label={["Margin X", "Margin Y", "Gap X", "Gap Y"][i]}
+                    label={ui(["Margin X", "Margin Y", "Gap X", "Gap Y"][i])}
                     value={spacing[k]}
                     min={0}
                     max={4096}
@@ -361,18 +362,18 @@ export function Desk({
                 disabled={locked || !count}
                 onClick={() => run("Swapping grids…", swapGrids)}
               >
-                Swap grids with Compose
+                {phrase("Swap grids with Compose")}
               </Button>
-              <p>Swap rows, columns and a shared gap. Margins stay on the sheet.</p>
+              <p>{phrase("Swap rows, columns and a shared gap. Margins stay on the sheet.")}</p>
               {custom && (
-                <p>Use the outlined cells directly, without trimming or pixel processing.</p>
+                <p>{phrase("Use the outlined cells directly, without trimming or pixel processing.")}</p>
               )}
-              {custom && !count && <p role="alert">Reduce the margins or gaps to fit the sheet.</p>}
+              {custom && !count && <p role="alert">{phrase("Reduce the margins or gaps to fit the sheet.")}</p>}
             </details>
           )}
-          {grid.status === "detecting" && <p role="status">Finding frames…</p>}
+          {grid.status === "detecting" && <p role="status">{phrase("Finding frames…")}</p>}
           {!!grid.validationIssues.length && (
-            <p role="alert">Use whole numbers that fit the sheet.</p>
+            <p role="alert">{phrase("Use whole numbers that fit the sheet.")}</p>
           )}
           {custom ? (
             <Button variant="default"
@@ -380,11 +381,11 @@ export function Desk({
               disabled={locked || !count || !!grid.validationIssues.length}
               onClick={() => run("Saving frames…", cutSpaced)}
             >
-              Use {count} spaced frames
+              {phrase("Use")} {count} {phrase("spaced frames")}
             </Button>
           ) : processing ? (
             <Button variant="secondary" className={btn} onClick={results.cancel}>
-              Cancel slicing
+              {phrase("Cancel slicing")}
             </Button>
           ) : ready ? (
             <>
@@ -393,10 +394,10 @@ export function Desk({
                 disabled={locked}
                 onClick={() => run("Saving frames…", accept)}
               >
-                Use these frames
+                {phrase("Use these frames")}
               </Button>
               <Button variant="secondary" className={btn} disabled={locked} onClick={results.clear}>
-                Adjust grid
+                {phrase("Adjust grid")}
               </Button>
             </>
           ) : (
@@ -411,29 +412,29 @@ export function Desk({
               }
               onClick={() => void results.process()}
             >
-              Slice {count} {count === 1 ? "frame" : "frames"}
+              {phrase("Slice")} {count} {ui(count === 1 ? "frame" : "frames")}
             </Button>
           )}
           <Button variant="secondary" className={btn} onClick={more}>
-            More tools
+            {phrase("More tools")}
           </Button>
-          <p>Wand, free regions, sprites, crop, background and palette.</p>
+          <p>{phrase("Wand, free regions, sprites, crop, background and palette.")}</p>
           <hr />
           <Button variant="secondary" className={btn} disabled={locked} onClick={browse}>
-            Replace sheet
+            {phrase("Replace sheet")}
           </Button>
           <Button variant="secondary" className={btn} disabled={locked} onClick={reset}>
-            Reset source
+            {phrase("Reset source")}
           </Button>
         </>
       </aside>
-      <section className="sb-tray" aria-label="Frames">
+      <section className="sb-tray" aria-label={phrase("Frames")}>
         <div className="sb-tools">
           <div className="sb-line">
             <Button variant="secondary"
               className={btn}
               disabled={count < 2}
-              aria-label="Previous frame"
+              aria-label={phrase("Previous frame")}
               onClick={() => jump(current - 1)}
             >
               <ArrowLeft />
@@ -446,12 +447,12 @@ export function Desk({
               }}
             >
               {playing ? <Pause /> : <Play />}
-              {playing ? "Pause" : "Play"}
+              {ui(playing ? "Pause" : "Play")}
             </Button>
             <Button variant="secondary"
               className={btn}
               disabled={count < 2}
-              aria-label="Next frame"
+              aria-label={phrase("Next frame")}
               onClick={() => jump(current + 1)}
             >
               <ArrowRight />
@@ -468,7 +469,7 @@ export function Desk({
             return (
               <button
                 key={i}
-                aria-label={"Frame " + (i + 1)}
+                aria-label={ui("Frame " + (i + 1))}
                 aria-pressed={i === current}
                 onClick={() => jump(i)}
               >

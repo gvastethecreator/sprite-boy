@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoxSelect, Plus, Scissors, Shield } from "lucide-react";
@@ -122,13 +123,13 @@ export function CollisionWorkspacePanel() {
     <section
       className="flex h-full min-h-0 flex-col bg-background text-foreground"
       data-testid="collision-workspace-panel"
-      aria-label="Collision workspace"
+      aria-label={phrase("Collision workspace")}
     >
       <header className="flex h-10 shrink-0 items-center gap-2 border-b border-foreground/8 bg-surface-elevated/95 px-3">
         <Shield size={14} className="text-muted-foreground" aria-hidden="true" />
-        <h1 className="text-xs font-semibold tracking-wide">Collision</h1>
+        <h1 className="text-xs font-semibold tracking-wide">{phrase("Collision")}</h1>
         <span className="ml-auto font-mono text-xs text-muted-foreground">
-          {regionIds.length} region{regionIds.length === 1 ? "" : "s"}
+          {regionIds.length} {phrase("region")}{ui(regionIds.length === 1 ? "" : "s")}
         </span>
       </header>
 
@@ -138,15 +139,15 @@ export function CollisionWorkspacePanel() {
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-foreground/10 bg-surface-panel text-muted-foreground">
               <Scissors size={22} aria-hidden="true" />
             </span>
-            <h2 className="mt-4 text-base font-semibold">Create a region first</h2>
+            <h2 className="mt-4 text-base font-semibold">{phrase("Create a region first")}</h2>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Collision shapes attach to regions from Slice.
+              {phrase("Collision shapes attach to regions from Slice.")}
             </p>
             <a
               href="#/studio/slice"
               className="mt-4 inline-flex min-h-9 items-center justify-center rounded-md px-4 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
-              Open Slice
+              {phrase("Open Slice")}
             </a>
           </div>
         </div>
@@ -166,7 +167,7 @@ export function CollisionWorkspacePanel() {
               onClick={addHitbox}
             >
               <Plus size={13} aria-hidden="true" />
-              Add hitbox
+              {phrase("Add hitbox")}
             </Button>
           </div>
 
@@ -179,7 +180,7 @@ export function CollisionWorkspacePanel() {
               <ComposeCanvasWorkspace
                 store={canonical.store}
                 assets={canonical.assets}
-                ariaLabel="Collision source preview"
+                ariaLabel={phrase("Collision source preview")}
                 projectionFactory={collisionProjection}
               />
               <div className="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
@@ -201,16 +202,16 @@ export function CollisionWorkspacePanel() {
               </div>
             </div>
 
-            <aside className="custom-scrollbar min-h-0 overflow-y-auto rounded-lg border border-foreground/10 bg-surface-panel/80 p-3" aria-label="Collision shapes">
+            <aside className="custom-scrollbar min-h-0 overflow-y-auto rounded-lg border border-foreground/10 bg-surface-panel/80 p-3" aria-label={phrase("Collision shapes")}>
               <div className="mb-3 flex items-center gap-2">
                 <BoxSelect size={14} className="text-muted-foreground" aria-hidden="true" />
-                <h2 className="text-xs font-semibold">Shapes</h2>
+                <h2 className="text-xs font-semibold">{phrase("Shapes")}</h2>
                 <span data-collision-shape-count className="ml-auto font-mono text-xs text-muted-foreground">{shapes.length}</span>
               </div>
               {shapes.length === 0 ? (
                 <div className="rounded-md border border-dashed border-foreground/10 px-3 py-8 text-center">
-                  <p className="text-xs font-semibold">No shapes yet</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Add a hitbox to mark the active area.</p>
+                  <p className="text-xs font-semibold">{phrase("No shapes yet")}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{phrase("Add a hitbox to mark the active area.")}</p>
                 </div>
               ) : (
                 <ul className="space-y-2">
@@ -231,7 +232,7 @@ export function CollisionWorkspacePanel() {
             </aside>
           </div>
 
-          {status ? <p className="shrink-0 text-xs text-muted-foreground" role="status">{status}</p> : null}
+          {status ? <p className="shrink-0 text-xs text-muted-foreground" role="status">{ui(status)}</p> : null}
         </div>
       )}
     </section>

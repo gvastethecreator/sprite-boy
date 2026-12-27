@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { AppMode, type TemplateConfig } from "../../types";
@@ -32,9 +33,9 @@ const SectionHeader = ({
   <div className="flex h-10 shrink-0 select-none items-center justify-between border-b border-foreground/8 bg-surface-elevated/95 px-3">
     <div className="flex items-center gap-2">
       {Icon && <Icon size={14} className={colorClass} aria-hidden="true" />}
-      <span className="text-xs font-semibold tracking-wide text-foreground">{title}</span>
+      <span className="text-xs font-semibold tracking-wide text-foreground">{ui(title)}</span>
     </div>
-    {action}
+    {ui(action)}
   </div>
 );
 
@@ -53,11 +54,11 @@ const ViewTools: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-surface-panel">
-      <SectionHeader title="Export view" icon={Monitor} />
+      <SectionHeader title={phrase("Export view")} icon={Monitor} />
 
       <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-3">
         <div className="space-y-2">
-          <h3 className="studio-section-label">Layout</h3>
+          <h3 className="studio-section-label">{phrase("Layout")}</h3>
           <div className="space-y-1.5">
             {EXPORT_VIEW_OPTIONS.map((opt) => (
               <Button variant="secondary"
@@ -73,7 +74,7 @@ const ViewTools: React.FC = () => {
                     className={templateConfig.viewType === opt.id ? "text-foreground" : ""}
                     aria-hidden="true"
                   />
-                  {opt.label}
+                  {ui(opt.label)}
                 </div>
                 {templateConfig.viewType === opt.id && (
                   <CheckCircle2 size={13} className="text-foreground" aria-hidden="true" />
@@ -84,10 +85,10 @@ const ViewTools: React.FC = () => {
         </div>
 
         <div className="space-y-2 border-t border-foreground/6 pt-3">
-          <h3 className="studio-section-label">Style</h3>
+          <h3 className="studio-section-label">{phrase("Style")}</h3>
           <div className="space-y-3 rounded-md border border-foreground/8 bg-background/20 p-3 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">Background</span>
+              <span className="text-xs text-muted-foreground">{phrase("Background")}</span>
               <ColorControl
                 className="w-32"
                 name="Background color"
@@ -99,7 +100,7 @@ const ViewTools: React.FC = () => {
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">Grid</span>
+              <span className="text-xs text-muted-foreground">{phrase("Grid")}</span>
               <ColorControl
                 className="w-32"
                 name="Grid color"
@@ -111,7 +112,7 @@ const ViewTools: React.FC = () => {
               />
             </div>
             <NumberControl
-              label="Line"
+              label={phrase("Line")}
               value={templateConfig.gridWidth || 1}
               onChange={(v) => setTemplateConfig({ ...templateConfig, gridWidth: v })}
               min={1}
@@ -122,14 +123,14 @@ const ViewTools: React.FC = () => {
         </div>
 
         <div className="space-y-2 border-t border-foreground/6 pt-3">
-          <h3 className="studio-section-label">Exports</h3>
+          <h3 className="studio-section-label">{phrase("Exports")}</h3>
           <div className="grid grid-cols-1 gap-1.5">
             <Button variant="secondary"
               type="button"
               onClick={() => setExportModal({ isOpen: true, type: "code" })}
               className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs"
             >
-              <Code2 size={14} className="text-muted-foreground" aria-hidden="true" /> Animation data
+              <Code2 size={14} className="text-muted-foreground" aria-hidden="true" /> {phrase("Animation data")}
             </Button>
           </div>
         </div>
@@ -142,7 +143,7 @@ const ViewTools: React.FC = () => {
           onClick={() => setExportModal({ isOpen: true, type: "png" })}
           className="flex w-full items-center justify-center gap-2 py-2.5 text-xs"
         >
-          <Camera size={15} aria-hidden="true" /> Snapshot PNG
+          <Camera size={15} aria-hidden="true" /> {phrase("Snapshot PNG")}
         </Button>
       </div>
     </div>
@@ -184,7 +185,7 @@ const BuildTools: React.FC<BuildToolsProps> = ({ isSliceWorkspace, irregularTool
             <div className="animate-fade-in p-3">
               <div className="space-y-2 rounded-md border border-foreground/8 bg-secondary/50 p-4 text-center">
                 <PlusSquare size={22} className="mx-auto text-muted-foreground opacity-70" />
-                <p className="text-xs font-medium text-muted-foreground">No source</p>
+                <p className="text-xs font-medium text-muted-foreground">{phrase("No source")}</p>
               </div>
             </div>
         ) : (
@@ -208,7 +209,7 @@ const BuildTools: React.FC<BuildToolsProps> = ({ isSliceWorkspace, irregularTool
                 showLegacySliceControls={!isSliceWorkspace}
               />
 
-              {isSliceWorkspace ? irregularTools : null}
+              {ui(isSliceWorkspace ? irregularTools : null)}
 
             </>
         )}
@@ -240,7 +241,7 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({ isSliceWorkspace = false, irr
       <aside className="h-full flex flex-col overflow-hidden surface-panel">
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <div className="shrink-0">
-            <SectionHeader title="Sequence" icon={Layout} />
+            <SectionHeader title={phrase("Sequence")} icon={Layout} />
             <AnimationList
               animations={animations}
               activeAnimationId={activeAnimationId}

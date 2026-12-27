@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
 import { Textarea } from "@/the-kit/components/ui/textarea";
@@ -105,11 +106,11 @@ const ExportModal: React.FC<ExportModalProps> = ({
             <div className="shrink-0 rounded-lg bg-signal/20 p-1.5 text-signal-text">
               <Icon size={18} aria-hidden="true" />
             </div>
-            <span className="truncate">{titles[type]}</span>
+            <span className="truncate">{ui(titles[type])}</span>
           </h2>
           <Button variant="ghost"
             type="button"
-            aria-label="Close export"
+            aria-label={phrase("Close export")}
             onClick={onClose}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center"
           >
@@ -132,10 +133,10 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   />
                   <div>
                     <span className="text-sm font-bold text-foreground block">
-                      Include Grid Lines
+                      {phrase("Include Grid Lines")}
                     </span>
                     <span className="text-xs text-muted-foreground block mt-0.5">
-                      Recommended for manual slicing or debugging.
+                      {phrase("Recommended for manual slicing or debugging.")}
                     </span>
                   </div>
                 </label>
@@ -147,7 +148,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   onClick={onClose}
                   className="min-h-10 px-5 py-2.5 text-xs"
                 >
-                  Cancel
+                  {phrase("Cancel")}
                 </Button>
                 <Button variant="default" size="sm"
                   type="button"
@@ -157,7 +158,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   }}
                   className=" flex min-h-10 items-center justify-center gap-2 px-6 py-2.5 text-xs "
                 >
-                  <Download size={16} aria-hidden="true" /> Download Spritesheet
+                  <Download size={16} aria-hidden="true" /> {phrase("Download Spritesheet")}
                 </Button>
               </div>
             </div>
@@ -165,7 +166,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
 
           {exportError ? (
             <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive-text">
-              {exportError}
+              {ui(exportError)}
             </p>
           ) : null}
 
@@ -176,11 +177,11 @@ const ExportModal: React.FC<ExportModalProps> = ({
                 <Layers size={40} className="text-signal-text" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-foreground">PNG sequence (ZIP)</h3>
+                <h3 className="text-lg font-bold text-foreground">{phrase("PNG sequence (ZIP)")}</h3>
               </div>
               <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-center sm:gap-3">
                 <Button variant="ghost" type="button" onClick={onClose} className="min-h-10 px-5 py-2.5 text-xs">
-                  Cancel
+                  {phrase("Cancel")}
                 </Button>
                 <Button variant="default" size="sm"
                   type="button"
@@ -188,7 +189,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   disabled={isProcessing}
                   className=" flex min-h-10 items-center justify-center gap-2 px-8 py-3 text-xs "
                 >
-                  <Layers size={16} aria-hidden="true" /> Generate & Download ZIP
+                  <Layers size={16} aria-hidden="true" /> {phrase("Generate & Download ZIP")}
                 </Button>
               </div>
             </div>
@@ -209,13 +210,13 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   onValueChange={setSelectedAnimId}
                 />
                 {animations.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">Create a sequence before exporting a GIF.</p>
+                  <p className="text-xs text-muted-foreground">{phrase("Create a sequence before exporting a GIF.")}</p>
                 ) : null}
               </div>
 
               <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end sm:gap-3">
                 <Button variant="ghost" type="button" onClick={onClose} className="min-h-10 px-5 py-2.5 text-xs">
-                  Cancel
+                  {phrase("Cancel")}
                 </Button>
                 <Button variant="ghost" size="sm"
                   type="button"
@@ -228,7 +229,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   ) : (
                     <Film size={16} aria-hidden="true" />
                   )}
-                  {isProcessing ? "Encoding…" : "Export GIF"}
+                  {ui(isProcessing ? "Encoding…" : "Export GIF")}
                 </Button>
               </div>
             </div>
@@ -272,14 +273,14 @@ const ExportModal: React.FC<ExportModalProps> = ({
 
               {animations.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
-                  Create a sequence before exporting animation data.
+                  {phrase("Create a sequence before exporting animation data.")}
                 </p>
               ) : null}
 
               <div className="relative group">
                 <div className="absolute -inset-1 bg-gradient-to-r from-signal/20 to-signal/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <Textarea
-                  aria-label="Generated animation data"
+                  aria-label={phrase("Generated animation data")}
                   readOnly
                   value={generatedSnippet}
                   className="w-full min-w-0"
@@ -287,7 +288,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                 <div className="absolute top-3 right-3 flex gap-2">
                   <Button variant="ghost"
                     type="button"
-                    aria-label="Copy generated animation data"
+                    aria-label={phrase("Copy generated animation data")}
                     disabled={!generatedSnippet}
                     onClick={() => onCopyCode(generatedSnippet)}
                     className="p-2 disabled:cursor-not-allowed disabled:opacity-40"

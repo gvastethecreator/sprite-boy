@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { ChoiceField } from "@/components/common/ChoiceField";
 import { Grid3X3, ImagePlus, Maximize2, MousePointer2 } from "lucide-react";
@@ -77,7 +78,7 @@ export function ComposeLayoutToolbar({
           </span>
         </div>
 
-        <div role="radiogroup" aria-label="Canvas layout" className="flex rounded-md border border-foreground/10 bg-background/20 p-0.5">
+        <div role="radiogroup" aria-label={phrase("Canvas layout")} className="flex rounded-md border border-foreground/10 bg-background/20 p-0.5">
           <Button size="sm" variant={layout.mode === "free" ? "default" : "ghost"}
             type="button"
             role="radio"
@@ -86,7 +87,7 @@ export function ComposeLayoutToolbar({
             onClick={() => update({ mode: "free" })}
             className="items-center gap-1.5 rounded px-2.5 text-xs font-semibold"
           >
-            <MousePointer2 size={12} aria-hidden="true" /> Free
+            <MousePointer2 size={12} aria-hidden="true" /> {phrase("Free")}
           </Button>
           <Button size="sm" variant={layout.mode === "grid" ? "default" : "ghost"}
             type="button"
@@ -96,17 +97,17 @@ export function ComposeLayoutToolbar({
             onClick={() => update(layout.mode === "grid" ? layout : DEFAULT_GRID_LAYOUT)}
             className="items-center gap-1.5 rounded px-2.5 text-xs font-semibold"
           >
-            <Grid3X3 size={12} aria-hidden="true" /> Grid
+            <Grid3X3 size={12} aria-hidden="true" /> {phrase("Grid")}
           </Button>
         </div>
 
         {layout.mode === "grid" ? (
           <fieldset className="flex flex-wrap items-center gap-2" disabled={busy}>
-            <legend className="sr-only">Grid dimensions</legend>
+            <legend className="sr-only">{phrase("Grid dimensions")}</legend>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              Rows
+              {phrase("Rows")}
               <ChoiceField
-                aria-label="Grid rows"
+                aria-label={phrase("Grid rows")}
                 value={layout.rows}
                 onValueChange={(nextValue) => update({ ...layout, rows: Number(nextValue) })}
 
@@ -115,9 +116,9 @@ export function ComposeLayoutToolbar({
               </ChoiceField>
             </label>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              Columns
+              {phrase("Columns")}
               <ChoiceField
-                aria-label="Grid columns"
+                aria-label={phrase("Grid columns")}
                 value={layout.columns}
                 onValueChange={(nextValue) => update({ ...layout, columns: Number(nextValue) })}
 
@@ -126,9 +127,9 @@ export function ComposeLayoutToolbar({
               </ChoiceField>
             </label>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              Gap
+              {phrase("Gap")}
               <ChoiceField
-                aria-label="Grid gap"
+                aria-label={phrase("Grid gap")}
                 value={layout.gap}
                 onValueChange={(nextValue) => update({ ...layout, gap: Number(nextValue) })}
 
@@ -136,13 +137,13 @@ export function ComposeLayoutToolbar({
                 {[0, 1, 2, 4, 8, 16, 24, 32].map((value) => <option key={value} value={value}>{value}px</option>)}
               </ChoiceField>
             </label>
-            <Button variant="ghost" className="px-2 py-1 text-xs" type="button" disabled={busy} onClick={()=>changeCell()}>Smart fill</Button>
-            <ChoiceField  aria-label="Swap cell with" disabled={busy} value="" onValueChange={(nextValue) =>changeCell(Number(nextValue))}>
-              <option value="" disabled>Swap with…</option>
-              {Array.from({length:layout.rows*layout.columns},(_,i)=><option key={i} value={i} disabled={i===selectedCell}>Cell {i+1}</option>)}
+            <Button variant="ghost" className="px-2 py-1 text-xs" type="button" disabled={busy} onClick={()=>changeCell()}>{phrase("Smart fill")}</Button>
+            <ChoiceField  aria-label={phrase("Swap cell with")} disabled={busy} value="" onValueChange={(nextValue) =>changeCell(Number(nextValue))}>
+              <option value="" disabled>{phrase("Swap with…")}</option>
+              {Array.from({length:layout.rows*layout.columns},(_,i)=><option key={i} value={i} disabled={i===selectedCell}>{phrase("Cell")} {i+1}</option>)}
             </ChoiceField>
             <span className="rounded bg-signal/10 px-2 py-1 font-mono text-xs text-signal-text">
-              Cell {selectedCell + 1}/{layout.rows * layout.columns}
+              {phrase("Cell")} {selectedCell + 1}/{layout.rows * layout.columns}
             </span>
           </fieldset>
         ) : null}
@@ -154,7 +155,7 @@ export function ComposeLayoutToolbar({
               onClick={onOpenCanvasSettings}
               className="inline-flex min-h-8 items-center px-3 text-xs xl:hidden"
             >
-              Canvas settings
+              {phrase("Canvas settings")}
             </Button>
           ) : null}
           <Button variant="default"
@@ -163,11 +164,11 @@ export function ComposeLayoutToolbar({
             onClick={onImport}
             className=" inline-flex min-h-8 items-center gap-1.5 px-3 text-xs disabled:cursor-wait disabled:opacity-55"
           >
-            <ImagePlus size={13} aria-hidden="true" /> {busy ? "Importing…" : layout.mode === "grid" ? "Add to cell" : "Add image"}
+            <ImagePlus size={13} aria-hidden="true" /> {ui(busy ? "Importing…" : layout.mode === "grid" ? "Add to cell" : "Add image")}
           </Button>
         </div>
       </div>
-      {error ? <p ref={errorRef} tabIndex={-1} role="alert" className="border-t border-destructive/20 bg-destructive/10 px-3 py-1.5 text-xs text-destructive-text">{error}</p> : null}
+      {error ? <p ref={errorRef} tabIndex={-1} role="alert" className="border-t border-destructive/20 bg-destructive/10 px-3 py-1.5 text-xs text-destructive-text">{ui(error)}</p> : null}
     </div>
   );
 }

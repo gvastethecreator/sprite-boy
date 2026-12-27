@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Input } from "@/the-kit/components/ui/input";
 import React, { useRef, useState } from "react";
@@ -24,9 +25,9 @@ const SectionHeader = ({
   <div className="h-9 bg-surface-elevated/50 flex items-center justify-between px-3 shrink-0 select-none border-b border-border/30">
     <div className="flex items-center gap-2">
       {Icon && <Icon size={14} className={colorClass} />}
-      <span className="text-xs font-semibold text-foreground">{title}</span>
+      <span className="text-xs font-semibold text-foreground">{ui(title)}</span>
     </div>
-    {action}
+    {ui(action)}
   </div>
 );
 
@@ -47,14 +48,14 @@ const AssetLibrary: React.FC<AssetLibraryProps> = (props) => {
   return (
     <div className="h-[280px] flex flex-col border-t border-border/20">
       <SectionHeader
-        title="Library"
+        title={phrase("Library")}
         icon={Box}
         colorClass="text-warning-text"
         action={
           <>
             <Button variant="ghost"
               type="button"
-              aria-label="Add assets"
+              aria-label={phrase("Add assets")}
               onClick={() => inputRef.current?.click()}
               className="p-1"
             >
@@ -76,9 +77,9 @@ const AssetLibrary: React.FC<AssetLibraryProps> = (props) => {
         <div className="flex items-center gap-2 bg-well rounded px-2 py-1 border border-border/50 focus-within:border-signal">
           <Search size={12} className="text-muted-foreground" aria-hidden="true" />
           <Input
-            aria-label="Search assets"
+            aria-label={phrase("Search assets")}
             className="min-w-0 w-full"
-            placeholder="Search..."
+            placeholder={phrase("Search...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -100,7 +101,7 @@ const AssetLibrary: React.FC<AssetLibraryProps> = (props) => {
             />
             <Button variant="ghost"
               type="button"
-              aria-label={`Delete ${asset.name}`}
+              aria-label={ui(`Delete ${asset.name}`)}
               onClick={() => props.onDeleteAsset?.(asset.id)}
               className="absolute right-0 top-0 z-20 p-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
             >

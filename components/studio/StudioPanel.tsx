@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { X } from "lucide-react";
 import type { HTMLAttributes, ReactNode } from "react";
@@ -41,7 +42,7 @@ export function StudioPanel({
   return (
     <aside
       {...panelAttributes}
-      aria-label={label}
+      aria-label={ui(label)}
       data-studio-panel="true"
       data-studio-panel-variant={variant}
       className={[VARIANT_CLASS_NAMES[variant], className, panelClassName]
@@ -50,12 +51,12 @@ export function StudioPanel({
     >
       <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-foreground/8 bg-surface-elevated/95 px-3">
         <h2 className="min-w-0 truncate text-xs font-semibold tracking-wide text-foreground">
-          {label}
+          {ui(label)}
         </h2>
         {onClose ? (
           <Button variant="ghost"
             type="button"
-            aria-label={closeLabel ?? `Close ${label}`}
+            aria-label={ui(closeLabel ?? `Close ${label}`)}
             className="inline-flex h-7 w-7 shrink-0 items-center justify-center"
             onClick={onClose}
           >

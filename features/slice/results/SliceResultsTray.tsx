@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Info, Play, RefreshCw, Square, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -75,7 +76,7 @@ function OutputPreview({
   return (
     <Button variant="secondary"
       type="button"
-      aria-label={`Slice ${output.index + 1}, ${output.surface.width} by ${output.surface.height}${output.contentBounds === null ? ", empty" : ""}`}
+      aria-label={ui(`Slice ${output.index + 1}, ${output.surface.width} by ${output.surface.height}${output.contentBounds === null ? ", empty" : ""}`)}
       aria-pressed={selected}
       onClick={onSelect}
       className={[
@@ -89,7 +90,7 @@ function OutputPreview({
         <canvas ref={canvasRef} className="block h-full w-full [image-rendering:pixelated]" aria-hidden="true" />
         {output.contentBounds === null ? (
           <span className="absolute inset-x-0 bottom-0 bg-background/65 px-1 py-0.5 text-center text-ui font-medium text-muted-foreground">
-            Empty
+            {phrase("Empty")}
           </span>
         ) : null}
       </span>
@@ -129,7 +130,7 @@ export function SliceResultsTray({ controller }: SliceResultsTrayProps) {
 
   return (
     <section
-      aria-label="Staged slice results"
+      aria-label={phrase("Staged slice results")}
       data-slice-results-tray=""
       className="shrink-0 border-t border-foreground/8 bg-surface-panel px-3 py-2 shadow-[0_-8px_20px_rgba(0,0,0,0.18)]"
     >
@@ -137,60 +138,60 @@ export function SliceResultsTray({ controller }: SliceResultsTrayProps) {
         <div className="flex min-w-0 items-center gap-2">
           <StatusIcon status={state.status} />
           <p role="status" aria-live="polite" className="min-w-0 truncate text-xs font-semibold text-foreground">
-            {statusLabel(controller)}
+            {ui(statusLabel(controller))}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           {isProcessing ? (
             <Button variant="ghost"
               type="button"
-              aria-label="Cancel"
+              aria-label={phrase("Cancel")}
               onClick={controller.cancel}
               className="inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1.5 text-xs text-warning-text"
             >
               <Square size={11} aria-hidden="true" />
-              Cancel
+              {phrase("Cancel")}
             </Button>
           ) : canRetry ? (
             <Button variant="secondary"
               type="button"
-              aria-label="Retry"
+              aria-label={phrase("Retry")}
               onClick={() => void controller.retry()}
               className="inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1.5 text-xs"
             >
               <RefreshCw size={11} aria-hidden="true" />
-              Retry
+              {phrase("Retry")}
             </Button>
           ) : null}
           <Button variant="ghost"
             type="button"
-            aria-label={state.status === "succeeded" ? "Process again" : "Process slices"}
+            aria-label={ui(state.status === "succeeded" ? "Process again" : "Process slices")}
             disabled={!controller.canProcess || isProcessing}
             onClick={() => void controller.process()}
             className="inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Play size={11} aria-hidden="true" />
-            {state.status === "succeeded" ? "Process again" : "Process slices"}
+            {ui(state.status === "succeeded" ? "Process again" : "Process slices")}
           </Button>
           {state.status === "succeeded" && controller.commit ? (
             <Button variant="ghost"
               type="button"
-              aria-label="Commit slices"
+              aria-label={phrase("Commit slices")}
               onClick={() => void controller.commit?.()}
               className="inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1.5 text-xs text-success-text"
             >
-              Commit slices
+              {phrase("Commit slices")}
             </Button>
           ) : null}
           {state.outputs.length > 0 ? (
             <Button variant="secondary"
               type="button"
-              aria-label="Clear"
+              aria-label={phrase("Clear")}
               onClick={controller.clear}
               className="inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1.5 text-xs"
             >
               <Trash2 size={11} aria-hidden="true" />
-              Clear
+              {phrase("Clear")}
             </Button>
           ) : null}
         </div>
@@ -198,12 +199,12 @@ export function SliceResultsTray({ controller }: SliceResultsTrayProps) {
       {state.error && !isProcessing ? (
         <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-warning-text">
           <AlertTriangle size={11} aria-hidden="true" />
-          {state.error.message}
+          {ui(state.error.message)}
         </p>
       ) : null}
       {state.outputs.length > 0 ? (
         <>
-          <div className="mt-2 flex min-w-0 gap-2 overflow-x-auto pb-1" aria-label="Staged slice outputs" data-visible-output-count={visibleOutputs.length}>
+          <div className="mt-2 flex min-w-0 gap-2 overflow-x-auto pb-1" aria-label={phrase("Staged slice outputs")} data-visible-output-count={visibleOutputs.length}>
             {visibleOutputs.map((output) => (
               <OutputPreview
                 key={output.index}
@@ -214,22 +215,22 @@ export function SliceResultsTray({ controller }: SliceResultsTrayProps) {
             ))}
           </div>
           {pageCount > 1 ? (
-            <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground" aria-label="Staged output pages">
-              <span>Showing {pageStart + 1}–{pageEnd} of {state.outputs.length}</span>
+            <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground" aria-label={phrase("Staged output pages")}>
+              <span>{phrase("Showing")} {pageStart + 1}–{ui(pageEnd)} {phrase("of")} {state.outputs.length}</span>
               <div className="flex items-center gap-1">
                 <Button variant="secondary"
                   type="button"
-                  aria-label="Previous output page"
+                  aria-label={phrase("Previous output page")}
                   disabled={page === 0}
                   onClick={() => setPage((current) => Math.max(0, current - 1))}
                   className="inline-flex min-h-6 items-center px-1.5 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft size={11} aria-hidden="true" />
                 </Button>
-                <span aria-live="polite">Page {page + 1} of {pageCount}</span>
+                <span aria-live="polite">{phrase("Page")} {page + 1} {phrase("of")} {ui(pageCount)}</span>
                 <Button variant="secondary"
                   type="button"
-                  aria-label="Next output page"
+                  aria-label={phrase("Next output page")}
                   disabled={page >= pageCount - 1}
                   onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
                   className="inline-flex min-h-6 items-center px-1.5 disabled:cursor-not-allowed disabled:opacity-40"
@@ -240,14 +241,14 @@ export function SliceResultsTray({ controller }: SliceResultsTrayProps) {
             </div>
           ) : null}
           <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
-            <span>{state.summary?.outputCount ?? 0} outputs</span>
-            <span>{state.summary?.outputPixelCount ?? 0} pixels</span>
-            <span>{Math.round((state.summary?.cropReductionRatio ?? 0) * 100)}% crop reduction</span>
-            {selected ? <span>Selected #{selected.index + 1} · {selected.surface.width}×{selected.surface.height}</span> : null}
+            <span>{ui(state.summary?.outputCount ?? 0)} {phrase("outputs")}</span>
+            <span>{ui(state.summary?.outputPixelCount ?? 0)} {phrase("pixels")}</span>
+            <span>{Math.round((state.summary?.cropReductionRatio ?? 0) * 100)}{phrase("% crop reduction")}</span>
+            {selected ? <span>{phrase("Selected #")}{selected.index + 1} · {selected.surface.width}×{selected.surface.height}</span> : null}
           </div>
           {warnings.length > 0 ? (
-            <ul className="mt-1.5 flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-xs text-warning-text" aria-label="Processing tips">
-              {warnings.map((warning) => <li key={warning}>{warningLabel(warning)}</li>)}
+            <ul className="mt-1.5 flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-xs text-warning-text" aria-label={phrase("Processing tips")}>
+              {warnings.map((warning) => <li key={warning}>{ui(warningLabel(warning))}</li>)}
             </ul>
           ) : null}
         </>

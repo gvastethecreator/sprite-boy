@@ -1,3 +1,5 @@
+import { Language } from '@/locale/Language';
+import { phrase, ui } from '@/locale/translate';
 import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@/the-kit/components/ui/menu";
 import { Button } from "@/the-kit/components/ui/button";
 import { Input } from "@/the-kit/components/ui/input";
@@ -73,15 +75,15 @@ function CommandButton({ commandId, registry, commandContext, onExecute, icon: I
   const props = {
     "data-command-id": commandId,
     disabled: !state.enabled,
-    title: state.enabled ? command.description : state.reason,
+    title: ui(state.enabled ? command.description : state.reason),
   };
   const run = () => { if (state.enabled) onExecute(commandId); };
   return menuItem ? (
     <MenuItem {...props} onSelect={run}>
-      <Icon size={16} aria-hidden />{command.label}
+      <Icon size={16} aria-hidden />{ui(command.label)}
     </MenuItem>
   ) : (
-    <Button {...props} size="icon" variant="ghost" aria-label={command.label} onClick={run}>
+    <Button {...props} size="icon" variant="ghost" aria-label={ui(command.label)} onClick={run}>
       <Icon size={16} aria-hidden />
     </Button>
   );
@@ -165,42 +167,43 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
     <header className="sb-top">
       <div className="sb-line">
         <div className="sb-brand"><i className="sb-mark" aria-hidden />Sprite Boy</div>
+        <Language />
         <Menu open={open} onOpenChange={(show) => {
           setOpen(show);
           if (!show) { setRenaming(false); setRenameError(null); }
         }}>
           <MenuTrigger render={
-            <Button variant="secondary" aria-label="Project" title={"Current project: " + projectName}>
-              <span className="max-w-32 truncate">{projectName}</span><ChevronDown aria-hidden />
+            <Button variant="secondary" data-project-menu="" aria-label={phrase("Project")} title={phrase("Current project: ") + (projectName==="Untitled project"?phrase("Untitled project"):projectName)}>
+              <span className="max-w-32 truncate">{projectName==="Untitled project"?phrase("Untitled project"):projectName}</span><ChevronDown aria-hidden />
             </Button>
           } />
-          <MenuContent ref={projectMenuRef} align="start" aria-label="Project actions" className="w-72">
+          <MenuContent ref={projectMenuRef} align="start" aria-label={phrase("Project actions")} className="w-72">
             {renaming ? (
-              <form className="grid gap-2 p-2" aria-label="Rename project"
+              <form className="grid gap-2 p-2" aria-label={phrase("Rename project")}
                 onSubmit={(e) => { e.preventDefault(); submitRename(); }}
                 onKeyDown={(e) => {
                   if (e.key === "Tab") { setOpen(false); return; }
                   e.stopPropagation();
                   if (e.key === "Escape") { e.preventDefault(); cancelRename(); }
                 }}>
-                <label htmlFor="studio-project-name">Project name</label>
+                <label htmlFor="studio-project-name">{phrase("Project name")}</label>
                 <div className="flex min-w-0 gap-2">
                   <Input id="studio-project-name" ref={renameInputRef} maxLength={120} value={renameDraft}
                     aria-invalid={!!renameError} aria-describedby={renameError ? "studio-project-name-error" : undefined}
                     onChange={(e) => { setRenameDraft(e.target.value); setRenameError(null); }} />
-                  <Button type="submit">Save</Button>
+                  <Button type="submit">{phrase("Save")}</Button>
                 </div>
-                {renameError && <p role="alert" id="studio-project-name-error" className="text-destructive-text">{renameError}</p>}
+                {renameError && <p role="alert" id="studio-project-name-error" className="text-destructive-text">{ui(renameError)}</p>}
               </form>
             ) : (
               <MenuItem data-project-rename-trigger disabled={!onRenameProject} closeOnSelect={false}
                 onSelect={() => setRenaming(true)}>
-                <Pencil aria-hidden /><span className="truncate">{projectName}</span>
-                <span className="sr-only">Rename project</span>
+                <Pencil aria-hidden /><span className="truncate">{projectName==="Untitled project"?phrase("Untitled project"):projectName}</span>
+                <span className="sr-only">{phrase("Rename project")}</span>
               </MenuItem>
             )}
             <div className="px-3 pb-2 text-ui text-muted-foreground" role={projectPersistenceState === "error" ? "alert" : "status"}>
-              {projectPersistenceMessage ?? ({loading:"Loading project…", saving:"Saving…", saved:"Saved locally", error:"Not saved"})[projectPersistenceState]}
+              {ui(projectPersistenceMessage ?? ({loading:"Loading project…", saving:"Saving…", saved:"Saved locally", error:"Not saved"})[projectPersistenceState])}
             </div>
             <MenuSeparator />
             <CommandButton {...actions} commandId="project.new" icon={FilePlus2} menuItem />
@@ -210,17 +213,17 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             <CommandButton {...actions} commandId="asset.import" icon={Upload} menuItem />
           </MenuContent>
         </Menu>
-        <div className="flex" aria-label="Edit actions">
+        <div className="flex" data-edit-actions="" aria-label={phrase("Edit actions")}>
           <CommandButton {...actions} commandId="edit.undo" icon={Undo2} />
           <CommandButton {...actions} commandId="edit.redo" icon={Redo2} />
         </div>
       </div>
-      <nav aria-label="Tools" className="sb-nav">
+      <nav aria-label={phrase("Tools")} className="sb-nav">
         {spaces.map(([id,label,Icon])=>{
           const route = getRouteForMount(id);
           const command = routeCommandId(route);
           return <a key={id} data-tab-id={id} href={routeHref(route)} aria-current={workspace===id ? "page" : undefined}
-            onClick={event=>executeLane(event,command)}><Icon size={16} aria-hidden />{label}</a>;
+            onClick={event=>executeLane(event,command)}><Icon size={16} aria-hidden />{ui(label)}</a>;
         })}
       </nav>
 
@@ -230,8 +233,8 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             type="button"
             aria-haspopup="dialog"
             aria-expanded={isJobCenterOpen}
-            aria-label={`Open Job Center, ${jobSummary.active} active ${jobSummary.active === 1 ? "job" : "jobs"}, ${jobSummary.total} visible ${jobSummary.total === 1 ? "job" : "jobs"}`}
-            title={`${jobSummary.active} active · ${jobSummary.total} visible jobs`}
+            aria-label={ui(`Open Job Center, ${jobSummary.active} active ${jobSummary.active === 1 ? "job" : "jobs"}, ${jobSummary.total} visible ${jobSummary.total === 1 ? "job" : "jobs"}`)}
+            title={ui(`${jobSummary.active} active · ${jobSummary.total} visible jobs`)}
             onClick={() => {
               setOpen(false);
               onOpenJobCenter();
@@ -239,11 +242,11 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             className="px-2"
           >
             <Activity size={15} strokeWidth={1.8} aria-hidden="true" />
-            <span className="hidden text-ui font-semibold md:inline">Jobs</span>
+            <span className="hidden text-ui font-semibold md:inline">{phrase("Jobs")}</span>
             {jobSummary.total > 0 ? (
               <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-xs font-bold leading-4 text-primary-foreground">
-                {jobSummary.active > 99 ? "99+" : jobSummary.active}/
-                {jobSummary.total > 99 ? "99+" : jobSummary.total}
+                {ui(jobSummary.active > 99 ? "99+" : jobSummary.active)}/
+                {ui(jobSummary.total > 99 ? "99+" : jobSummary.total)}
               </span>
             ) : null}
           </Button>

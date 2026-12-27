@@ -1,3 +1,4 @@
+import { phrase } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 
@@ -46,18 +47,18 @@ export default class StudioWorkspaceErrorBoundary extends React.Component<
       >
         <div className="studio-empty-card border-destructive/25">
           <h1 id="studio-workspace-error-title" className="text-lg font-semibold text-foreground">
-            This workspace needs a retry
+            {phrase("This workspace needs a retry")}
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
-            This tool stopped rendering. Project data is still held.
+            {phrase("This tool stopped rendering. Project data is still held.")}
           </p>
           <Button variant="default"
             type="button"
-            aria-label="Retry workspace"
+            aria-label={phrase("Retry workspace")}
             onClick={this.retry}
             className="mt-5 inline-flex min-h-10 items-center justify-center px-4 py-2 text-xs"
           >
-            Retry workspace
+            {phrase("Retry workspace")}
           </Button>
         </div>
       </section>

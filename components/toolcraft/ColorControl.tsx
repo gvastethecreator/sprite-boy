@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -127,7 +128,7 @@ export function ColorControl({
     >
       {showLabel ? (
         <span className="block text-ui font-medium text-muted-foreground">
-          {name}
+          {ui(name)}
         </span>
       ) : null}
       <div className="grid min-w-0 grid-cols-[2.75rem_1fr] overflow-hidden rounded-lg border border-foreground/10 bg-well focus-within:border-signal focus-within:ring-2 focus-within:ring-signal/40">
@@ -141,7 +142,7 @@ export function ColorControl({
         />
         <Input
           type="text"
-          aria-label={`${name} hex`}
+          aria-label={ui(`${name} hex`)}
           aria-invalid={draftValid === null ? "true" : undefined}
           aria-describedby={error ? errorId : undefined}
           name={`${name}-hex`}
@@ -179,7 +180,7 @@ export function ColorControl({
           role="alert"
           className="text-xs leading-4 text-destructive-text"
         >
-          {error}
+          {ui(error)}
         </p>
       ) : null}
     </div>

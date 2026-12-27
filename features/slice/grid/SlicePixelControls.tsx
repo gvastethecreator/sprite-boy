@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
 import { ChoiceField } from "@/components/common/ChoiceField";
@@ -110,30 +111,30 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
       data-pixel-colors={draft.colors}
       data-pixel-mode={paletteMode}
     >
-      <legend className="sr-only">Pixel processing</legend>
+      <legend className="sr-only">{phrase("Pixel processing")}</legend>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Grid3X3 size={13} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-          <h3 className="studio-section-label">Pixel</h3>
+          <h3 className="studio-section-label">{phrase("Pixel")}</h3>
         </div>
         <Button variant="secondary"
           type="button"
           disabled={disabled || !canReset}
-          aria-label="Reset pixel settings"
+          aria-label={phrase("Reset pixel settings")}
           onClick={() => {
             if (controller.resetPixel()) setDraft(DEFAULT_PIXEL);
           }}
           className="inline-flex min-h-8 items-center gap-1.5 px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-35"
         >
-          <RotateCcw size={11} aria-hidden="true" /> Reset
+          <RotateCcw size={11} aria-hidden="true" /> {phrase("Reset")}
         </Button>
       </div>
 
       <label className="flex items-center justify-between gap-3 rounded-lg border border-foreground/5 bg-background/20 px-3 py-2.5 text-xs font-bold text-muted-foreground">
-        <span>Enable pixel stage</span>
+        <span>{phrase("Enable pixel stage")}</span>
         <Checkbox
 
-          aria-label="Enable pixel stage"
+          aria-label={phrase("Enable pixel stage")}
           checked={draft.enabled}
           onCheckedChange={(checked) => commit("enabled", checked)}
 
@@ -142,19 +143,19 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
 
       <label className="block space-y-2 text-xs font-bold text-muted-foreground" htmlFor={`${id}-size`}>
         <span className="flex items-center justify-between gap-3">
-          <span>Target size</span>
+          <span>{phrase("Target size")}</span>
           <span className="font-mono text-foreground" aria-hidden="true">{draft.size}px</span>
         </span>
         <ChoiceField
           id={`${id}-size`}
-          aria-label="Pixel target size"
+          aria-label={phrase("Pixel target size")}
           value={String(draft.size)}
           onValueChange={(nextValue) => commit("size", Number(nextValue))}
 
         >
           {TARGET_SIZES.map((size) => <option key={size} value={size}>{size}px</option>)}
           {!TARGET_SIZES.includes(draft.size as (typeof TARGET_SIZES)[number]) && (
-            <option value={draft.size}>{draft.size}px custom</option>
+            <option value={draft.size}>{draft.size}{phrase("px custom")}</option>
           )}
         </ChoiceField>
         <Input
@@ -163,8 +164,8 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
           max={4096}
           step={1}
           inputMode="numeric"
-          aria-label="Custom pixel target size"
-          title="Custom size 1–4096"
+          aria-label={phrase("Custom pixel target size")}
+          title={phrase("Custom size 1–4096")}
           value={sizeDraft}
           onChange={(event) => setSizeDraft(event.currentTarget.value)}
           onBlur={() => {
@@ -180,8 +181,8 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
       </label>
 
       <div className="space-y-2">
-        <span className="text-ui font-medium text-muted-foreground">Palette mode</span>
-        <div role="radiogroup" aria-label="Pixel palette mode" className="grid grid-cols-2 gap-2 rounded-xl border border-foreground/5 bg-background/20 p-1.5">
+        <span className="text-ui font-medium text-muted-foreground">{phrase("Palette mode")}</span>
+        <div role="radiogroup" aria-label={phrase("Pixel palette mode")} className="grid grid-cols-2 gap-2 rounded-xl border border-foreground/5 bg-background/20 p-1.5">
           {(["auto", "fixed"] as const).map((mode) => (
             <label
               key={mode}
@@ -197,7 +198,7 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
                 onChange={() => commitMode(mode)}
                 className="sr-only"
               />
-              {mode === "auto" ? "Auto palette" : "Fixed palette"}
+              {ui(mode === "auto" ? "Auto palette" : "Fixed palette")}
             </label>
           ))}
         </div>
@@ -205,18 +206,18 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
 
       {paletteMode === "fixed" ? (
         <label className="block space-y-2 text-xs font-bold text-muted-foreground" htmlFor={`${id}-preset`}>
-          <span className="flex items-center gap-2"><Palette size={12} aria-hidden="true" /> Fixed palette preset</span>
+          <span className="flex items-center gap-2"><Palette size={12} aria-hidden="true" /> {phrase("Fixed palette preset")}</span>
           <ChoiceField
             id={`${id}-preset`}
-            aria-label="Fixed palette preset"
+            aria-label={phrase("Fixed palette preset")}
             value={fixedPreset?.id ?? ""}
             onValueChange={(nextValue) => selectPreset(nextValue)}
 
           >
-            {fixedPreset === null && <option value="">Custom palette</option>}
-            {GRID_PALETTE_PRESETS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+            {fixedPreset === null && <option value="">{phrase("Custom palette")}</option>}
+            {GRID_PALETTE_PRESETS.map((entry) => <option key={entry.id} value={entry.id}>{ui(entry.label)}</option>)}
           </ChoiceField>
-          <span className="flex flex-wrap gap-1.5" aria-label="Active palette colors">
+          <span className="flex flex-wrap gap-1.5" aria-label={phrase("Active palette colors")}>
             {draft.palette?.map((color) => (
               <span key={color} className="size-5 rounded border border-foreground/20" title={color} style={{ backgroundColor: color }} />
             ))}
@@ -224,10 +225,10 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
         </label>
       ) : (
         <label className="flex items-center justify-between gap-3 rounded-lg border border-foreground/5 bg-background/20 px-3 py-2.5 text-xs font-bold text-muted-foreground">
-          <span>Quantize to auto palette</span>
+          <span>{phrase("Quantize to auto palette")}</span>
           <Checkbox
 
-            aria-label="Quantize to auto palette"
+            aria-label={phrase("Quantize to auto palette")}
             checked={draft.quantize}
             onCheckedChange={(checked) => commit("quantize", checked)}
 
@@ -252,8 +253,8 @@ export const SlicePixelControls: React.FC<SlicePixelControlsProps> = ({ controll
         />
       )}
 
-      <div id={`${id}-summary`} aria-label="Pixel processing summary" aria-live="polite" aria-atomic="true" className="rounded-md border border-foreground/6 bg-background/20 px-2.5 py-2 font-mono text-xs text-muted-foreground">
-        {disabled ? "No source" : summary}
+      <div id={`${id}-summary`} aria-label={phrase("Pixel processing summary")} aria-live="polite" aria-atomic="true" className="rounded-md border border-foreground/6 bg-background/20 px-2.5 py-2 font-mono text-xs text-muted-foreground">
+        {ui(disabled ? "No source" : summary)}
       </div>
     </fieldset>
   );

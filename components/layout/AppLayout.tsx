@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Film, Layers } from "lucide-react";
 import { getAllAssets } from "../../utils/db";
@@ -1410,7 +1411,7 @@ const AppLayout: React.FC = () => {
       onDetectSprites={() => void detectSpriteRegions()}
     />
   ) : null;
-  const loadingFallback = (label: string) => <div className="p-3 text-xs text-muted-foreground">Loading {label}…</div>;
+  const loadingFallback = (label: string) => <div className="p-3 text-xs text-muted-foreground">{phrase("Loading")} {ui(label)}…</div>;
   const laneTools = (
     <React.Suspense fallback={loadingFallback("tools")}>
       <LeftSidebar key={`tools-${activeWorkspace}`} isSliceWorkspace={activeWorkspace === "slice"} irregularTools={irregularTools} />
@@ -1539,20 +1540,20 @@ const AppLayout: React.FC = () => {
         <>
           {precision && (
             <div className="sb-tools">
-              <Button variant="secondary" className="sb-btn" onClick={() => setPrecision(false)}>Back to frames</Button>
+              <Button variant="secondary" className="sb-btn" onClick={() => setPrecision(false)}>{phrase("Back to frames")}</Button>
               {exportSlices && canonicalSequenceAvailable && (
                 <div className="sb-line">
                   <Button variant="secondary" className="sb-btn" onClick={() => setExportModal({ isOpen: true, type: "zip" })}>
-                    <Layers aria-hidden="true" /> PNG sequence (.zip)
+                    <Layers aria-hidden="true" /> {phrase("PNG sequence (.zip)")}
                   </Button>
                   <Button variant="secondary" className="sb-btn" onClick={() => setExportModal({ isOpen: true, type: "gif" })}>
-                    <Film aria-hidden="true" /> Animation (.gif)
+                    <Film aria-hidden="true" /> {phrase("Animation (.gif)")}
                   </Button>
                 </div>
               )}
             </div>
           )}
-          {showComposeProperties && <Button variant="ghost" className="sb-btn sb-inspector-toggle" aria-pressed={inspector} onClick={()=>setInspector(!inspector)}>Inspector</Button>}
+          {showComposeProperties && <Button variant="ghost" className="sb-btn sb-inspector-toggle" aria-pressed={inspector} onClick={()=>setInspector(!inspector)}>{phrase("Inspector")}</Button>}
           <div className="sb-precision">
             {showToolsPanel && <aside data-tools>{laneTools}</aside>}
             <StudioWorkspaceErrorBoundary resetKey={`${canonicalProject.id}:${activeWorkspace}`}>
@@ -1560,25 +1561,25 @@ const AppLayout: React.FC = () => {
                 ref={workspaceContentRef}
                 tabIndex={-1}
                 data-studio-workspace-content={activeWorkspace}
-                aria-label={`${activeWorkspaceDefinition.label} workspace content`}
+                aria-label={ui(`${activeWorkspaceDefinition.label} workspace content`)}
                 className="flex-1 relative overflow-hidden bg-background rounded-surface border border-border/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 {!canonicalSequenceAvailable ? (
                   <section
                     aria-hidden={activeWorkspace !== "animate"}
                     className={`absolute inset-0 flex min-h-0 items-center justify-center bg-background p-6 ${activeWorkspace === "animate" ? "visible" : "invisible pointer-events-none"}`}
-                    aria-label="Frame alignment"
+                    aria-label={phrase("Frame alignment")}
                   >
                     <div className="max-w-md rounded-xl border border-foreground/10 bg-surface-panel p-6 text-center">
-                      <h1 className="text-base font-semibold text-foreground">No frames to align</h1>
+                      <h1 className="text-base font-semibold text-foreground">{phrase("No frames to align")}</h1>
                       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                        Slice a sheet or import a video to start an animation.
+                        {phrase("Slice a sheet or import a video to start an animation.")}
                       </p>
                     </div>
                   </section>
                 ) : null}
                 {activeWorkspace === "animate" && !canonicalSequenceAvailable ? null : activeWorkspace === "compose" ? (
-                  <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Loading Compose…</div>}>
+                  <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">{phrase("Loading Compose…")}</div>}>
                     <ComposeBootstrapWorkspace
                       key={canonicalProject.id}
                       store={canonical.store}
@@ -1591,7 +1592,7 @@ const AppLayout: React.FC = () => {
                     />
                   </React.Suspense>
                 ) : activeWorkspace === "animate" ? (
-                  <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Loading Animate…</div>}>
+                  <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">{phrase("Loading Animate…")}</div>}>
                     <AnimateFrameWorkspace
                       store={canonical.store}
                       assets={canonical.assets}
@@ -1599,7 +1600,7 @@ const AppLayout: React.FC = () => {
                     />
                   </React.Suspense>
                 ) : activeWorkspace === "collision" ? (
-                  <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Loading collision…</div>}>
+                  <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">{phrase("Loading collision…")}</div>}>
                     <CollisionWorkspacePanel />
                   </React.Suspense>
                 ) : activeWorkspace === "slice" && !slicerImage && sourceSessionSnapshot.status === "ready" ? (
@@ -1620,7 +1621,7 @@ const AppLayout: React.FC = () => {
                   />
                 ) : workspaceState.kind === "ready" ? (
                   exportSlices ? (
-                    <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Loading Export…</div>}>
+                    <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">{phrase("Loading Export…")}</div>}>
                       <GridExportCenter
                         project={canonicalProject}
                         revision={canonical.store.getSnapshot().revision}
@@ -1690,12 +1691,12 @@ const AppLayout: React.FC = () => {
       <StudioDialog
         isOpen={videoImportFile !== null}
         onClose={() => setVideoImportFile(null)}
-        ariaLabel="Extract video frames"
+        ariaLabel={phrase("Extract video frames")}
         restoreFocusRef={videoImportRestoreFocusRef}
         panelClassName="max-w-xl"
       >
         {videoImportFile ? (
-          <React.Suspense fallback={<div className="p-6 text-sm text-muted-foreground" role="status">Loading video controls…</div>}>
+          <React.Suspense fallback={<div className="p-6 text-sm text-muted-foreground" role="status">{phrase("Loading video controls…")}</div>}>
             <SliceVideoImportPanel
               adapter={videoAdapterRef.current!}
               file={videoImportFile}
@@ -1722,12 +1723,12 @@ const AppLayout: React.FC = () => {
       <StudioDialog
         isOpen={isJobCenterOpen}
         onClose={() => setJobCenterOpen(false)}
-        ariaLabel="Job Center"
+        ariaLabel={phrase("Job Center")}
         backdropClassName="!items-stretch !justify-end !p-0 bg-background/70"
         panelClassName="!h-dvh !max-h-dvh !max-w-[420px] !rounded-none !border-y-0 !border-r-0"
       >
         <StudioPanel
-          label="Job Center"
+          label={phrase("Job Center")}
           variant="drawer"
           onClose={() => setJobCenterOpen(false)}
           className="h-full border-0"
@@ -1750,10 +1751,10 @@ const AppLayout: React.FC = () => {
             <StudioDialog
               isOpen
               onClose={() => setExportModal({ ...exportModal, isOpen: false })}
-              ariaLabel="Preparing export tools"
+              ariaLabel={phrase("Preparing export tools")}
             >
               <div role="status" className="p-6 text-sm text-muted-foreground">
-                Preparing export tools…
+                {phrase("Preparing export tools…")}
               </div>
             </StudioDialog>
           )}
@@ -1786,8 +1787,8 @@ const AppLayout: React.FC = () => {
       ) : null}
       {isSettingsOpen ? (
         <React.Suspense fallback={(
-          <StudioDialog isOpen onClose={() => setIsSettingsOpen(false)} ariaLabel="Preparing settings">
-            <div role="status" className="p-6 text-sm text-muted-foreground">Preparing settings…</div>
+          <StudioDialog isOpen onClose={() => setIsSettingsOpen(false)} ariaLabel={phrase("Preparing settings")}>
+            <div role="status" className="p-6 text-sm text-muted-foreground">{phrase("Preparing settings…")}</div>
           </StudioDialog>
         )}>
           <SettingsModal
@@ -1800,8 +1801,8 @@ const AppLayout: React.FC = () => {
       ) : null}
       {isHelpOpen ? (
         <React.Suspense fallback={(
-          <StudioDialog isOpen onClose={() => setIsHelpOpen(false)} ariaLabel="Preparing help">
-            <div role="status" className="p-6 text-sm text-muted-foreground">Preparing help…</div>
+          <StudioDialog isOpen onClose={() => setIsHelpOpen(false)} ariaLabel={phrase("Preparing help")}>
+            <div role="status" className="p-6 text-sm text-muted-foreground">{phrase("Preparing help…")}</div>
           </StudioDialog>
         )}>
           <HelpModal isOpen onClose={() => setIsHelpOpen(false)} />

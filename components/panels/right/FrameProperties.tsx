@@ -1,3 +1,4 @@
+import { phrase } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { FrameData } from "../../../types";
@@ -21,7 +22,7 @@ const FrameProperties: React.FC<FramePropertiesProps> = ({
   onToAsset,
 }) => (
   <>
-    <SectionHeader title="Frame" icon={Grid} />
+    <SectionHeader title={phrase("Frame")} icon={Grid} />
     <Section>
       <div className="grid grid-cols-2 gap-4">
         <NumberControl
@@ -39,14 +40,14 @@ const FrameProperties: React.FC<FramePropertiesProps> = ({
           min={0}
         />
         <NumberControl
-          label="W"
+          label={phrase("W")}
           value={frame.w}
           onChange={(v) => onUpdate(frame.id, { w: v })}
           onAfterChange={(v) => onCommit(frame.id, { w: v })}
           min={1}
         />
         <NumberControl
-          label="H"
+          label={phrase("H")}
           value={frame.h}
           onChange={(v) => onUpdate(frame.id, { h: v })}
           onAfterChange={(v) => onCommit(frame.id, { h: v })}
@@ -59,19 +60,19 @@ const FrameProperties: React.FC<FramePropertiesProps> = ({
           onClick={() => onDuplicate?.(frame.id)}
           className="flex-1 py-2 btn-3d text-xs flex items-center justify-center gap-1.5"
         >
-          <Copy size={12} /> Duplicate
+          <Copy size={12} /> {phrase("Duplicate")}
         </Button>
         <Button variant="ghost"
           onClick={() => onToAsset?.(frame.id)}
           className="flex-1 py-2 text-xs flex items-center justify-center gap-1.5"
         >
-          <Scissors size={12} /> To Library
+          <Scissors size={12} /> {phrase("To Library")}
         </Button>
       </div>
 
       <div className="flex justify-between items-center bg-background/30 px-4 py-3 rounded-lg border border-foreground/5 mt-2 shadow-sm">
         <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
-          Reference
+          {phrase("Reference")}
         </span>
         <span className="text-lg font-mono text-signal-text drop-shadow-md">#{frame.id}</span>
       </div>

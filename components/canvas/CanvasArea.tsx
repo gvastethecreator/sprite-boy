@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { ChoiceField } from "@/components/common/ChoiceField";
 import React, { useRef, useLayoutEffect, useEffect, useCallback, useState, forwardRef, useImperativeHandle } from "react";
@@ -422,7 +423,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
 
   return (
     <section
-      aria-label="Canvas workspace"
+      aria-label={phrase("Canvas workspace")}
       className="h-full bg-background relative flex flex-col select-none group/canvas"
       onDragOver={mouse.handleDragOver}
       onDragLeave={() => mouse.setIsDragOverCanvas(false)}
@@ -450,7 +451,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
             ></circle>
           </svg>
           <span className="text-foreground text-ui font-medium">
-            {loadingMessage}
+            {ui(loadingMessage)}
           </span>
         </div>
       )}
@@ -525,13 +526,13 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
                   />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-foreground">Import spritesheet</h3>
+                  <h3 className="text-lg font-bold text-foreground">{phrase("Import spritesheet")}</h3>
                 </div>
                 <Button variant="default"
                   onClick={() => localInputRef.current?.click()}
                   className="w-full py-3.5 text-xs  flex items-center justify-center gap-2"
                 >
-                  <Upload size={16} /> Open Image File
+                  <Upload size={16} /> {phrase("Open Image File")}
                 </Button>
                 <input
                   ref={localInputRef}
@@ -551,13 +552,13 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
                 </div>
                 <div className="space-y-4 w-full">
                   <div>
-                    <h3 className="text-lg font-bold text-foreground">Create workspace</h3>
+                    <h3 className="text-lg font-bold text-foreground">{phrase("Create workspace")}</h3>
                   </div>
 
                   <div className="space-y-3 pt-2">
                     <div className="space-y-1.5 text-left">
                       <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                        <Maximize2 size={10} className="text-signal-text" /> Aspect Ratio
+                        <Maximize2 size={10} className="text-signal-text" /> {phrase("Aspect Ratio")}
                       </label>
                       <ChoiceField
                         value={initRatio}
@@ -565,7 +566,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
 
                       >
                         {ASPECT_RATIOS.map((group) => (
-                          <optgroup key={group.label} label={group.label}>
+                          <optgroup key={group.label} label={ui(group.label)}>
                             {group.items.map((ratio) => (
                               <option key={ratio} value={ratio}>
                                 {ratio}
@@ -597,7 +598,7 @@ const CanvasArea = forwardRef<CanvasHandle, CanvasAreaProps>(({
                   onClick={() => onCreateCanvas?.(parseInt(initW) || 1024, parseInt(initH) || 1024)}
                   className="w-full py-3.5 text-xs  flex items-center justify-center gap-2"
                 >
-                  <Monitor size={16} /> New Empty Canvas
+                  <Monitor size={16} /> {phrase("New Empty Canvas")}
                 </Button>
               </div>
             </div>

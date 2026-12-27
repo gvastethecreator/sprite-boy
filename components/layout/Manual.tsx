@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { ChoiceField } from "@/components/common/ChoiceField";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
@@ -91,8 +92,8 @@ const icon = (
   <Button variant={pressed ? "default" : "secondary"}
     className={btn}
     type="button"
-    title={label}
-    aria-label={label}
+    title={ui(label)}
+    aria-label={ui(label)}
     onClick={onClick}
     disabled={disabled}
     aria-pressed={pressed}
@@ -270,10 +271,10 @@ export default function Manual({
   const feedback =
     failure || error ? (
       <div className="sb-error" role="alert">
-        {failure || error}
+        {ui(failure || error)}
       </div>
     ) : pending || painting ? (
-      <p role="status">Saving…</p>
+      <p role="status">{phrase("Saving…")}</p>
     ) : null;
   const running = useRef(false);
   const run: Run = async (action) => {
@@ -737,9 +738,9 @@ export default function Manual({
   );
   const ratio = (
     <label>
-      Canvas ratio
+      {phrase("Canvas ratio")}
       <ChoiceField
-        aria-label="Aspect ratio"
+        aria-label={phrase("Aspect ratio")}
         className="sb-field"
         value=""
         onValueChange={(nextValue) => {
@@ -748,7 +749,7 @@ export default function Manual({
         }}
       >
         <option value="" disabled>
-          Custom size
+          {phrase("Custom size")}
         </option>
         {["1:1", "4:3", "3:2", "21:9", "16:9", "3:4", "4:5", "2:3", "9:16", "5:4"].map((r) => (
           <option key={r}>{r}</option>
@@ -760,7 +761,7 @@ export default function Manual({
     <div className="ed-row" inert={painting}>
       <ChoiceField
         className="sb-field"
-        aria-label="Sequence"
+        aria-label={phrase("Sequence")}
         value={seq?.id ?? ""}
         onValueChange={(nextValue) => select(store, { selectedSequenceId: nextValue, selectedCelIds: [] })}
       >
@@ -834,7 +835,7 @@ export default function Manual({
         run(() => startSequence(store, sources, "Animation " + (sequenceIds.length + 1)))
       }
     >
-      Use all slices ({sources.length})
+      {phrase("Use all slices (")}{sources.length})
     </Button>
   );
   if (!cel)
@@ -843,20 +844,20 @@ export default function Manual({
         {fileInput}
         <section className="sb-stage">
           <div className="sb-intro surface-card">
-            <h1>Animate by hand</h1>
-            <p>Start with an empty canvas or drop one image per frame.</p>
+            <h1>{phrase("Animate by hand")}</h1>
+            <p>{phrase("Start with an empty canvas or drop one image per frame.")}</p>
             <div className="ed-size">
               {ratio}
               <div className="sb-line">
                 <Field
-                  label="Width"
+                  label={phrase("Width")}
                   value={size.width}
                   min={1}
                   max={4096}
                   onChange={(width) => setSize({ ...size, width })}
                 />
                 <Field
-                  label="Height"
+                  label={phrase("Height")}
                   value={size.height}
                   min={1}
                   max={4096}
@@ -872,10 +873,10 @@ export default function Manual({
                   blank();
                 }}
               >
-                New empty canvas
+                {phrase("New empty canvas")}
               </Button>
               <Button variant="secondary" className={btn} onClick={() => input.current?.click()}>
-                Import images
+                {phrase("Import images")}
               </Button>
             </div>
             {feedback}
@@ -884,13 +885,13 @@ export default function Manual({
         <aside className="sb-aside">
           {seq && (
             <>
-              <h2>Animation</h2>
+              <h2>{phrase("Animation")}</h2>
               {chooseSequence}
             </>
           )}
           {useSlices}
           <Button variant="secondary" className={btn} onClick={() => navigate("slice")}>
-            Go to Slice
+            {phrase("Go to Slice")}
           </Button>
           {library}
         </aside>
@@ -945,7 +946,7 @@ export default function Manual({
   return (
     <main className="sb-work ed" data-studio-workspace-content={mode} {...dropImages}>
       {fileInput}
-      <section className="sb-stage" aria-label="Preview" ref={stage}>
+      <section className="sb-stage" aria-label={phrase("Preview")} ref={stage}>
         <div className="sb-meta">
           <span>
             {seq.name} · {pad(current + 1)} / {pad(count)}
@@ -962,7 +963,7 @@ export default function Manual({
             {icon("Pan · Space + drag", <Hand />, () => setTool("Pan"), false, tool === "Pan")}
             <input
               type="color"
-              aria-label="Ink"
+              aria-label={phrase("Ink")}
               value={color}
               onChange={(e) => {
                 setColor(e.target.value);
@@ -974,13 +975,13 @@ export default function Manual({
           </div>
         )}
         {preview && exporting ? (
-          <img className="ed-preview" src={preview} alt="Sheet preview" />
+          <img className="ed-preview" src={preview} alt={phrase("Sheet preview")} />
         ) : (
           <div
             ref={art}
             className="sb-art ed-art"
             tabIndex={0}
-            aria-label="Frame canvas"
+            aria-label={phrase("Frame canvas")}
             style={
               {
                 width:
@@ -1031,7 +1032,7 @@ export default function Manual({
                       <img
                         key={c.id}
                         className="ed-ghost"
-                        alt={"Onion " + diff}
+                        alt={ui("Onion " + diff)}
                         src={images.get(c.id)}
                         style={{
                           opacity: onion.opacity / 100 / Math.abs(diff),
@@ -1048,7 +1049,7 @@ export default function Manual({
             {currentImage && (
               <img
                 className="ed-current"
-                alt={"Frame " + (current + 1)}
+                alt={ui("Frame " + (current + 1))}
                 src={currentImage}
                 style={
                   move
@@ -1095,7 +1096,7 @@ export default function Manual({
         )}
         <div className="ed-zoom">
           {icon("Zoom out", <ZoomOut />, () => zoomBy(-0.25))}
-          <Button variant="secondary" className={btn} onClick={reset} title="Reset view · Ctrl+0">
+          <Button variant="secondary" className={btn} onClick={reset} title={phrase("Reset view · Ctrl+0")}>
             {Math.round(zoom * 100)}%
           </Button>
           {icon("Zoom in", <ZoomIn />, () => zoomBy(0.25))}
@@ -1117,11 +1118,11 @@ export default function Manual({
           />
         ) : exporting ? (
           <>
-            <h2>Download</h2>
+            <h2>{phrase("Download")}</h2>
             <p>
-              {track.baked
+              {ui(track.baked
                 ? "PNG and ZIP include your edits. Use the sheet below with the code."
-                : "PNG saves this frame. ZIP includes every project slice and the manifest."}
+                : "PNG saves this frame. ZIP includes every project slice and the manifest.")}
             </p>
             <div className="ed-grid ed-pair">
               {(["PNG", "ZIP", "GIF", "JSON", "Phaser 3", "Godot"] as const).map((format) => (
@@ -1137,14 +1138,14 @@ export default function Manual({
               ))}
             </div>
             <Button variant="secondary" className={btn} onClick={() => run(() => saveFull(p, assets))}>
-              Save full project
+              {phrase("Save full project")}
             </Button>
             <details open={track.baked}>
-              <summary>Spritesheet PNG</summary>
+              <summary>{phrase("Spritesheet PNG")}</summary>
               <div className="ed-stack">
                 <ChoiceField
                   className="sb-field"
-                  aria-label="Layout"
+                  aria-label={phrase("Layout")}
                   value={sheet.style}
                   onValueChange={(nextValue) =>
                     setSheet({
@@ -1155,7 +1156,7 @@ export default function Manual({
                   }
                 >
                   {["Full sheet", "Grid only", "Numbered"].map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v}>{ui(v)}</option>
                   ))}
                 </ChoiceField>
                 <div className="ed-grid ed-pair">
@@ -1163,7 +1164,7 @@ export default function Manual({
                     (k, i) => (
                       <Field
                         key={k}
-                        label={["Columns", "Line", "Margin X", "Margin Y", "Gap X", "Gap Y"][i]}
+                        label={ui(["Columns", "Line", "Margin X", "Margin Y", "Gap X", "Gap Y"][i])}
                         value={sheet[k]}
                         min={k === "columns" || (k === "line" && sheet.style === "Grid only") ? 1 : 0}
                         max={256}
@@ -1175,7 +1176,7 @@ export default function Manual({
                 <div className="sb-line">
                   {(["background", "grid"] as const).map((k) => (
                     <label key={k}>
-                      {k}
+                      {ui(k)}
                       <input
                         type="color"
                         value={sheet[k] || "#111111"}
@@ -1192,7 +1193,7 @@ export default function Manual({
                       setSheet({ ...sheet, background: sheet.background ? "" : "#111111" })
                     }
                   />{" "}
-                  Transparent
+                  {phrase("Transparent")}
                 </label>
                 <Button variant="secondary"
                   className={btn}
@@ -1204,7 +1205,7 @@ export default function Manual({
                         )
                   }
                 >
-                  {preview ? "Back to frame" : "Preview sheet"}
+                  {ui(preview ? "Back to frame" : "Preview sheet")}
                 </Button>
                 <Button variant="secondary"
                   className={btn}
@@ -1217,15 +1218,15 @@ export default function Manual({
                     )
                   }
                 >
-                  Download snapshot
+                  {phrase("Download snapshot")}
                 </Button>
               </div>
             </details>
             <details>
-              <summary>Animation data</summary>
+              <summary>{phrase("Animation data")}</summary>
               <div className="ed-stack">
                 <label>
-                  Format
+                  {phrase("Format")}
                   <ChoiceField
                     className="sb-field"
                     value={code}
@@ -1237,7 +1238,7 @@ export default function Manual({
                   </ChoiceField>
                 </label>
                 <label>
-                  Scale
+                  {phrase("Scale")}
                   <ChoiceField
                     className="sb-field"
                     value={scale}
@@ -1245,50 +1246,50 @@ export default function Manual({
                   >
                     {[1, 2, 4].map((n) => (
                       <option key={n} value={n}>
-                        {n}×
+                        {ui(n)}×
                       </option>
                     ))}
                   </ChoiceField>
                 </label>
-                <Textarea readOnly rows={6} aria-label="Animation code" value={data} />
+                <Textarea readOnly rows={6} aria-label={phrase("Animation code")} value={data} />
                 <Button variant="secondary"
                   className={btn}
                   onClick={() => run(() => navigator.clipboard.writeText(data))}
                 >
-                  Copy code
+                  {phrase("Copy code")}
                 </Button>
                 <Button variant="secondary" className={btn} onClick={() => exportFile(code)}>
-                  Download code
+                  {phrase("Download code")}
                 </Button>
               </div>
             </details>
             <Button variant="secondary" className={btn} onClick={toCompose}>
-              Open in Compose
+              {phrase("Open in Compose")}
             </Button>
             {slicerImage && (
               <Button variant="secondary" className={btn} onClick={handleSaveProject}>
-                Save original sheet JSON
+                {phrase("Save original sheet JSON")}
               </Button>
             )}
             {!!sources.length && (
               <Button variant="secondary" className={btn} onClick={more}>
-                More tools
+                {phrase("More tools")}
               </Button>
             )}
           </>
         ) : (
           <>
             <Tabs value={panel} onValueChange={(value) => setPanel(value as Mode)} appearance="underline">
-              <TabsList className="ed-tabs" aria-label="Properties">
+              <TabsList className="ed-tabs" aria-label={phrase("Properties")}>
                 {(["Frame", "Layers", "Onion", "Library", "Playback"] as const).map((n) =>
-                  <TabsTrigger key={n} value={n}>{n}</TabsTrigger>
+                  <TabsTrigger key={n} value={n}>{ui(n)}</TabsTrigger>
                 )}
               </TabsList>
             </Tabs>
             {panel === "Frame" ? (
               <>
                 <div className="ed-header">
-                  <h2>{ids.length > 1 ? ids.length + " frames" : "Frame " + pad(current + 1)}</h2>
+                  <h2>{ui(ids.length > 1 ? ids.length + " frames" : "Frame " + pad(current + 1))}</h2>
                   {icon(
                     cel.locked ? "Unlock frame" : "Lock frame",
                     cel.locked ? <Unlock /> : <Lock />,
@@ -1299,9 +1300,9 @@ export default function Manual({
                 {drawMode && (
                   <>
                     <div className="sb-line">
-                      <Field label="Brush px" value={brush} min={1} max={64} onChange={setBrush} />
+                      <Field label={phrase("Brush px")} value={brush} min={1} max={64} onChange={setBrush} />
                       <label>
-                        Ink
+                        {phrase("Ink")}
                         <input
                           className="sb-field"
                           value={color}
@@ -1311,13 +1312,13 @@ export default function Manual({
                       </label>
                     </div>
                     <p>
-                      {ink ? "Draw or erase on " + ink.name + "." : "Draw to add a paint layer."}
+                      {ink ? phrase("Draw or erase on")+" "+ink.name+"." : phrase("Draw to add a paint layer.")}
                     </p>
                   </>
                 )}
                 <fieldset disabled={locked} className="ed-stack">
                   <Field
-                    label="Duration ms"
+                    label={phrase("Duration ms")}
                     value={cel.durationMs}
                     min={1}
                     max={60000}
@@ -1334,24 +1335,24 @@ export default function Manual({
                   />
                 </fieldset>
                 <Button variant="secondary" className={btn} onClick={more}>
-                  Align frames
+                  {phrase("Align frames")}
                 </Button>
                 <Button variant="secondary" className={btn} onClick={toCompose}>
-                  Open in Compose
+                  {phrase("Open in Compose")}
                 </Button>
               </>
             ) : panel === "Playback" ? (
               <>
-                <h2>Playback</h2>
+                <h2>{phrase("Playback")}</h2>
                 <NameField
-                  label="Animation name"
+                  label={phrase("Animation name")}
                   value={seq.name}
                   change={(name) =>
                     apply({ type: "sequence.update", sequenceId: seq.id, patch: { name } })
                   }
                 />
                 <Field
-                  label="Frames per second"
+                  label={phrase("Frames per second")}
                   value={seq.fps}
                   min={1}
                   max={60}
@@ -1364,37 +1365,37 @@ export default function Manual({
                     checked={seq.loop}
                     onCheckedChange={() => run(() => setPlayback(store, seq, seq.fps, !seq.loop))}
                   />{" "}
-                  Loop
+                  {phrase("Loop")}
                 </label>
                 <label>
-                  Timeline size · {thumb}%
-                  <Slider aria-label="Timeline size" min={70} max={150} step={10}
+                  {phrase("Timeline size ·")} {thumb}%
+                  <Slider aria-label={phrase("Timeline size")} min={70} max={150} step={10}
                     value={thumb} onValueChange={(n) => setThumb(Number(n))} />
                 </label>
                 <Button variant="default" className={primary} onClick={() => navigate("export")}>
-                  Export animation
+                  {phrase("Export animation")}
                 </Button>
                 <Button variant="secondary" className={btn} onClick={more}>
-                  Align frames
+                  {phrase("Align frames")}
                 </Button>
                 {useSlices}
               </>
             ) : panel === "Onion" ? (
               <>
-                <h2>Onion skin</h2>
+                <h2>{phrase("Onion skin")}</h2>
                 <label>
                   <Checkbox
 
                     checked={onion.enabled}
                     onCheckedChange={() => setOnion({ ...onion, enabled: !onion.enabled })}
                   />{" "}
-                  Show neighbors · O
+                  {phrase("Show neighbors · O")}
                 </label>
                 <div className="sb-line">
                   {(["before", "after"] as const).map((k) => (
                     <Field
                       key={k}
-                      label={k === "before" ? "Before" : "After"}
+                      label={ui(k === "before" ? "Before" : "After")}
                       value={onion[k]}
                       min={0}
                       max={5}
@@ -1403,31 +1404,30 @@ export default function Manual({
                   ))}
                 </div>
                 <Field
-                  label="Onion opacity %"
+                  label={phrase("Onion opacity %")}
                   value={onion.opacity}
                   min={1}
                   max={100}
                   onChange={(opacity) => setOnion({ ...onion, opacity })}
                 />
-                <p>Neighbors fade with distance. Play hides them until you pause.</p>
+                <p>{phrase("Neighbors fade with distance. Play hides them until you pause.")}</p>
                 <label>
                   <Checkbox  checked={guides} onCheckedChange={() => setGuides(!guides)} />{" "}
-                  Center and thirds · G
+                  {phrase("Center and thirds · G")}
                 </label>
                 <label>
-                  <Checkbox  checked={snap} onCheckedChange={() => setSnap(!snap)} /> Snap to
-                  guides
+                  <Checkbox  checked={snap} onCheckedChange={() => setSnap(!snap)} /> {phrase("Snap to guides")}
                 </label>
-                <p>Hold Alt to bypass snapping. Drag on the canvas to move the frame.</p>
+                <p>{phrase("Hold Alt to bypass snapping. Drag on the canvas to move the frame.")}</p>
               </>
             ) : panel === "Library" ? (
               library
             ) : (
               <>
-                <h2>Layers</h2>
+                <h2>{phrase("Layers")}</h2>
                 <div className="ed-row">
                   <label className={btn}>
-                    Import layer
+                    {phrase("Import layer")}
                     <input
                       hidden
                       type="file"
@@ -1439,11 +1439,11 @@ export default function Manual({
                     />
                   </label>
                   <Button variant="secondary" className={btn} onClick={() => setPanel("Library")}>
-                    Library
+                    {phrase("Library")}
                   </Button>
                 </div>
                 {cel.source.type === "region" && (
-                  <p>Sheet slice · Add a layer or draw over the original.</p>
+                  <p>{phrase("Sheet slice · Add a layer or draw over the original.")}</p>
                 )}
                 {comp &&
                   [...comp.layerIds].reverse().map((id) => {
@@ -1470,7 +1470,7 @@ export default function Manual({
                             })
                           }
                         >
-                          {l.visible === false ? "Show" : "Hide"}
+                          {ui(l.visible === false ? "Show" : "Hide")}
                         </Button>
                         {icon(
                           l.locked ? "Unlock layer" : "Lock layer",
@@ -1488,7 +1488,7 @@ export default function Manual({
                 {comp && layer && layerSize && (
                   <fieldset disabled={locked} className="ed-stack">
                     <NameField
-                      label="Layer name"
+                      label={phrase("Layer name")}
                       value={layer.name ?? "Layer"}
                       change={(name) =>
                         apply({ type: "layer.update", layerId: layer.id, patch: { name } })
@@ -1506,7 +1506,7 @@ export default function Manual({
                               apply({ type: "layer.reorder", layerId: layer.id, toIndex })
                             }
                           >
-                            {delta < 0 ? "Down" : "Up"}
+                            {ui(delta < 0 ? "Down" : "Up")}
                           </Button>
                         );
                       })}
@@ -1521,7 +1521,7 @@ export default function Manual({
                   </fieldset>
                 )}
                 <Button variant="secondary" className={btn} onClick={toCompose}>
-                  Open in Compose
+                  {phrase("Open in Compose")}
                 </Button>
               </>
             )}
@@ -1529,19 +1529,19 @@ export default function Manual({
         )}
       </aside>
 
-      <section className="sb-tray" aria-label="Frames" inert={painting}>
+      <section className="sb-tray" aria-label={phrase("Frames")} inert={painting}>
         <div className="sb-tools">
           <div className="sb-line">
             {icon("Previous frame", <ArrowLeft />, () => jump(current - 1), count < 2)}
             <Button variant="default" className={primary} disabled={count < 2} onClick={play} title="Space">
               {playing ? <Pause /> : <Play />}
-              {playing ? "Pause" : "Play"}
+              {ui(playing ? "Pause" : "Play")}
             </Button>
             {icon("Stop", <Square />, () => jump(0))}
             {icon("Next frame", <ArrowRight />, () => jump(current + 1), count < 2)}
             <Button variant="secondary"
               className={btn}
-              title="Playback settings"
+              title={phrase("Playback settings")}
               onClick={() => {
                 navigate("animate");
                 setPanel("Playback");
@@ -1554,18 +1554,18 @@ export default function Manual({
             <div className="sb-line">
               <Button variant="secondary" className={btn} onClick={() => blank()}>
                 <Plus />
-                Frame
+                {phrase("Frame")}
               </Button>
               {icon("Import images", <ImagePlus />, () => input.current?.click())}
               <Button variant="secondary"
                 className={btn}
                 aria-pressed={multi}
-                aria-label="Select multiple"
-                title="Select multiple"
+                aria-label={phrase("Select multiple")}
+                title={phrase("Select multiple")}
                 onClick={() => setMulti(!multi)}
               >
                 <CheckCheck />
-                Select
+                {phrase("Select")}
               </Button>
               {icon("Earlier", <ChevronLeft />, () => shift(current - 1), current === 0)}
               {icon(
@@ -1601,14 +1601,14 @@ export default function Manual({
           </span>
         </div>
         {multi && (
-          <div className="ed-select-tip">Tap to select frames. Drag to move the selection.</div>
+          <div className="ed-select-tip">{phrase("Tap to select frames. Drag to move the selection.")}</div>
         )}
         <div
           className="sb-strip"
           ref={strip}
           style={{ "--ed-size": thumb / 100 } as React.CSSProperties}
         >
-          {page > 0 && <Button variant="ghost" onClick={() => jump(page - 1)}>Previous</Button>}
+          {page > 0 && <Button variant="ghost" onClick={() => jump(page - 1)}>{phrase("Previous")}</Button>}
           {cels.slice(page, page + 48).map((c, j) => {
             const i = page + j;
             return (
@@ -1617,7 +1617,7 @@ export default function Manual({
                 data-index={i}
                 data-current={current === i}
                 data-drop={drop === i}
-                aria-label={"Frame " + (i + 1)}
+                aria-label={ui("Frame " + (i + 1))}
                 aria-pressed={playing ? current === i : ids.includes(c.id)}
                 onPointerDown={(e) => {
                   if (e.button !== 0 || playing) return;
@@ -1669,7 +1669,7 @@ export default function Manual({
                       opacity: preferences.frameLabel.opacity,
                     }}
                   >
-                    {pad(i + 1)} {c.locked ? "· L" : ""}
+                    {pad(i + 1)} {ui(c.locked ? "· L" : "")}
                   </small>
                 )}
                 {images.has(c.id) && <img alt="" draggable={false} src={images.get(c.id)} />}
@@ -1677,11 +1677,10 @@ export default function Manual({
               </button>
             );
           })}
-          {page + 48 < count && <Button variant="ghost" onClick={() => jump(page + 48)}>Next</Button>}
+          {page + 48 < count && <Button variant="ghost" onClick={() => jump(page + 48)}>{phrase("Next")}</Button>}
         </div>
         <div className="ed-hint">
-          Space · Play &nbsp; ← → · Step &nbsp; Shift · Range &nbsp; Ctrl · Select &nbsp; Ctrl+D ·
-          Duplicate &nbsp; Ctrl+C / V · Copy / paste &nbsp; Ctrl+Z / Y · Undo / redo
+          {phrase("Space · Play ← → · Step Shift · Range Ctrl · Select Ctrl+D · Duplicate Ctrl+C / V · Copy / paste Ctrl+Z / Y · Undo / redo")}
         </div>
       </section>
     </main>

@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { Button } from "@/the-kit/components/ui/button";
 import { ChoiceField } from "@/components/common/ChoiceField";
@@ -132,12 +133,12 @@ export function Library({
   }
   return (
     <>
-      <h2>Library</h2>
+      <h2>{phrase("Library")}</h2>
       <Input
         className="sb-field"
         type="search"
-        aria-label="Search assets"
-        placeholder="Search images and slices"
+        aria-label={phrase("Search assets")}
+        placeholder={phrase("Search images and slices")}
         value={filter}
         onChange={(e) => {
           search(e.target.value);
@@ -156,19 +157,19 @@ export function Library({
         }}
       />
       <Button variant="secondary" className={btn} onClick={() => file.current?.click()}>
-        Add assets
+        {phrase("Add assets")}
       </Button>
       <details onToggle={(event) => { if (event.currentTarget.open) setChecklistMounted(true); }}>
-        <summary>Checklist</summary>
+        <summary>{phrase("Checklist")}</summary>
         {checklistMounted && <div className="ed-stack">
           <ChoiceField
             className="sb-field"
-            aria-label="Workflow"
+            aria-label={phrase("Workflow")}
             value={lane}
             onValueChange={(nextValue) => setLane(nextValue as typeof lane)}
           >
             {Object.keys(STUDIO_LANE_INVARIANTS).map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>{ui(k)}</option>
             ))}
           </ChoiceField>
           {STUDIO_LANE_INVARIANTS[lane].map((item) => (
@@ -182,7 +183,7 @@ export function Library({
                   )
                 }
               />{" "}
-              {item.label}
+              {ui(item.label)}
             </label>
           ))}
         </div>}
@@ -202,39 +203,38 @@ export function Library({
           }
         }}
       >
-        <summary>AI Creator{attachments.length ? " (" + attachments.length + ")" : ""}</summary>
+        <summary>{phrase("AI Creator")}{ui(attachments.length ? " (" + attachments.length + ")" : "")}</summary>
         {creatorMounted && <div className="ed-stack">
           <p>
-            Run sends your prompt and attached images to Google. Your account may be charged. The
-            key is cleared after each request.
+            {phrase("Run sends your prompt and attached images to Google. Your account may be charged. The key is cleared after each request.")}
           </p>
           <ChoiceField
             className="sb-field"
-            aria-label="Output mode"
+            aria-label={phrase("Output mode")}
             value={mode}
             onValueChange={(nextValue) => setMode(nextValue)}
           >
             {["New asset", "Variation", "In-between", "Full sheet", "Edit", "Analyze"].map((n) => (
-              <option key={n}>{n}</option>
+              <option key={n} value={n}>{ui(n)}</option>
             ))}
           </ChoiceField>
           {mode !== "Analyze" && (
             <ChoiceField
               className="sb-field"
-              aria-label="AI engine"
+              aria-label={phrase("AI engine")}
               value={model}
               onValueChange={(nextValue) => setModel(nextValue)}
             >
               {imageModels.map((n) => (
-                <option key={n}>{n}</option>
+                <option key={n} value={n}>{ui(n)}</option>
               ))}
             </ChoiceField>
           )}
-          {mode === "Analyze" && <p>Analysis uses Gemini 3.6 Flash.</p>}
+          {mode === "Analyze" && <p>{phrase("Analysis uses Gemini 3.6 Flash.")}</p>}
           {mode !== "Analyze" && model === "gemini-2.5-flash-image" && (
-            <p>Google plans to retire this model on March 15, 2027.</p>
+            <p>{phrase("Google plans to retire this model on March 15, 2027.")}</p>
           )}
-          <p>Drag images here or attach them from the list.</p>
+          <p>{phrase("Drag images here or attach them from the list.")}</p>
           {attachments.map(
             (src, i) =>
               (src.type === "asset" ? p.assets[src.id] : p.regions[src.id]) && (
@@ -243,31 +243,31 @@ export function Library({
                   key={i}
                   onClick={() => attach(attachments.filter((_, j) => j !== i))}
                 >
-                  Remove {name(src)}
+                  {phrase("Remove")} {name(src)}
                 </Button>
               ),
           )}
           <Textarea
-            aria-label="Prompt"
+            aria-label={phrase("Prompt")}
             rows={3}
-            placeholder="Prompt"
+            placeholder={phrase("Prompt")}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
           />
           <Input
-            aria-label="Google API key"
+            aria-label={phrase("Google API key")}
             ref={key}
             className="sb-field"
             type="password"
             autoComplete="off"
-            placeholder="Google API key"
+            placeholder={phrase("Google API key")}
           />
           <Button variant="secondary"
             className={btn}
             disabled={mode === "New asset" && !prompt.trim()}
             onClick={() => run(generate)}
           >
-            Run
+            {phrase("Run")}
           </Button>
           {analysis && <p>{analysis}</p>}
           {generated && (
@@ -278,12 +278,12 @@ export function Library({
                 result(undefined);
               }}
             >
-              Add result to library
+              {phrase("Add result to library")}
             </Button>
           )}
         </div>}
       </details>
-      <p>Drag onto a frame to insert before it. Use + to add after it, or Layers to overlay.</p>
+      <p>{phrase("Drag onto a frame to insert before it. Use + to add after it, or Layers to overlay.")}</p>
       {visible.slice(page, page + 16).map((src) => {
         const { id } = src;
         const region = src.type === "region" ? p.regions[id] : null;
@@ -308,7 +308,7 @@ export function Library({
               </Button>
               <Button variant="secondary"
                 className={btn}
-                aria-label={"Add frame from " + name(src)}
+                aria-label={ui("Add frame from " + name(src))}
                 onClick={() => add(region ? { kind: "region", id } : { kind: "asset", asset })}
               >
                 <Plus />
@@ -316,7 +316,7 @@ export function Library({
               {addLayer && (
                 <Button variant="secondary"
                   className={btn}
-                  aria-label={"Layer from " + name(src)}
+                  aria-label={ui("Layer from " + name(src))}
                   onClick={() => addLayer(src)}
                 >
                   <Layers />
@@ -331,7 +331,7 @@ export function Library({
                       {(["x", "y", "width", "height"] as const).map((k) => (
                         <Field
                           key={k}
-                          label={k}
+                          label={ui(k)}
                           min={k === "x" || k === "y" ? 0 : 1}
                           value={region.bounds[k]}
                           onChange={(v) =>
@@ -354,7 +354,7 @@ export function Library({
                         })
                       }
                     >
-                      {region.hidden ? "Show slice" : "Hide slice"}
+                      {ui(region.hidden ? "Show slice" : "Hide slice")}
                     </Button>
                     <Button variant="secondary"
                       className={btn}
@@ -370,7 +370,7 @@ export function Library({
                         })
                       }
                     >
-                      Duplicate slice
+                      {phrase("Duplicate slice")}
                     </Button>
                     <Button variant="secondary"
                       className={btn}
@@ -389,12 +389,12 @@ export function Library({
                         })
                       }
                     >
-                      Save as asset
+                      {phrase("Save as asset")}
                     </Button>
                   </>
                 )}
                 <Button variant="secondary" className={btn} onClick={() => attach([...attachments, src])}>
-                  Attach to AI Creator
+                  {phrase("Attach to AI Creator")}
                 </Button>
                 <Button variant="secondary"
                   className={btn}
@@ -407,7 +407,7 @@ export function Library({
                   }
                 >
                   <Trash2 />
-                  Delete unused {region ? "slice" : "asset"}
+                  {phrase("Delete unused")} {ui(region ? "slice" : "asset")}
                 </Button>
               </>
             )}
@@ -417,20 +417,20 @@ export function Library({
       {visible.length > 16 && (
         <div className="ed-row">
           <Button variant="secondary" className={btn} disabled={!page} onClick={() => turn(page - 16)}>
-            Previous
+            {phrase("Previous")}
           </Button>
           <Button variant="secondary"
             className={btn}
             disabled={page + 16 >= visible.length}
             onClick={() => turn(page + 16)}
           >
-            Next
+            {phrase("Next")}
           </Button>
         </div>
       )}
       {!!stored.length && (
         <details>
-          <summary>Browser library ({stored.length})</summary>
+          <summary>{phrase("Browser library (")}{stored.length})</summary>
           <div className="ed-stack">
             {stored
               .filter((item) => item.name.toLowerCase().includes(filter.toLowerCase()))
@@ -440,7 +440,7 @@ export function Library({
                   className={btn}
                   onClick={() => void libraryImage(item).then((file) => importFiles([file]))}
                 >
-                  <Thumbnail blob={async () => item.blob} /> Add {item.name}
+                  <Thumbnail blob={async () => item.blob} /> {phrase("Add")} {item.name}
                 </Button>
               ))}
           </div>
@@ -453,7 +453,7 @@ export function Library({
             <summary>{composition.name}</summary>
             <div className="ed-stack">
               <Button variant="secondary" className={btn} onClick={() => add({ kind: "composition", composition })}>
-                Add composition
+                {phrase("Add composition")}
               </Button>
               {composition.layerIds.map((layerId) => (
                 <Button variant="secondary"
@@ -461,7 +461,7 @@ export function Library({
                   key={layerId}
                   onClick={() => add({ kind: "composition", composition, layerId })}
                 >
-                  Add {p.layers[layerId].name || "layer"}
+                  {phrase("Add")} {p.layers[layerId].name || phrase("layer")}
                 </Button>
               ))}
             </div>

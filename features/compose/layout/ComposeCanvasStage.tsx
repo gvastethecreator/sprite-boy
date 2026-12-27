@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { ImagePlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -109,7 +110,7 @@ export function ComposeCanvasStage({
         {layout.mode === "grid" ? (
           <div
             role="grid"
-            aria-label={`${layout.rows} by ${layout.columns} image grid`}
+            aria-label={ui(`${layout.rows} by ${layout.columns} image grid`)}
             className="grid h-full w-full"
             style={{
               gridTemplateRows: `repeat(${layout.rows}, minmax(0, 1fr))`,
@@ -127,7 +128,7 @@ export function ComposeCanvasStage({
                   type="button"
                   role="gridcell"
                   aria-selected={active}
-                  aria-label={`Add image to cell ${cell.index + 1}, ${count === 0 ? "empty" : `${count} ${count === 1 ? "image" : "images"}`}`}
+                  aria-label={ui(`Add image to cell ${cell.index + 1}, ${count === 0 ? "empty" : `${count} ${count === 1 ? "image" : "images"}`}`)}
                   disabled={disabled}
                   tabIndex={active ? 0 : -1}
                   data-compose-grid-cell={cell.index}
@@ -156,7 +157,7 @@ export function ComposeCanvasStage({
                     {cell.index + 1}
                   </span>
                   <span className={`pointer-events-none absolute bottom-2 right-2 inline-flex min-h-7 items-center gap-1 rounded-md border px-2 text-xs font-semibold ${active || count === 0 ? "border-foreground/20 bg-background/70 text-foreground" : "border-foreground/10 bg-background/55 text-foreground/70 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>
-                    <ImagePlus size={11} aria-hidden="true" /> Add
+                    <ImagePlus size={11} aria-hidden="true" /> {phrase("Add")}
                   </span>
                 </Button>
               );
@@ -172,13 +173,13 @@ export function ComposeCanvasStage({
             <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg border border-foreground/15 bg-background/55 text-foreground">
               <ImagePlus size={16} aria-hidden="true" />
             </span>
-            <span className="rounded bg-background/65 px-2 py-1 text-xs font-semibold text-foreground">Drop or add an image</span>
+            <span className="rounded bg-background/65 px-2 py-1 text-xs font-semibold text-foreground">{phrase("Drop or add an image")}</span>
           </Button>
         ) : null}
       </div>
       {dragActive ? (
         <div className="absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-signal px-3 py-1.5 text-xs font-semibold text-foreground shadow-lg">
-          Drop to add image
+          {phrase("Drop to add image")}
         </div>
       ) : null}
     </div>

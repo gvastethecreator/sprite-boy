@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import {
@@ -43,9 +44,9 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
 
   return (
     <>
-      <SectionHeader title="Sequence" icon={Film} />
+      <SectionHeader title={phrase("Sequence")} icon={Film} />
       <Section>
-        <PropRow label="Name">
+        <PropRow label={phrase("Name")}>
           <TextInput
             value={props.animation.name}
             onChange={(e) => props.onUpdateAnim(props.animation.id, { name: e })}
@@ -53,7 +54,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
         </PropRow>
         <div className="h-1" />
         <NumberControl
-          label="FPS"
+          label={phrase("FPS")}
           value={props.animation.fps}
           onChange={(v) => props.onUpdateAnim(props.animation.id, { fps: v })}
           min={1}
@@ -62,7 +63,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
           slider
         />
         <Checkbox
-          label="Loop Playback"
+          label={phrase("Loop Playback")}
           checked={props.animation.loop}
           onChange={(v) => props.onUpdateAnim(props.animation.id, { loop: v })}
         />
@@ -70,16 +71,16 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
 
       {props.onionSkin && props.setOnionSkin && (
         <>
-          <SectionHeader title="Onion skin" icon={Layers} />
+          <SectionHeader title={phrase("Onion skin")} icon={Layers} />
           <Section>
             <Checkbox
-              label="Enable"
+              label={phrase("Enable")}
               checked={props.onionSkin.enabled}
               onChange={(v) => props.setOnionSkin!({ ...props.onionSkin!, enabled: v })}
             />
             {props.onionSkin.enabled && (
               <NumberControl
-                label="Opacity"
+                label={phrase("Opacity")}
                 value={props.onionSkin.opacity}
                 onChange={(v) => props.setOnionSkin!({ ...props.onionSkin!, opacity: v })}
                 min={0}
@@ -92,14 +93,14 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
         </>
       )}
 
-      <SectionHeader title="Keyframe" icon={Crosshair} />
+      <SectionHeader title={phrase("Keyframe")} icon={Crosshair} />
       <Section>
         {activeKf ? (
           <div className="space-y-6">
             {/* Transform Origin Quick Selector */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
-                Transform Origin
+                {phrase("Transform Origin")}
               </label>
               <div className="grid grid-cols-3 gap-1 bg-background/20 p-1 rounded-lg border border-foreground/5">
                 {ORIGINS.map((o) => (
@@ -110,7 +111,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                     }
                     className={`py-1 text-xs font-bold rounded transition-all ${activeKf.pivotX === o.x && activeKf.pivotY === o.y ? "bg-signal text-signal-foreground shadow-sm" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}
                   >
-                    {o.label}
+                    {ui(o.label)}
                   </Button>
                 ))}
               </div>
@@ -119,7 +120,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
             {/* Pivot Controls */}
             <div className="grid grid-cols-2 gap-3">
               <NumberControl
-                label="Pivot X"
+                label={phrase("Pivot X")}
                 value={activeKf.pivotX}
                 onChange={(v) => props.onUpdateKeyframe?.(props.keyframeIndex!, { pivotX: v })}
                 min={-2}
@@ -128,7 +129,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                 labelClassName="w-12 text-xs"
               />
               <NumberControl
-                label="Pivot Y"
+                label={phrase("Pivot Y")}
                 value={activeKf.pivotY}
                 onChange={(v) => props.onUpdateKeyframe?.(props.keyframeIndex!, { pivotY: v })}
                 min={-2}
@@ -142,7 +143,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
             <div className="pt-4 border-t border-foreground/5 space-y-4">
               <NumberControl
                 icon={RotateCw}
-                label="Rotate"
+                label={phrase("Rotate")}
                 value={activeKf.rotation || 0}
                 onChange={(v) => props.onUpdateKeyframe?.(props.keyframeIndex!, { rotation: v })}
                 min={-360}
@@ -154,7 +155,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
               />
               <NumberControl
                 icon={Ghost}
-                label="Alpha"
+                label={phrase("Alpha")}
                 value={activeKf.opacity ?? 1}
                 onChange={(v) => props.onUpdateKeyframe?.(props.keyframeIndex!, { opacity: v })}
                 min={0}
@@ -168,11 +169,11 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
             {/* Scale */}
             <div className="pt-4 border-t border-foreground/5 space-y-4">
               <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                <Maximize size={12} /> Scaling
+                <Maximize size={12} /> {phrase("Scaling")}
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <NumberControl
-                  label="Scale X"
+                  label={phrase("Scale X")}
                   value={activeKf.scaleX ?? 1}
                   onChange={(v) => props.onUpdateKeyframe?.(props.keyframeIndex!, { scaleX: v })}
                   min={-10}
@@ -181,7 +182,7 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                   labelClassName="w-12 text-xs"
                 />
                 <NumberControl
-                  label="Scale Y"
+                  label={phrase("Scale Y")}
                   value={activeKf.scaleY ?? 1}
                   onChange={(v) => props.onUpdateKeyframe?.(props.keyframeIndex!, { scaleY: v })}
                   min={-10}
@@ -197,19 +198,19 @@ const AnimationProperties: React.FC<AnimationPropertiesProps> = (props) => {
                 onClick={() => props.onDuplicateKeyframe?.(props.keyframeIndex!)}
                 className="py-2.5 text-xs flex items-center justify-center gap-2 btn-3d"
               >
-                <Copy size={14} /> Clone
+                <Copy size={14} /> {phrase("Clone")}
               </Button>
               <Button variant="ghost"
                 onClick={() => props.onDeleteKeyframe?.(props.keyframeIndex!)}
                 className="py-2.5 text-xs text-destructive-text flex items-center justify-center gap-2 btn-3d"
               >
-                <Trash2 size={14} /> Delete
+                <Trash2 size={14} /> {phrase("Delete")}
               </Button>
             </div>
           </div>
         ) : (
           <div className="text-sm text-muted-foreground italic text-center py-10 opacity-40">
-            Select a keyframe in timeline
+            {phrase("Select a keyframe in timeline")}
           </div>
         )}
       </Section>

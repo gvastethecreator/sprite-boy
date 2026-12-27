@@ -1,3 +1,4 @@
+import { phrase } from "@/locale/translate";
 import * as React from "react";
 import * as DialogPrimitive from "@ui-sdk/react/dialog";
 import * as AlertPrimitive from "@ui-sdk/react/alert-dialog";
@@ -498,7 +499,7 @@ function OverlayStaticContent({
         {closeKey && (
           <button type="button" data-slot="overlay-close" className={CORNER_CLOSE_CLASS}>
             <AppIcon name="x" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{phrase("Close")}</span>
           </button>
         )}
       </div>
@@ -612,7 +613,7 @@ function OverlayLiveContent({
             {closeKey && (
               <OverlayClose className={CORNER_CLOSE_CLASS}>
                 <AppIcon name="x" />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{phrase("Close")}</span>
               </OverlayClose>
             )}
           </>
@@ -652,7 +653,7 @@ function OverlayFooter({
     >
       {children}
       {showCloseButton && (
-        <OverlayClose render={<Button variant="outline" {...own} />}>Close</OverlayClose>
+        <OverlayClose render={<Button variant="outline" {...own} />}>{phrase("Close")}</OverlayClose>
       )}
     </div>
   );

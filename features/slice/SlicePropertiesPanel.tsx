@@ -1,3 +1,4 @@
+import { phrase } from '@/locale/translate';
 import { lazy, Suspense, useEffect, useState } from "react";
 import { SegmentedControl } from "../../components/toolcraft";
 import type { AssetRepository } from "../../core/assets";
@@ -69,7 +70,7 @@ export function SlicePropertiesPanel({
                   {backgroundMode === "models" ? (
                     <Suspense fallback={(
                       <div className="p-3 text-xs text-muted-foreground" role="status">
-                        Loading models…
+                        {phrase("Loading models…")}
                       </div>
                     )}>
                       <LocalModelPanel assets={assets} store={store} onCleanupDebtChange={onCleanupDebtChange} />

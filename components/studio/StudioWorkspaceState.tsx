@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import type { ComponentType } from "react";
 import {
@@ -59,7 +60,7 @@ function ResolutionButton({
       type="button"
       data-command-id={action.commandId}
       disabled={disabled}
-      title={disabled ? commandState.reason : registry.getCommand(action.commandId).description}
+      title={ui(disabled ? commandState.reason : registry.getCommand(action.commandId).description)}
       onClick={() => {
         if (!disabled) onExecute(action.commandId);
       }}
@@ -71,7 +72,7 @@ function ResolutionButton({
           : "border border-foreground/10 bg-secondary text-foreground hover:bg-foreground/10",
       ].join(" ")}
     >
-      {action.label}
+      {ui(action.label)}
       {primary ? <ArrowRight size={14} aria-hidden="true" /> : null}
     </Button>
   );
@@ -111,10 +112,10 @@ export function StudioWorkspaceStateView({
         </div>
 
         <h1 id={titleId} className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-          {state.title}
+          {ui(state.title)}
         </h1>
         <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
-          {state.description}
+          {ui(state.description)}
         </p>
 
         {state.kind === "empty" ? (
@@ -154,7 +155,7 @@ export function StudioWorkspaceStateView({
                 onClick={onDismissError}
                 className="min-h-10 px-4 py-2 text-xs"
               >
-                Dismiss
+                {phrase("Dismiss")}
               </Button>
             ) : null}
           </div>

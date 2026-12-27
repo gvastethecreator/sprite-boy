@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React, { useEffect, useRef, useState } from "react";
 
@@ -182,7 +183,7 @@ export function ManualRegionOverlay({
           >
             <Button variant="ghost"
               type="button"
-              aria-label={`${label}, x ${bounds.x}, y ${bounds.y}, width ${bounds.width}, height ${bounds.height}`}
+              aria-label={ui(`${label}, x ${bounds.x}, y ${bounds.y}, width ${bounds.width}, height ${bounds.height}`)}
               aria-pressed={selected}
               data-manual-region-move={region.id}
               onFocus={() => onSelectRegion(region.id)}
@@ -203,7 +204,7 @@ export function ManualRegionOverlay({
               <Button variant="ghost"
                 key={handle}
                 type="button"
-                aria-label={`Resize ${label} from ${handle}`}
+                aria-label={ui(`Resize ${label} from ${handle}`)}
                 data-manual-region-resize={handle}
                 onMouseDown={stopLegacyMousePropagation}
                 onPointerDown={(event) => startInteraction(event, region, handle)}

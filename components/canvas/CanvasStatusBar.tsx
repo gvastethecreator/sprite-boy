@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import React from "react";
 import { ZoomIn, ZoomOut, Focus, MousePointer2, Hand, Move, RefreshCcw } from "lucide-react";
@@ -50,7 +51,7 @@ const CanvasStatusBar: React.FC<CanvasStatusBarProps> = ({
       <div className="flex items-center gap-3 text-muted-foreground flex-1 min-w-0">
         <div className="flex items-center gap-2 text-foreground bg-foreground/5 px-2 py-0.5 rounded-full overflow-hidden">
           <StatusIcon size={12} className="text-signal-text shrink-0" />
-          <span className="truncate font-medium">{status.text}</span>
+          <span className="truncate font-medium">{ui(status.text)}</span>
         </div>
 
         {/* Modifier Indicators */}
@@ -91,7 +92,7 @@ const CanvasStatusBar: React.FC<CanvasStatusBarProps> = ({
               setViewport({ ...viewport, scale: Math.max(0.05, viewport.scale * 0.8) })
             }
             className="p-1.5"
-            title="Zoom Out"
+            title={phrase("Zoom Out")}
           >
             <ZoomOut size={12} />
           </Button>
@@ -101,7 +102,7 @@ const CanvasStatusBar: React.FC<CanvasStatusBarProps> = ({
           <Button variant="ghost"
             onClick={() => setViewport({ ...viewport, scale: Math.min(50, viewport.scale * 1.25) })}
             className="p-1.5"
-            title="Zoom In"
+            title={phrase("Zoom In")}
           >
             <ZoomIn size={12} />
           </Button>
@@ -109,7 +110,7 @@ const CanvasStatusBar: React.FC<CanvasStatusBarProps> = ({
         <Button variant="secondary"
           onClick={onResetView}
           className="p-1.5 "
-          title="Reset View (Ctrl+0)"
+          title={phrase("Reset View (Ctrl+0)")}
         >
           <Focus size={14} />
         </Button>

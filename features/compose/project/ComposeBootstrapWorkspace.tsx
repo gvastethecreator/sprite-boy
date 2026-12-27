@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -316,14 +317,14 @@ export function ComposeBootstrapWorkspace({
         <header className="flex min-h-12 shrink-0 items-center gap-3 border-b border-foreground/10 px-3">
           <div className="min-w-0">
             <h1 id="compose-canvas-title" className="truncate text-sm font-semibold tracking-tight text-foreground">
-              {composition?.name ?? "Preparing canvas…"}
+              {composition?.name ?? phrase("Preparing canvas…")}
             </h1>
             <p className="font-mono text-xs text-muted-foreground">
-              {composition ? `${composition.layerIds.length} ${composition.layerIds.length === 1 ? "layer" : "layers"}` : "Local project"}
+              {ui(composition ? `${composition.layerIds.length} ${composition.layerIds.length === 1 ? "layer" : "layers"}` : "Local project")}
             </p>
           </div>
-          <span className="ml-auto hidden text-xs text-muted-foreground sm:block">Drop images anywhere on the canvas</span>
-          {interactionDisabled ? <LoaderCircle size={14} className="animate-spin text-muted-foreground" aria-label="Importing image" /> : null}
+          <span className="ml-auto hidden text-xs text-muted-foreground sm:block">{phrase("Drop images anywhere on the canvas")}</span>
+          {interactionDisabled ? <LoaderCircle size={14} className="animate-spin text-muted-foreground" aria-label={phrase("Importing image")} /> : null}
         </header>
 
         {composition ? (
@@ -344,11 +345,11 @@ export function ComposeBootstrapWorkspace({
             tabIndex={feedback.kind === "error" ? -1 : undefined}
             role={feedback.kind === "error" ? "alert" : "status"}
             aria-live={feedback.kind === "error" ? "assertive" : "polite"}
-            aria-label={feedback.message}
+            aria-label={ui(feedback.message)}
             className={`flex shrink-0 items-center gap-2 border-b px-3 py-2 text-xs ${feedback.kind === "error" ? "border-destructive/25 bg-destructive/10 text-destructive-text" : "border-success/25 bg-success/10 text-success-text"}`}
           >
             {feedback.kind === "error" ? <AlertTriangle size={13} aria-hidden="true" /> : <CheckCircle2 size={13} aria-hidden="true" />}
-            <span className="min-w-0 flex-1">{feedback.message}</span>
+            <span className="min-w-0 flex-1">{ui(feedback.message)}</span>
             {feedback.cleanupAssetId ? (
               <Button variant="ghost"
                 type="button"
@@ -356,7 +357,7 @@ export function ComposeBootstrapWorkspace({
                 onClick={() => void retryCleanup(feedback.cleanupAssetId as EntityId)}
                 className="px-2 py-1 disabled:opacity-50"
               >
-                Retry cleanup
+                {phrase("Retry cleanup")}
               </Button>
             ) : null}
             {feedback.kind === "error" ? (
@@ -366,7 +367,7 @@ export function ComposeBootstrapWorkspace({
                 onClick={() => openPicker(selectedCell)}
                 className="px-2 py-1 disabled:opacity-50"
               >
-                Choose another
+                {phrase("Choose another")}
               </Button>
             ) : null}
           </div>
@@ -378,7 +379,7 @@ export function ComposeBootstrapWorkspace({
           multiple
           accept="image/png,image/jpeg,image/webp"
           className="sr-only"
-          aria-label="Import images into Compose"
+          aria-label={phrase("Import images into Compose")}
           disabled={interactionDisabled}
           onChange={(event) => void importFiles(fileList(event.currentTarget.files), pendingCellRef.current)}
         />
@@ -399,7 +400,7 @@ export function ComposeBootstrapWorkspace({
             <ComposeLayersPanel store={store} disabled={interactionDisabled} />
           </div>
         ) : (
-          <div className="flex flex-1 items-center justify-center text-xs text-muted-foreground" role="status">Preparing blank canvas…</div>
+          <div className="flex flex-1 items-center justify-center text-xs text-muted-foreground" role="status">{phrase("Preparing blank canvas…")}</div>
         )}
       </div>
     </section>

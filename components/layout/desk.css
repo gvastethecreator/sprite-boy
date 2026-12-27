@@ -32,8 +32,8 @@
   background-color: var(--foreground);
   mask: url("/favicon.svg") center / contain no-repeat;
 }
-.sb-top [aria-label="Project"] { min-width: 0; }
-.sb-top [aria-label="Project"] span { min-width: 0; }
+.sb-top [data-project-menu] { min-width: 0; }
+.sb-top [data-project-menu] span { min-width: 0; }
 .sb-nav {
   border-radius: var(--radius-control);
   background: var(--well);
@@ -215,9 +215,9 @@
   .sb-top { padding: 6px 8px; gap: 3px; }
   .sb-top > div, .sb-top > div > div { gap: 1px; }
   .sb-top > div:last-child > div { padding: 0; border: 0; }
-  .sb-top [aria-label=Project] { max-width: min(23vw, 130px); padding-inline: 7px; }
+  .sb-top [data-project-menu] { max-width: min(27vw, 130px); padding-inline: 5px; font-size: 12px; gap: 2px; }
   .sb-top button { min-width: 42px; min-height: 44px; }
-  .sb-top [aria-label="Edit actions"] button, .sb-top > div:last-child button { width: 42px; }
+  .sb-top [data-edit-actions] button, .sb-top > div:last-child button { width: 42px; }
   .sb-nav a { font-size: var(--type-xs); padding: 4px 0; flex-direction: column; gap: 3px; min-height: 44px; }
   .sb-work { display: flex; flex-direction: column; min-height: auto; }
   .sb-work .sb-stage { flex: 1; min-height: 275px; }
@@ -242,4 +242,24 @@
   .sb-mode :is(p,button) { grid-column: 1/-1; }
   .sb-mode .sb-btn { margin-top: 4px; }
   .sb-demo { gap: 8px; }
+}
+
+.site-language {display:flex;flex:none;align-items:center;letter-spacing:0;font:500 11px/1 var(--font-mono,monospace);color:var(--muted-foreground)}
+.site-language a {display:grid;place-items:center;min-width:30px;min-height:44px;text-decoration:none;color:inherit}
+.site-language a:hover,.site-language a[aria-current] {color:var(--foreground)}
+.site-language a:focus-visible {outline:2px solid currentColor}
+@media(max-width:1340px){.sb-nav a {padding-inline:8px}.sb-brand {margin-right:0}}
+@media(max-width:1230px){.sb-top {flex-wrap:wrap}}
+@media(max-width:760px){
+ .site-language a {min-width:24px}
+ .sb-top .sb-brand {display:none}
+ .sb-top .sb-nav {overflow:auto;justify-content:flex-start}
+ .sb-top .sb-nav a{min-width:max-content}
+ .sb-demo .sb-btn {white-space:normal}
+}
+:lang(es) .ed-tabs {height:auto;flex-wrap:wrap}
+:lang(es) .ed-tabs [role=tab] {padding-inline:6px; font-size:12px}
+@media (min-width: 1180px) and (max-width: 1280px) {
+  :lang(es) .ed .sb-tools .sb-line { gap: 3px; }
+  :lang(es) .ed .sb-tools .sb-btn { padding-inline: 5px; gap: 4px; }
 }

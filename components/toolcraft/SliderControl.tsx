@@ -1,3 +1,4 @@
+import { ui } from '@/locale/translate';
 import { Input } from "@/the-kit/components/ui/input";
 import { Button } from "@/the-kit/components/ui/button";
 import { useEffect, useRef, useState } from "react";
@@ -165,13 +166,13 @@ export function SliderControl({
     >
       {showHeader ? (
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">{name}</span>
+          <span className="text-xs text-muted-foreground">{ui(name)}</span>
           {editing ? (
             <Input
               autoFocus
               type="text"
               inputMode="decimal"
-              aria-label={`${name} value`}
+              aria-label={ui(`${name} value`)}
               value={editorDraft}
               onChange={(event) => setEditorDraft(event.currentTarget.value)}
               onBlur={commitEditor}
@@ -198,11 +199,11 @@ export function SliderControl({
             <Button variant="ghost" size="sm"
               type="button"
               disabled={disabled}
-              aria-label={`Edit ${name} value`}
+              aria-label={ui(`Edit ${name} value`)}
               onClick={beginEditing}
               className="h-5 min-w-10 cursor-text p-0 text-right font-mono text-xs tabular-nums disabled:cursor-default"
             >
-              {displayText}
+              {ui(displayText)}
             </Button>
           )}
         </div>

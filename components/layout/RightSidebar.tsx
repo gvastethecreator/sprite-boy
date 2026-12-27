@@ -1,3 +1,4 @@
+import { phrase, ui } from '@/locale/translate';
 import { ChoiceField } from "@/components/common/ChoiceField";
 import { Button } from "@/the-kit/components/ui/button";
 import React, { useState, useEffect, useRef, useCallback } from "react";
@@ -163,12 +164,12 @@ const RightSidebar: React.FC = () => {
             <Monitor size={32} className="text-muted-foreground" />
           </div>
           <h3 className="text-sm font-bold text-foreground mb-2 uppercase tracking-widest">
-            Init Workspace
+            {phrase("Init Workspace")}
           </h3>
           <div className="space-y-4 w-full text-left">
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                <Maximize2 size={12} className="text-signal-text" /> Aspect Ratio
+                <Maximize2 size={12} className="text-signal-text" /> {phrase("Aspect Ratio")}
               </label>
               <ChoiceField
                 value={selectedRatio}
@@ -176,7 +177,7 @@ const RightSidebar: React.FC = () => {
 
               >
                 {ASPECT_RATIOS.map((group) => (
-                  <optgroup key={group.label} label={group.label}>
+                  <optgroup key={group.label} label={ui(group.label)}>
                     {group.items.map((ratio) => (
                       <option key={ratio} value={ratio}>
                         {ratio}
@@ -206,7 +207,7 @@ const RightSidebar: React.FC = () => {
               onClick={() => onCreateCanvas?.(parseInt(customW) || 1024, parseInt(customH) || 1024)}
               className="w-full py-2.5  text-xs flex items-center justify-center gap-2 "
             >
-              <Plus size={16} /> Create Workspace
+              <Plus size={16} /> {phrase("Create Workspace")}
             </Button>
           </div>
         </div>
@@ -218,7 +219,7 @@ const RightSidebar: React.FC = () => {
   if (currentMode === AppMode.COLLISION) {
     return (
       <aside className="h-full flex flex-col bg-surface-panel border-l border-foreground/5 overflow-hidden">
-        <SectionHeader title="Hitbox" icon={Target} />
+        <SectionHeader title={phrase("Hitbox")} icon={Target} />
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
           {selectedFrame ? (
             <div className="space-y-6 animate-fade-in">
@@ -227,20 +228,20 @@ const RightSidebar: React.FC = () => {
                   <Shield size={16} />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-muted-foreground uppercase">Active Frame</div>
+                  <div className="text-xs font-bold text-muted-foreground uppercase">{phrase("Active Frame")}</div>
                   <div className="text-xs font-mono text-foreground">ID #{selectedFrame.id}</div>
                 </div>
               </div>
 
               <div className="space-y-3">
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  Physics Boxes
+                  {phrase("Physics Boxes")}
                 </label>
                 <div className="grid grid-cols-1 gap-2">
                   <Button variant="secondary" className="w-full flex items-center justify-between p-3 group">
                     <div className="flex items-center gap-3">
                       <Zap size={14} className="text-destructive-text" />
-                      <span className="text-xs text-foreground">Add Damage Box</span>
+                      <span className="text-xs text-foreground">{phrase("Add Damage Box")}</span>
                     </div>
                     <Plus
                       size={14}
@@ -250,7 +251,7 @@ const RightSidebar: React.FC = () => {
                   <Button variant="secondary" className="w-full flex items-center justify-between p-3 group">
                     <div className="flex items-center gap-3">
                       <Shield size={14} className="text-signal-text" />
-                      <span className="text-xs text-foreground">Add Guard Box</span>
+                      <span className="text-xs text-foreground">{phrase("Add Guard Box")}</span>
                     </div>
                     <Plus
                       size={14}
@@ -265,7 +266,7 @@ const RightSidebar: React.FC = () => {
             <div className="h-full flex flex-col items-center justify-center text-muted-foreground opacity-30 text-center py-20">
               <Target size={40} className="mb-4" />
               <p className="text-ui font-medium">
-                Select frame to add col
+                {phrase("Select frame to add col")}
               </p>
             </div>
           )}
@@ -348,14 +349,14 @@ const RightSidebar: React.FC = () => {
     return (
       <div className="h-full flex flex-col bg-surface-panel border-l border-foreground/5 overflow-hidden">
         <SectionHeader
-          title="Slot Inspector"
+          title={phrase("Slot Inspector")}
           icon={LayoutGrid}
           action={
             selectedSlotData && (
               <Button variant="ghost"
                 onClick={resetSlot}
                 className="p-1"
-                title="Reset Slot"
+                title={phrase("Reset Slot")}
               >
                 <RotateCcw size={14} />
               </Button>
@@ -372,13 +373,13 @@ const RightSidebar: React.FC = () => {
                     <img
                       src={builderAssets.find((a) => a.id === selectedSlotData.assetId)!.src}
                       className="max-w-full max-h-full object-contain"
-                      alt="asset"
+                      alt={phrase("asset")}
                     />
                   )}
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-signal-text uppercase tracking-widest">
-                    Cell #{selectedSlotData.gridIndex}
+                    {phrase("Cell #")}{ui(selectedSlotData.gridIndex)}
                   </div>
                   <div className="text-xs text-muted-foreground truncate">
                     {builderAssets?.find((a) => a.id === selectedSlotData.assetId)?.name ||
@@ -389,7 +390,7 @@ const RightSidebar: React.FC = () => {
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                  Alignment Point
+                  {phrase("Alignment Point")}
                 </label>
                 <div className="grid grid-cols-3 gap-1 bg-background/20 p-1 rounded-lg w-fit mx-auto border border-foreground/5">
                   {ALIGNMENTS.map((align, i) => (
@@ -407,7 +408,7 @@ const RightSidebar: React.FC = () => {
               <div className="space-y-3 pt-4 border-t border-foreground/5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                    Transform
+                    {phrase("Transform")}
                   </label>
                 </div>
 
@@ -416,7 +417,7 @@ const RightSidebar: React.FC = () => {
                   <div className="flex-1">
                     <NumberControl
                       icon={RotateCw}
-                      label="Rot"
+                      label={phrase("Rot")}
                       value={selectedSlotData.rotation}
                       onChange={(v) => updateSlot({ rotation: v })}
                       min={-360}
@@ -443,7 +444,7 @@ const RightSidebar: React.FC = () => {
 
                 <NumberControl
                   icon={Ghost}
-                  label="Opacity"
+                  label={phrase("Opacity")}
                   value={selectedSlotData.opacity * 100}
                   onChange={(v) => updateSlot({ opacity: v / 100 })}
                   min={0}
@@ -456,7 +457,7 @@ const RightSidebar: React.FC = () => {
 
               <div className="space-y-3 pt-4 border-t border-foreground/5">
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
-                  Geometry
+                  {phrase("Geometry")}
                 </label>
 
                 {/* New Flip Controls */}
@@ -465,13 +466,13 @@ const RightSidebar: React.FC = () => {
                     onClick={() => updateSlot({ flipX: !selectedSlotData.flipX })}
                     className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold border transition-all  ${selectedSlotData.flipX ? "bg-signal text-signal-foreground border-signal" : "bg-secondary border-foreground/10 text-muted-foreground hover:text-foreground hover:bg-foreground/5"}`}
                   >
-                    <FlipHorizontal size={14} /> Flip Hor
+                    <FlipHorizontal size={14} /> {phrase("Flip Hor")}
                   </Button>
                   <Button variant="default"
                     onClick={() => updateSlot({ flipY: !selectedSlotData.flipY })}
                     className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold border transition-all  ${selectedSlotData.flipY ? "bg-signal text-signal-foreground border-signal" : "bg-secondary border-foreground/10 text-muted-foreground hover:text-foreground hover:bg-foreground/5"}`}
                   >
-                    <FlipVertical size={14} /> Flip Ver
+                    <FlipVertical size={14} /> {phrase("Flip Ver")}
                   </Button>
                 </div>
 
@@ -480,10 +481,10 @@ const RightSidebar: React.FC = () => {
                   onValueChange={(nextValue) => updateSlot({ fitMode: nextValue as any })}
 
                 >
-                  <option value="fit">Contain (Fit)</option>
-                  <option value="fill">Cover (Fill)</option>
-                  <option value="original">Original Size</option>
-                  <option value="stretch">Stretch to Cell</option>
+                  <option value="fit">{phrase("Contain (Fit)")}</option>
+                  <option value="fill">{phrase("Cover (Fill)")}</option>
+                  <option value="original">{phrase("Original Size")}</option>
+                  <option value="stretch">{phrase("Stretch to Cell")}</option>
                 </ChoiceField>
               </div>
             </div>
@@ -501,7 +502,7 @@ const RightSidebar: React.FC = () => {
             <div className="p-10 text-center flex flex-col items-center justify-center h-full opacity-30">
               <Box size={32} className="mb-2" />
               <p className="text-ui font-medium">
-                Select cell or frame
+                {phrase("Select cell or frame")}
               </p>
             </div>
           )}
@@ -514,13 +515,13 @@ const RightSidebar: React.FC = () => {
             onClick={() => setActiveTab("layers")}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded text-xs font-bold uppercase transition-all ${activeTab === "layers" ? "bg-signal text-signal-foreground" : "text-muted-foreground hover:bg-foreground/5"}`}
           >
-            <Layers size={12} /> Composition
+            <Layers size={12} /> {phrase("Composition")}
           </Button>
           <Button variant="default"
             onClick={() => setActiveTab("library")}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded text-xs font-bold uppercase transition-all ${activeTab === "library" ? "bg-signal text-signal-foreground" : "text-muted-foreground hover:bg-foreground/5"}`}
           >
-            <Box size={12} /> Library
+            <Box size={12} /> {phrase("Library")}
           </Button>
         </div>
 
@@ -558,7 +559,7 @@ const RightSidebar: React.FC = () => {
   return (
     <aside className="h-full flex flex-col items-center justify-center p-8 text-center bg-surface-panel border-l border-foreground/5 opacity-40">
       <Box size={48} className="mb-4 text-muted-foreground stroke-1" />
-      <p className="text-xs font-semibold text-muted-foreground">No selection</p>
+      <p className="text-xs font-semibold text-muted-foreground">{phrase("No selection")}</p>
     </aside>
   );
 };

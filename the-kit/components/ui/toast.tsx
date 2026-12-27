@@ -1,5 +1,7 @@
 "use client";
 
+import { phrase, ui } from '@/locale/translate';
+
 import * as React from "react";
 import {
   Toast,
@@ -247,14 +249,14 @@ function ToastItem({
                 </span>
               ) : null}
               <div ref={update.text} className="flex min-w-0 flex-1 flex-col gap-1 wrap-break-word">
-                <ToastTitle className="type-heading text-sm leading-5 text-balance" />
+                <ToastTitle className="type-heading text-sm leading-5 text-balance">{ui(item.title)}</ToastTitle>
                 <ToastDescription className="text-ui text-pretty text-muted-foreground" />
                 {data?.progress !== undefined && (
                   <Progress
                     animationEngine={animationEngine}
                     motion={motion}
                     className="mt-2"
-                    aria-label="Job progress"
+                    aria-label={phrase("Job progress")}
                     size="sm"
                     value={data.progress}
                     eta={data.eta}
@@ -278,7 +280,7 @@ function ToastItem({
               ) : null}
               {item.dismissible !== false && (
                 <ToastClose
-                  aria-label={typeof item.title === "string" ? "Dismiss notification: " + item.title : "Dismiss"}
+                  aria-label={ui(typeof item.title === "string" ? "Dismiss notification: " + item.title : "Dismiss")}
                   // The key draws at 24 px and takes a press 8 px around it.
                   className="relative -me-2 flex size-6 shrink-0 items-center justify-center rounded-control-sm text-muted-foreground transition-[color,background-color] duration-(--motion-duration-fast) ease-(--motion-ease-out) outline-none after:absolute after:-inset-2 after:content-[''] hover:bg-foreground/8 hover:text-foreground focus-visible:outline-(length:--focus-ring-width) focus-visible:outline-offset-(--focus-ring-offset) focus-visible:outline-focus-ring focus-visible:outline-solid active:press-veil [&_svg]:size-4"
                 >

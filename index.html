@@ -2,25 +2,43 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+<script>
+{
+  let choice;
+  try { choice = localStorage.getItem('site.language'); } catch {}
+  const preferred = navigator.languages.find(tag => /^(en|es)(-|$)/i.test(tag));
+  const robot = navigator.webdriver || /bot|crawler|spider|slurp|facebookexternalhit|preview|lighthouse|headless|whatsapp/i.test(navigator.userAgent);
+  if (location.pathname === "%BASE_URL%" && !robot && (choice === 'es' || (!choice && /^es/i.test(preferred || '')))) {
+    document.documentElement.hidden = true;
+    location.replace('%BASE_URL%es/' + location.search + location.hash);
+  }
+}
+</script>
+<link rel="alternate" hreflang="en" href="%SITE_URL%" />
+<link rel="alternate" hreflang="es" href="%SITE_URL%es/" />
+<link rel="alternate" hreflang="x-default" href="%SITE_URL%" />
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Sprite Boy · Slice sprite sheets or animate by hand</title>
-    <meta name="description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
-    <link rel="canonical" href="https://gvastethecreator.github.io/sprite-boy/" />
-    <meta property="og:title" content="Sprite Boy · Slice sprite sheets or animate by hand" />
-    <meta property="og:description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
-    <meta property="og:url" content="https://gvastethecreator.github.io/sprite-boy/" />
+    <title data-en="Sprite Boy · Slice sprite sheets or animate by hand" data-es="Sprite Boy · Cortá planchas de sprites o animá a mano">Sprite Boy · Slice sprite sheets or animate by hand</title>
+    <meta data-en="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." data-es="Dibujá píxel por píxel en capas, compará fotogramas y definí cajas de colisión. Exportá una plancha de sprites, un GIF o datos para tu juego desde el navegador." name="description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
+    <link data-en="%SITE_URL%" data-es="%SITE_URL%es/" rel="canonical" href="%SITE_URL%" />
+    <meta data-en="Sprite Boy · Slice sprite sheets or animate by hand" data-es="Sprite Boy · Cortá planchas de sprites o animá a mano" property="og:title" content="Sprite Boy · Slice sprite sheets or animate by hand" />
+    <meta data-en="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." data-es="Dibujá píxel por píxel en capas, compará fotogramas y definí cajas de colisión. Exportá una plancha de sprites, un GIF o datos para tu juego desde el navegador." property="og:description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
+    <meta data-en="%SITE_URL%" data-es="%SITE_URL%es/" property="og:url" content="%SITE_URL%" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://gvastethecreator.github.io/sprite-boy/assets/sprite-boy-studio.png" />
+    <meta property="og:site_name" content="Sprite Boy" />
+    <meta data-en="en_US" data-es="es_AR" property="og:locale" content="en_US" />
+    <meta data-en="%SITE_URL%assets/sprite-boy-studio.png" data-es="%SITE_URL%assets/sprite-boy-studio-es.png" property="og:image" content="%SITE_URL%assets/sprite-boy-studio.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
+    <meta data-en="Sprite Boy showing a running forest scout and all eight frames on the timeline." data-es="Sprite Boy muestra a un explorador corriendo y los ocho fotogramas en la línea de tiempo." property="og:image:alt" content="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sprite Boy · Slice sprite sheets or animate by hand" />
-    <meta name="twitter:description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
-    <meta name="twitter:image" content="https://gvastethecreator.github.io/sprite-boy/assets/sprite-boy-studio.png" />
-    <meta name="twitter:image:alt" content="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
+    <meta data-en="Sprite Boy · Slice sprite sheets or animate by hand" data-es="Sprite Boy · Cortá planchas de sprites o animá a mano" name="twitter:title" content="Sprite Boy · Slice sprite sheets or animate by hand" />
+    <meta data-en="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." data-es="Dibujá píxel por píxel en capas, compará fotogramas y definí cajas de colisión. Exportá una plancha de sprites, un GIF o datos para tu juego desde el navegador." name="twitter:description" content="Draw pixel art in layers, preview adjacent frames and set collision boxes. Export a sprite sheet, GIF or game data from your browser." />
+    <meta data-en="%SITE_URL%assets/sprite-boy-studio.png" data-es="%SITE_URL%assets/sprite-boy-studio-es.png" name="twitter:image" content="%SITE_URL%assets/sprite-boy-studio.png" />
+    <meta data-en="Sprite Boy showing a running forest scout and all eight frames on the timeline." data-es="Sprite Boy muestra a un explorador corriendo y los ocho fotogramas en la línea de tiempo." name="twitter:image:alt" content="Sprite Boy showing a running forest scout and all eight frames on the timeline." />
   </head>
   <body>
     <div id="root"></div>
