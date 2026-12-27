@@ -20,7 +20,9 @@ import { SelectControl } from "../toolcraft";
 interface ExportModalProps {
   onGenerateCode: (animId: string, scale: number, format: CodeFormat) => string;
   onExportPng: (includeGrid: boolean) => void;
-  onExportZip: () => void;
+  sequences?: readonly { id: string; name: string; celIds: readonly string[] }[];
+  selectedSequenceId?: string;
+  onExportZip: () => Promise<void>;
   onExportGif: (animId: string) => Promise<void>;
   onCopyCode: (code: string) => void;
 }
@@ -28,15 +30,18 @@ interface ExportModalProps {
 const ExportModal: React.FC<ExportModalProps> = ({
   onGenerateCode,
   onExportPng,
+  sequences,
+  selectedSequenceId,
   onExportZip,
   onExportGif,
   onCopyCode,
 }) => {
-  const { exportModal, setExportModal, animations } = useProject();
+  const { exportModal, setExportModal, animations: legacyAnimations } = useProject();
   const { isOpen, type } = exportModal;
+  const animations = type === "gif" && sequences ? sequences : legacyAnimations;
   const onClose = () => setExportModal({ ...exportModal, isOpen: false });
   const [pngGrid, setPngGrid] = useState(false);
-  const [selectedAnimId, setSelectedAnimId] = useState<string>(animations[0]?.id || "");
+  const [selectedAnimId, setSelectedAnimId] = useState<string>(selectedSequenceId ?? animations[0]?.id ?? "");
   const [codeScale, setCodeScale] = useState(1);
   const [codeFormat, setCodeFormat] = useState<CodeFormat>("json_generic");
   const [generatedSnippet, setGeneratedSnippet] = useState("");
@@ -53,15 +58,16 @@ const ExportModal: React.FC<ExportModalProps> = ({
     );
   }, [type, resolvedAnimationId, codeScale, codeFormat, onGenerateCode]);
 
-  const handleExportGifAction = async () => {
-    if (!resolvedAnimationId) return;
+  const handleExportAction = async () => {
+    if (type === "gif" && !resolvedAnimationId) return;
     setExportError(null);
     setIsProcessing(true);
     try {
-      await onExportGif(resolvedAnimationId);
+      if (type === "zip") await onExportZip();
+      else await onExportGif(resolvedAnimationId);
       onClose();
     } catch {
-      setExportError("GIF export failed. Check the sequence and try again.");
+      setExportError(`${type === "zip" ? "ZIP" : "GIF"} export failed. Check the sequence and try again.`);
     } finally {
       setIsProcessing(false);
     }
@@ -157,6 +163,12 @@ const ExportModal: React.FC<ExportModalProps> = ({
             </div>
           )}
 
+          {exportError ? (
+            <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive-text">
+              {exportError}
+            </p>
+          ) : null}
+
           {/* ZIP Mode */}
           {type === "zip" && (
             <div className="space-y-6 text-center">
@@ -172,10 +184,8 @@ const ExportModal: React.FC<ExportModalProps> = ({
                 </Button>
                 <Button variant="default" size="sm"
                   type="button"
-                  onClick={() => {
-                    onExportZip();
-                    onClose();
-                  }}
+                  onClick={handleExportAction}
+                  disabled={isProcessing}
                   className=" flex min-h-10 items-center justify-center gap-2 px-8 py-3 text-xs "
                 >
                   <Layers size={16} aria-hidden="true" /> Generate & Download ZIP
@@ -193,7 +203,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   value={resolvedAnimationId}
                   disabled={animations.length === 0}
                   options={animations.map((animation) => ({
-                    label: `${animation.name} (${animation.keyframes.length} frames)`,
+                    label: `${animation.name} (${"celIds" in animation ? animation.celIds.length : animation.keyframes.length} frames)`,
                     value: animation.id,
                   }))}
                   onValueChange={setSelectedAnimId}
@@ -203,19 +213,13 @@ const ExportModal: React.FC<ExportModalProps> = ({
                 ) : null}
               </div>
 
-              {exportError ? (
-                <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive-text">
-                  {exportError}
-                </p>
-              ) : null}
-
               <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end sm:gap-3">
                 <Button variant="ghost" type="button" onClick={onClose} className="min-h-10 px-5 py-2.5 text-xs">
                   Cancel
                 </Button>
                 <Button variant="ghost" size="sm"
                   type="button"
-                  onClick={handleExportGifAction}
+                  onClick={handleExportAction}
                   disabled={isProcessing || !resolvedAnimationId}
                   className="flex min-h-10 items-center justify-center gap-2 px-8 py-3 text-xs disabled:cursor-not-allowed disabled:opacity-50 "
                 >

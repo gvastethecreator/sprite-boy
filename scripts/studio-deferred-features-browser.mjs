@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { legacyProjectV0Fixture } from "../tests/contract/fixtures/legacyProjectV0.ts";
 import { getRouteForMount, routeHref } from "../core/studio/laneRegistry.ts";
 import {
   cleanupBrowserRuntime,
@@ -153,11 +154,16 @@ async function seedExportFixture(client) {
   const loaded = await client.evaluate(`(() => {
     const input = document.querySelector('input[accept*="application/json"]');
     if (!(input instanceof HTMLInputElement)) return false;
+    const sheet = document.createElement("canvas");
+    sheet.width = sheet.height = 16;
+    sheet.getContext("2d").fillRect(2, 2, 12, 12);
+    const src = sheet.toDataURL();
+    const grid = { rows: 1, cols: 1, marginX: 0, marginY: 0, paddingX: 0, paddingY: 0 };
     const payload = {
       project: {
-        imageMeta: null,
+        imageMeta: { src, width: 16, height: 16, name: "walk.png", fileSize: atob(src.split(",")[1]).length },
         builderCanvas: { width: 16, height: 16 },
-        frames: [{ id: 1, x: 0, y: 0, w: 16, h: 16, hidden: false }],
+        frames: [{ id: 0, x: 0, y: 0, w: 16, h: 16, hidden: false }],
         builderSlots: {},
         builderFreeObjects: [],
         animations: [{
@@ -167,7 +173,7 @@ async function seedExportFixture(client) {
           loop: true,
           keyframes: [{
             uid: "browser-keyframe",
-            sourceIndex: 1,
+            sourceIndex: 0,
             pivotX: 0.5,
             pivotY: 0.5,
             rotation: 0,
@@ -179,7 +185,7 @@ async function seedExportFixture(client) {
         builderAssets: [],
         aspectRatio: "1:1",
       },
-      ui: { currentMode: "TEMPLATE" },
+      ui: { ...${JSON.stringify(legacyProjectV0Fixture.ui)}, slicerGrid: grid, builderGrid: grid },
     };
     const transfer = new DataTransfer();
     transfer.items.add(new File([JSON.stringify(payload)], "deferred-browser.json", {
@@ -270,6 +276,9 @@ export async function runDeferredFeatureBrowser(options = {}) {
     const initialRequestPaths = requestedPaths.slice();
 
     await seedExportFixture(client);
+    await client.waitFor(`Boolean(document.querySelector('[data-studio-workspace-content="animate"] button[data-index="0"]'))`);
+    await client.evaluate(`document.querySelector('a[data-tab-id="export"]').click()`);
+    await client.waitFor(`Boolean(document.querySelector('[data-studio-workspace-content="export"]'))`);
     await clickButton(client, "More tools");
     await client.waitFor(`(() => {
       const labels = ["PNG sequence (.zip)", "Individual PNGs (.zip)"];

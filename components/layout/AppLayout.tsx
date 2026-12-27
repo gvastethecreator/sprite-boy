@@ -1,6 +1,8 @@
 import { Button } from "@/the-kit/components/ui/button";
+import { Film, Layers } from "lucide-react";
 import { getAllAssets } from "../../utils/db";
 import { libraryImage, saveFull } from "./editorActions";
+import { reel } from "../../core/engine/reel";
 import { Desk } from "./Desk";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import CanvasArea, { type CanonicalRegionToolInteraction } from "../canvas/CanvasArea";
@@ -208,8 +210,6 @@ const AppLayout: React.FC = () => {
     handleGenerateCode,
     showToast,
     handleDeleteSelection,
-    handleExportZip,
-    handleExportGif,
     handleSetMode,
     clearLegacyCanvasInteractionState,
     handleUpload,
@@ -717,10 +717,10 @@ const AppLayout: React.FC = () => {
     commit: commitSliceResults,
   });
   const canonicalSliceSourceAvailable = sliceGridController.sourceDimensions !== null;
-  const canonicalSliceExportSourceOnly =
-    activeWorkspace === "export" && canonicalSliceSourceAvailable;
+  const exportSlices = activeWorkspace === "export" &&
+    (canonicalSliceSourceAvailable || canonicalProject.rootOrder.regionIds.length > 0);
   const canonicalCanvasOwnership =
-    activeWorkspace === "slice" || canonicalSliceExportSourceOnly;
+    activeWorkspace === "slice" || exportSlices;
   const jobStore = useJobStore();
   const jobRunner = useStudioJobRunner();
   const injectedRetryJob = useStudioJobRetryAction();
@@ -734,6 +734,18 @@ const AppLayout: React.FC = () => {
   const canonicalSequenceAvailable = canonicalProject.rootOrder.sequenceIds.some(
     (id) => canonicalProject.sequences[id]?.celIds.some((celId) => canonicalProject.cels[celId]),
   );
+  const selectedSequenceId = canonicalProject.workspace.selectedSequenceId
+    ?? canonicalProject.rootOrder.sequenceIds.at(-1);
+
+  async function exportSequence(format: "ZIP" | "GIF", id = selectedSequenceId) {
+    const { project, revision } = canonical.store.getSnapshot();
+    const sequence = id ? project.sequences[id] : undefined;
+    if (!sequence?.celIds.length) throw new Error("Select a sequence with frames.");
+    const { downloadReel } = await import("./downloadReel");
+    await downloadReel(format, project, canonical.assets, revision, reel(project, sequence), 0);
+    showToast(format === "ZIP" ? "ZIP downloaded" : "GIF Exported", "success");
+  }
+
   const showToolsPanel = activeWorkspace === "slice" && hasWorkspace;
   const showPropertiesPanel = (
     (activeWorkspace === "slice" && hasWorkspace)
@@ -1014,7 +1026,7 @@ const AppLayout: React.FC = () => {
   const workspaceState = useMemo(() => resolveStudioWorkspaceState({
     workspaceId: activeWorkspace,
     availability: {
-      sourceAvailable: !!slicerImage,
+      sourceAvailable: !!slicerImage || exportSlices,
       compositionAvailable: !!builderCanvas,
       frameCount: frames.length,
       animationCount: animations.length,
@@ -1028,6 +1040,7 @@ const AppLayout: React.FC = () => {
     activeWorkspace,
     animations.length,
     builderCanvas,
+    exportSlices,
     frames.length,
     isLoading,
     loadingMessage,
@@ -1524,7 +1537,21 @@ const AppLayout: React.FC = () => {
         </StudioWorkspaceErrorBoundary>
       ) : (
         <>
-          {precision && <div className="sb-tools"><Button variant="secondary" className="sb-btn" onClick={()=>setPrecision(false)}>Back to frames</Button></div>}
+          {precision && (
+            <div className="sb-tools">
+              <Button variant="secondary" className="sb-btn" onClick={() => setPrecision(false)}>Back to frames</Button>
+              {exportSlices && canonicalSequenceAvailable && (
+                <div className="sb-line">
+                  <Button variant="secondary" className="sb-btn" onClick={() => setExportModal({ isOpen: true, type: "zip" })}>
+                    <Layers aria-hidden="true" /> PNG sequence (.zip)
+                  </Button>
+                  <Button variant="secondary" className="sb-btn" onClick={() => setExportModal({ isOpen: true, type: "gif" })}>
+                    <Film aria-hidden="true" /> Animation (.gif)
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
           {showComposeProperties && <Button variant="ghost" className="sb-btn sb-inspector-toggle" aria-pressed={inspector} onClick={()=>setInspector(!inspector)}>Inspector</Button>}
           <div className="sb-precision">
             {showToolsPanel && <aside data-tools>{laneTools}</aside>}
@@ -1592,7 +1619,7 @@ const AppLayout: React.FC = () => {
                     onRetry={retrySliceSource}
                   />
                 ) : workspaceState.kind === "ready" ? (
-                  activeWorkspace === "export" && canonicalSliceSourceAvailable ? (
+                  exportSlices ? (
                     <React.Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Loading Export…</div>}>
                       <GridExportCenter
                         project={canonicalProject}
@@ -1744,8 +1771,12 @@ const AppLayout: React.FC = () => {
                 URL.revokeObjectURL(u);
               }
             }}
-            onExportZip={() => handleExportZip(canvasRef.current)}
-            onExportGif={(aid) => handleExportGif(aid, canvasRef.current)}
+            sequences={canonicalProject.rootOrder.sequenceIds
+              .map((id) => canonicalProject.sequences[id])
+              .filter((sequence) => sequence.celIds.length > 0)}
+            selectedSequenceId={selectedSequenceId}
+            onExportZip={() => exportSequence("ZIP")}
+            onExportGif={(id) => exportSequence("GIF", id)}
             onCopyCode={(c) => {
               navigator.clipboard.writeText(c);
               showToast("Copied!", "success");

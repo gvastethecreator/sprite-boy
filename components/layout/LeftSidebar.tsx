@@ -8,8 +8,6 @@ import {
   Layout,
   Camera,
   PlusSquare,
-  Layers,
-  Film,
   Code2,
   CheckCircle2,
   type LucideIcon,
@@ -126,20 +124,6 @@ const ViewTools: React.FC = () => {
         <div className="space-y-2 border-t border-foreground/6 pt-3">
           <h3 className="studio-section-label">Exports</h3>
           <div className="grid grid-cols-1 gap-1.5">
-            <Button variant="secondary"
-              type="button"
-              onClick={() => setExportModal({ isOpen: true, type: "zip" })}
-              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs"
-            >
-              <Layers size={14} className="text-muted-foreground" aria-hidden="true" /> PNG sequence (.zip)
-            </Button>
-            <Button variant="secondary"
-              type="button"
-              onClick={() => setExportModal({ isOpen: true, type: "gif" })}
-              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs"
-            >
-              <Film size={14} className="text-muted-foreground" aria-hidden="true" /> Animation (.gif)
-            </Button>
             <Button variant="secondary"
               type="button"
               onClick={() => setExportModal({ isOpen: true, type: "code" })}
