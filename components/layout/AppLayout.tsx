@@ -110,7 +110,8 @@ import {
 
 const loadComposeWorkspace = () => import("../../features/compose/project/ComposeBootstrapWorkspace");
 const loadComposeProperties = () => import("../../features/compose/canvasSettings/CompositionCanvasSettingsInspector");
-const Manual = React.lazy(() => import("./Manual"));
+const loadManual = () => import("./Manual");
+const Manual = React.lazy(loadManual);
 const loadAnimateWorkspace = () => import("../../features/animate/AnimateFrameWorkspace");
 const loadCollisionWorkspace = () => import("../../features/collision/CollisionWorkspacePanel");
 const loadLeftSidebar = () => import("./LeftSidebar");
@@ -745,6 +746,7 @@ const AppLayout: React.FC = () => {
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       void Promise.allSettled([
+        loadManual(),
         loadComposeWorkspace(),
         loadComposeProperties(),
         loadAnimateWorkspace(),

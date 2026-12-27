@@ -607,20 +607,11 @@ export function useProjectController() {
 
   const handleSetMode = (mode: AppMode) => {
     if (currentMode === mode) return;
-    const update = () => {
-      setCurrentMode(mode);
-      setSelectedIndex(null);
-      animLogic.setActiveAnimationId(null);
-      animLogic.setIsPlaying(false);
-    };
-    if (typeof document.startViewTransition === "function") {
-      const transition = document.startViewTransition(update);
-      // Rapid workspace changes may legitimately skip the previous visual transition.
-      // The state update still completes, so consume that presentation-only rejection.
-      void transition.ready.catch(() => undefined);
-    } else {
-      update();
-    }
+    // Navigation already updates the visible workspace. Keep its legacy state in the same commit.
+    setCurrentMode(mode);
+    setSelectedIndex(null);
+    animLogic.setActiveAnimationId(null);
+    animLogic.setIsPlaying(false);
   };
 
   const handleSyncGrid = () => {

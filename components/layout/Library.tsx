@@ -99,6 +99,8 @@ export function Library({
     (src.type === "region" ? p.regions[src.id].name : p.assets[src.id].name) ?? "Slice";
   const visible = items.filter((src) => name(src).toLowerCase().includes(filter.toLowerCase()));
   const file = useRef<HTMLInputElement>(null);
+  const [checklistMounted, setChecklistMounted] = useState(false);
+  const [creatorMounted, setCreatorMounted] = useState(false);
   const [mode, setMode] = useState("New asset");
   const [model, setModel] = useState(imageModels[0]);
   const [prompt, setPrompt] = useState("");
@@ -156,9 +158,9 @@ export function Library({
       <Button variant="secondary" className={btn} onClick={() => file.current?.click()}>
         Add assets
       </Button>
-      <details>
+      <details onToggle={(event) => { if (event.currentTarget.open) setChecklistMounted(true); }}>
         <summary>Checklist</summary>
-        <div className="ed-stack">
+        {checklistMounted && <div className="ed-stack">
           <ChoiceField
             className="sb-field"
             aria-label="Workflow"
@@ -183,9 +185,10 @@ export function Library({
               {item.label}
             </label>
           ))}
-        </div>
+        </div>}
       </details>
       <details
+        onToggle={(event) => { if (event.currentTarget.open) setCreatorMounted(true); }}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           const item = items.find(
@@ -200,7 +203,7 @@ export function Library({
         }}
       >
         <summary>AI Creator{attachments.length ? " (" + attachments.length + ")" : ""}</summary>
-        <div className="ed-stack">
+        {creatorMounted && <div className="ed-stack">
           <p>
             Run sends your prompt and attached images to Google. Your account may be charged. The
             key is cleared after each request.
@@ -278,7 +281,7 @@ export function Library({
               Add result to library
             </Button>
           )}
-        </div>
+        </div>}
       </details>
       <p>Drag onto a frame to insert before it. Use + to add after it, or Layers to overlay.</p>
       {visible.slice(page, page + 16).map((src) => {
