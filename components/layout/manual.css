@@ -53,6 +53,20 @@
 .ed .sb-strip [data-drop=true] { outline: 2px dashed var(--signal); outline-offset: -4px; }
 .ed-hint, .ed-select-tip { padding: 3px 18px 12px; }
 .ed-select-tip { color: var(--signal-text); }
+.sb-aside [data-slot="file-drop"] {
+  --ink: var(--foreground);
+  --muted: var(--muted-foreground);
+  --tint: color-mix(in oklab, var(--accent), var(--foreground) 6%);
+  flex-direction: row;
+  min-height: max(44px, var(--control-height));
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  scale: none;
+}
+.sb-aside [data-slot="file-drop"]:hover { background: var(--tint); }
+.sb-aside [data-slot="file-drop"][data-over] { background: var(--accent-tint); }
+.sb-aside [data-slot="file-drop"] > svg { width: 16px; height: 16px; translate: none; }
 .ed-stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ed-stack .sb-btn img { max-width: 36px; max-height: 36px; image-rendering: pixelated; }
 .ed-row, .ed-header { display: flex; align-items: center; gap: 6px; min-width: 0; }

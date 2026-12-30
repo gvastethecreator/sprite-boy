@@ -22,7 +22,7 @@ Open [localhost:20068](http://localhost:20068). Keep using the same browser prof
 Choose **Animate by hand**. Use **New empty canvas** for pixel drawing, or **Import images** for one frame per file. Pick the pencil, an ink color and a brush size. Drawing over a slice adds a paint layer. The eraser works on an unlocked paint layer at its original size and position.
 
 - **Frame** controls timing, position, scale, opacity, rotation, reflections and the pivot in pixels. Drag the number or its label, or type a value. Double-click its label to reset. In **Layers**, the controls affect just the selected layer.
-- **Library** adds slices, images and compositions as frames or overlays. Open an entry to edit its source. Browser library contains reusable images saved locally.
+- **Library** adds slices, images and compositions as frames or overlays. Drop images on **Add assets** to keep them in the library without adding frames. Open an entry to edit its source. Browser library contains reusable images saved locally.
 - **Onion** shows earlier and later poses while paused. Set their counts separately. Turn on the grid and magnet to align poses. Hold Alt to bypass snapping.
 - **Playback** sets the animation name, speed and loop. Use the buttons above it to add, copy or delete animations. Switch between them in the list.
 - In **Compose** use **Grid** to put layers in cells. Select a cell with the arrow keys. **Smart fill** copies its left or upper neighbor into the empty cell. **Swap with** exchanges cells. To exchange dimensions with the slicing grid, choose **Manual → Margins and cell gaps** in **Slice**.
@@ -55,4 +55,4 @@ Use Tab to move and Enter to choose. Try P for pencil, V for move, E for erase, 
 
 See [the local guide](docs/index.html) for the sample and [AGENTS.md](AGENTS.md) for the engine and checks. Sprite Boy is [MIT licensed](LICENSE). The bundled UI has a separate [license](the-kit/LICENSE.md) and [third-party notices](the-kit/THIRD_PARTY_NOTICES.md).
 
-Built with the-kit by GVASTE (https://github.com/gvastethecreator/the-kit)
+Built with [the-kit by GVASTE](https://github.com/gvastethecreator/the-kit)

@@ -799,6 +799,7 @@ export default function Manual({
   const dropImages = {
     onDragOver: (e: React.DragEvent) => e.preventDefault(),
     onDrop: (e: React.DragEvent) => {
+      if (e.defaultPrevented) return;
       e.preventDefault();
       const id = e.dataTransfer.getData("application/x-sprite-boy-source");
       if (!id) {

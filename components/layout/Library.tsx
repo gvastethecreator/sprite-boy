@@ -1,4 +1,6 @@
 import { phrase, ui } from '@/locale/translate';
+import { FileDrop } from "@/the-kit/public/components/ui/file-drop";
+import { SOURCE_ALLOWED_MIME_TYPES } from "../../features/slice/source/sourceFilePolicy";
 import { Input } from "@/the-kit/components/ui/input";
 import { Button } from "@/the-kit/components/ui/button";
 import { ChoiceField } from "@/components/common/ChoiceField";
@@ -99,7 +101,7 @@ export function Library({
   const name = (src: LayerSource) =>
     (src.type === "region" ? p.regions[src.id].name : p.assets[src.id].name) ?? "Slice";
   const visible = items.filter((src) => name(src).toLowerCase().includes(filter.toLowerCase()));
-  const file = useRef<HTMLInputElement>(null);
+  const batchSize = useRef(0);
   const [checklistMounted, setChecklistMounted] = useState(false);
   const [creatorMounted, setCreatorMounted] = useState(false);
   const [mode, setMode] = useState("New asset");
@@ -145,20 +147,27 @@ export function Library({
           turn(0);
         }}
       />
-      <input
-        ref={file}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
+      <FileDrop
+        accept={SOURCE_ALLOWED_MIME_TYPES.join(",")}
         multiple
-        hidden
-        onChange={(e) => {
-          importFiles(Array.from(e.target.files ?? []), false, true);
-          e.target.value = "";
+        onChangeCapture={(event) => {
+          if (event.target instanceof HTMLInputElement) {
+            batchSize.current = event.target.files?.length ?? 0;
+          }
         }}
-      />
-      <Button variant="secondary" className={btn} onClick={() => file.current?.click()}>
+        onDropCapture={(event) => {
+          batchSize.current = event.dataTransfer.files.length;
+        }}
+        onReject={() => run(() => {
+          throw Error(phrase("This image cannot be read. Choose a PNG, JPEG or WebP file."));
+        })}
+        onFiles={(files) => {
+          // Keep multi-image imports atomic when the picker filters an unsupported file.
+          if (files.length === batchSize.current) importFiles(files, false, true);
+        }}
+      >
         {phrase("Add assets")}
-      </Button>
+      </FileDrop>
       <details onToggle={(event) => { if (event.currentTarget.open) setChecklistMounted(true); }}>
         <summary>{phrase("Checklist")}</summary>
         {checklistMounted && <div className="ed-stack">
