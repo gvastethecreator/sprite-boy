@@ -1,4 +1,3 @@
-import { Language } from '@/locale/Language';
 import { phrase, ui } from '@/locale/translate';
 import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@/the-kit/components/ui/menu";
 import { Button } from "@/the-kit/components/ui/button";
@@ -167,7 +166,6 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
     <header className="sb-top">
       <div className="sb-line">
         <div className="sb-brand"><i className="sb-mark" aria-hidden />Sprite Boy</div>
-        <Language />
         <Menu open={open} onOpenChange={(show) => {
           setOpen(show);
           if (!show) { setRenaming(false); setRenameError(null); }

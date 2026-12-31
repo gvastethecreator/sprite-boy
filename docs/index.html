@@ -45,7 +45,6 @@
       <header>
         <strong>Sprite Boy guide</strong
         ><a href="https://github.com/gvastethecreator/sprite-boy/archive/refs/heads/main.zip">Source ZIP</a>
-      <nav class="site-language" aria-label="Language"><a lang="en" hreflang="en" href="./" aria-current="page">EN</a><a lang="es" hreflang="es" href="es/">ES</a></nav>
       </header>
       <h1>Slice a sheet or animate by hand</h1>
       <p>
@@ -108,13 +107,5 @@ bun run dev</code></pre>
         </li>
       </ol>
     </main>
-  <script>
-      for (const a of document.querySelectorAll('.site-language a')) {
-        a.href += location.search + location.hash;
-        a.addEventListener('click', () => {
-          try { localStorage.setItem('site.language', a.lang); } catch {}
-        });
-      }
-    </script>
   </body>
 </html>

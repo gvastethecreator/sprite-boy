@@ -73,7 +73,4 @@ li {
 
 header {gap: 8px; flex-wrap:wrap}
 header strong {margin-right:auto}
-.site-language {display:flex; font:500 11px/1 monospace}
-.site-language a {min-width:32px;min-height:44px; display:grid;place-items:center;text-decoration:none;opacity:.7}
-.site-language a:hover,.site-language [aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:500px){header{font-size:14px}.site-language a{min-width:26px}}
+@media(max-width:500px){header{font-size:14px}}

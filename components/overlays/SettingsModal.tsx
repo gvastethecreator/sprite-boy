@@ -1,3 +1,4 @@
+import { Language } from '@/locale/Language';
 import { phrase, ui } from '@/locale/translate';
 import { Button } from "@/the-kit/components/ui/button";
 import { Checkbox } from "@/the-kit/components/ui/checkbox";
@@ -93,6 +94,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     >
         <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-4 py-3 sm:px-6 sm:py-4">
           <h2 id="studio-settings-title" className="text-base font-bold text-foreground">{phrase("Settings")}</h2>
+          <Language />
           <Button variant="ghost"
             type="button"
             aria-label={phrase("Close settings")}
