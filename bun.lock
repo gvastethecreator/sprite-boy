@@ -6,9 +6,9 @@
       "name": "sprite-boy",
       "dependencies": {
         "@base-ui/react": "1.10.0",
-        "@fontsource-variable/funnel-display": "6.0.0",
-        "@fontsource-variable/funnel-sans": "6.0.0",
-        "@fontsource/commit-mono": "6.0.0",
+        "@fontsource-variable/funnel-display": "6.0.1",
+        "@fontsource-variable/funnel-sans": "6.0.1",
+        "@fontsource/commit-mono": "6.0.3",
         "@gsap/react": "^2.1.2",
         "@modelcontextprotocol/sdk": "1.32.3",
         "@ui-sdk/core": "0.1.0-beta.26",
@@ -78,11 +78,11 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/funnel-display": ["@fontsource-variable/funnel-display@6.0.0", "", {}, "sha512-HZdY0e1CNfIlcMlWEswgf525tqmY3w5yZg0eGyT/3TNxoCBcng9jZ8DPCkyXNxcSQdk7FPziCoEnQxW1pCrHRQ=="],
+    "@fontsource-variable/funnel-display": ["@fontsource-variable/funnel-display@6.0.1", "", {}, "sha512-qTpQmpd2f3PeGrJwKsSMxtp9s115R3fvuDPKKa3iuOADcy5MaoTUrwwkG2aulx6ZZ0KD4xAzx27WGfTzlgORXA=="],
 
-    "@fontsource-variable/funnel-sans": ["@fontsource-variable/funnel-sans@6.0.0", "", {}, "sha512-Rlcyi9vW8TyhTAjmdEKugd8e0WWBA8UXsZARHTpbGqQehP+YQdQ0Z85PtsflCwARoS76a8RHgu/WZ66Lkf3Otg=="],
+    "@fontsource-variable/funnel-sans": ["@fontsource-variable/funnel-sans@6.0.1", "", {}, "sha512-Z7Adbd1dbyTcKg93ZzTtWT2AvFwje04HBgJsVEIrLIcNcVm+tPNFWDNXcmMIKxz7xQWksba3RvHX22qGtAD4gQ=="],
 
-    "@fontsource/commit-mono": ["@fontsource/commit-mono@6.0.0", "", {}, "sha512-Df2a69CZS0NWTxty6SVwZu5a9uNYCf1zyWapTcnkCOBTE2LI6RyzClT4TPMx20QPOHsUUqGZw7jIY+VxEXIN2Q=="],
+    "@fontsource/commit-mono": ["@fontsource/commit-mono@6.0.3", "", {}, "sha512-oy3AoHysVyrkc2I5m+C17a8qZSBKAMcqzhVPriKrizePzs8tAmcNsiqcV5yH0fW3VEkwg33AjMfRASKYihnVmQ=="],
 
     "@gsap/react": ["@gsap/react@2.1.2", "", { "peerDependencies": { "gsap": "^3.12.5", "react": ">=17" } }, "sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw=="],
 
