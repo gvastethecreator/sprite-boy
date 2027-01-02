@@ -178,7 +178,7 @@ export function FileDrop({
           sort(files, options);
         }}
       />
-      {icon}
+      {icon && <span data-slot="file-drop-icon">{icon}</span>}
       <span data-slot="file-drop-label">{children}</span>
       {hint !== null && hint !== undefined && <span data-slot="file-drop-hint">{hint}</span>}
     </label>

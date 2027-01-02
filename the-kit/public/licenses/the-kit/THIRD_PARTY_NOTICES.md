@@ -9,7 +9,7 @@ Dependencies retain their own licenses. Include their distribution notices when 
 
 ## License texts
 
-### @fontsource-variable/funnel-display 6.0.0, @fontsource-variable/funnel-sans 6.0.0
+### @fontsource-variable/funnel-display 6.0.1, @fontsource-variable/funnel-sans 6.0.1
 
 ```text
 Copyright 2024 The Funnel Project Authors (https://github.com/Dicotype/Funnel)
@@ -32,7 +32,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -107,7 +107,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @fontsource/commit-mono 6.0.0
+### @fontsource/commit-mono 6.0.2
 
 ```text
 Copyright (c) 2023 Eigil Nikolajsen (eigi0088@gmail.com)
@@ -204,7 +204,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @ui-sdk/core 0.1.0-beta.24, @ui-sdk/react 0.1.0-beta.24
+### @ui-sdk/core 0.1.0-beta.26, @ui-sdk/react 0.1.0-beta.26
 
 ```text
 Apache License
@@ -619,7 +619,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### lucide-react 1.96.0
+### lucide-react 1.97.0
 
 ```text
 ISC License

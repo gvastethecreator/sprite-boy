@@ -4,24 +4,37 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   min-height: 160px;
   padding: 24px;
   border-radius: var(--radius-surface);
   background: var(--well);
+  box-shadow: var(--sunk-shadow);
   color: var(--ink);
   text-align: center;
   cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+/* Something is over it: the place where it lands. */
+[data-slot="file-drop"]::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed var(--signal);
+  border-radius: calc(var(--radius-surface) - 6px);
+  opacity: 0;
+  scale: 1.03;
+  pointer-events: none;
   transition:
-    background-color var(--motion-fast),
+    opacity var(--motion-fast),
     scale var(--motion-duration) var(--motion-ease);
 }
-[data-slot="file-drop"]:hover {
-  background: var(--tint);
-}
 [data-slot="file-drop"][data-over] {
-  background: color-mix(in srgb, var(--accent) 18%, var(--well));
-  scale: 1.01;
+  background: color-mix(in oklab, var(--accent) 12%, var(--well));
+}
+[data-slot="file-drop"][data-over]::before {
+  opacity: 0.7;
+  scale: 1;
 }
 [data-slot="file-drop"]:focus-within:has(:focus-visible) {
   outline: 2px solid var(--signal);
@@ -35,26 +48,60 @@
   opacity: 0;
   pointer-events: none;
 }
-[data-slot="file-drop"] > svg {
-  width: 24px;
-  height: 24px;
-  color: var(--muted);
+[data-slot="file-drop-icon"] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast),
+    transform var(--motion-duration) var(--motion-ease);
+}
+[data-slot="file-drop-icon"] svg {
+  width: 20px;
+  height: 20px;
+}
+/* The tray stays and the arrow of Upload goes up. */
+[data-slot="file-drop-icon"] svg.lucide-upload > :not([d^="M21"]) {
   transition: translate var(--motion-duration) var(--motion-ease);
 }
-[data-slot="file-drop"][data-over] > svg {
-  translate: 0 -4px;
-  color: var(--signal);
+[data-slot="file-drop"][data-over] [data-slot="file-drop-icon"] {
+  background: var(--accent);
+  box-shadow: var(--key-shadow);
+  color: var(--on-accent);
+  transform: translateY(-3px);
+}
+[data-slot="file-drop"][data-over] svg.lucide-upload > :not([d^="M21"]) {
+  translate: 0 -2px;
+}
+[data-slot="file-drop"]:active:not([data-disabled]) [data-slot="file-drop-icon"] {
+  transform: translateY(1px);
 }
 [data-slot="file-drop-label"] {
-  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 620;
 }
 [data-slot="file-drop-hint"] {
-  font-size: 0.8125rem;
   color: var(--muted);
+  font-size: 0.8125rem;
 }
 [data-slot="file-drop"][data-disabled] {
   opacity: var(--disabled-opacity);
   cursor: not-allowed;
+}
+@media (hover: hover) {
+  [data-slot="file-drop"]:not([data-disabled], [data-over]):hover {
+    background: var(--well-hover);
+  }
+  [data-slot="file-drop"]:not([data-disabled]):hover svg.lucide-upload > :not([d^="M21"]) {
+    translate: 0 -2px;
+  }
 }
 @media (forced-colors: active) {
   [data-slot="file-drop"] {
